@@ -1,6 +1,6 @@
 {
   "app": "daftr-ziyarat+abu-doma-distributor+abu-doma-pharmacy",
-  "generatedAt": "2026-12-17T22:30:34.527995+00:00",
+  "generatedAt": "2026-12-17T23:15:34.804019+00:00",
   "channels": {
     "customers": {
       "versionName": "2.5",
@@ -45,6 +45,15 @@
       "sha256": "0c6b08afc2b2e1a0bf41293f4115ecb1dd83456ccb122c2b0ab7e8615874374b",
       "encrypted": true,
       "notes": "نسخة مالك أبو دومة لتوزيع الأدوية: كشف حساب جديد ببطاقات واضحة وحساب سابق وصافي باقٍ واحد موحد، وتحديث بعبارة تحديث المالك.",
+      "date": "2026-12-17"
+    },
+    "vetpharmacy-owner": {
+      "versionName": "1.0",
+      "versionCode": 1,
+      "fileUrl": "https://raw.githubusercontent.com/abodoma4070-dev/daftr-ziyarat-updates/main/vetpharmacy-owner.apk.enc.b64",
+      "sha256": "64d2b4163ed25c144d11d3c18e0da07814b10141b7577a1007efe2318cdb4d0b",
+      "encrypted": true,
+      "notes": "صيدلية أبو دومة الجديدة: يومية عامة بسيطة ومخزون وتحصيل ومشتريات وربح، وحدات 500 سنتي و4 لتر وكيلو 1000 جرام، وحذف برقم سري يعكس الأثر.",
       "date": "2026-12-17"
     }
   }
