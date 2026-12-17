@@ -1,6 +1,6 @@
 {
   "app": "daftr-ziyarat+abu-doma-distributor+abu-doma-pharmacy",
-  "generatedAt": "2026-12-17T21:35:36.330656+00:00",
+  "generatedAt": "2026-12-17T21:39:25.672830+00:00",
   "channels": {
     "customers": {
       "versionName": "2.5",
@@ -48,12 +48,12 @@
       "date": "2026-12-17"
     },
     "pharmacy-owner": {
-      "versionName": "1.5",
-      "versionCode": 6,
+      "versionName": "2.0",
+      "versionCode": 7,
       "fileUrl": "https://raw.githubusercontent.com/abodoma4070-dev/daftr-ziyarat-updates/main/pharmacy-owner.apk.enc.b64",
-      "sha256": "b69667b8fa124623905c0088bcde6002cbc2b0b18a9b5e9d301da082b14fc9c6",
+      "sha256": "5f7796420e3d2fda82d6c418f6b87fe9af3bada102e02abd574f24563c77d2c2",
       "encrypted": true,
-      "notes": "صيدلية أبو دومة: إجمالي السطر والتراكمي فوري أثناء الكتابة حتى قبل اختيار الصنف، وقبول الأرقام العربية واللاتينية، ووحدة عبوة كاملة دون قطع.",
+      "notes": "صيدلية أبو دومة بشكل أزرق طبي عصري: يومية شاملة لكل داخل وخارج وصافي اليوم، وتقارير يوم وشهر وسنة، وأيقونة زجاجة وبصمة دون صليب.",
       "date": "2026-12-17"
     }
   }
