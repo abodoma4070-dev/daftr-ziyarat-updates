@@ -1,0 +1,33 @@
+{
+  "app": "daftr-ziyarat",
+  "generatedAt": "2026-12-17T15:41:23.864335+00:00",
+  "channels": {
+    "customers": {
+      "versionName": "2.4",
+      "versionCode": 7,
+      "fileUrl": "https://raw.githubusercontent.com/abodoma4070-dev/daftr-ziyarat-updates/main/customers.apk.b64",
+      "sha256": "b128f92735af6e045dcd8b03893efe9907b5ab40b48494d6194fb08f716602c9",
+      "encrypted": false,
+      "notes": "زرار تحديث داخل التطبيق: فحص وتنزيل وتثبيت الإصدارات الجديدة من غير روابط.",
+      "date": "2026-12-17"
+    },
+    "owner": {
+      "versionName": "2.4",
+      "versionCode": 7,
+      "fileUrl": "https://raw.githubusercontent.com/abodoma4070-dev/daftr-ziyarat-updates/main/owner.apk.enc.b64",
+      "sha256": "48a3b0f8d5bdd13d89fb42bd5d73be2ca4af7c5f717cca599edd03a2d2f938d2",
+      "encrypted": true,
+      "notes": "نسخة المالك: زرار تحديث داخل التطبيق بعبارة تحديث خاصة بالمالك.",
+      "date": "2026-12-17"
+    },
+    "admin": {
+      "versionName": "1.2",
+      "versionCode": 3,
+      "fileUrl": "https://raw.githubusercontent.com/abodoma4070-dev/daftr-ziyarat-updates/main/admin.apk.enc.b64",
+      "sha256": "737783169370061f18161cbea50a6756f744aaea3bf033a5a1ca95311ff4963a",
+      "encrypted": true,
+      "notes": "لوحة التحكم: زرار تحديث داخل اللوحة بعبارة تحديث خاصة بالمالك.",
+      "date": "2026-12-17"
+    }
+  }
+}
