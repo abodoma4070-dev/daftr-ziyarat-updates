@@ -1,6 +1,6 @@
 {
   "app": "daftr-ziyarat+abu-doma-distributor",
-  "generatedAt": "2026-12-17T19:00:50.546762+00:00",
+  "generatedAt": "2026-12-17T19:24:19.470203+00:00",
   "channels": {
     "customers": {
       "versionName": "2.5",
@@ -30,21 +30,21 @@
       "date": "2026-12-17"
     },
     "distributor-customers": {
-      "versionName": "1.1",
-      "versionCode": 2,
+      "versionName": "1.2",
+      "versionCode": 3,
       "fileUrl": "https://raw.githubusercontent.com/abodoma4070-dev/daftr-ziyarat-updates/main/distributor-customers.apk.b64",
-      "sha256": "2e281b49f5aae88b8a32fb542cf59f850deadd55b1eb63b928ba1c280593e569",
+      "sha256": "002a7ee5fc6fab4da8fa822c4fc9ae21362d9ecc73d2637c675aea6f4f11ece5",
       "encrypted": false,
-      "notes": "أبو دومة لتوزيع الأدوية: حذف نهائي للصنف والعميل والمورد، سعر بيع يدوي حر في كل بند وربح محسوب من تكلفة التشغيلات، تفعيل بخطط 48 ساعة وشهر و3 و6 شهور وسنة ومفتوح، وزرار تحديث داخل التطبيق.",
+      "notes": "أبو دومة لتوزيع الأدوية: رقم سري للحذف قبل حذف أي صنف أو عميل أو فاتورة أو حركة، وصفحة هامش الربح لليوم والشهر والسنة.",
       "date": "2026-12-17"
     },
     "distributor-owner": {
-      "versionName": "1.1",
-      "versionCode": 2,
+      "versionName": "1.2",
+      "versionCode": 3,
       "fileUrl": "https://raw.githubusercontent.com/abodoma4070-dev/daftr-ziyarat-updates/main/distributor-owner.apk.enc.b64",
-      "sha256": "9582c2658ced8f633c4d2b4ba0543709c2d802533831b6871db57adbc86d3577",
+      "sha256": "44b0e50f30293a800fcfff6dd1fe24abcc1634fb333842e31e21ea6ba746cee8",
       "encrypted": true,
-      "notes": "نسخة مالك أبو دومة لتوزيع الأدوية: حذف نهائي للصنف والعميل والمورد، سعر بيع يدوي حر في كل بند وربح محسوب من تكلفة التشغيلات، وزرار تحديث بعبارة تحديث المالك.",
+      "notes": "نسخة مالك أبو دومة لتوزيع الأدوية: رقم سري للحذف، وصفحة هامش الربح لليوم والشهر والسنة، وتحديث بعبارة تحديث المالك.",
       "date": "2026-12-17"
     }
   }
