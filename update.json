@@ -1,6 +1,6 @@
 {
   "app": "daftr-ziyarat+abu-doma-distributor+abu-doma-pharmacy",
-  "generatedAt": "2026-12-17T21:46:52.291571+00:00",
+  "generatedAt": "2026-12-17T21:54:53.644936+00:00",
   "channels": {
     "customers": {
       "versionName": "2.5",
@@ -48,12 +48,12 @@
       "date": "2026-12-17"
     },
     "pharmacy-owner": {
-      "versionName": "2.1",
-      "versionCode": 8,
+      "versionName": "2.2",
+      "versionCode": 9,
       "fileUrl": "https://raw.githubusercontent.com/abodoma4070-dev/daftr-ziyarat-updates/main/pharmacy-owner.apk.enc.b64",
-      "sha256": "ff8c1705882b53a0cb5c2425fc868fdf85875056911246bd623f35ffe8b360da",
+      "sha256": "fc6d5f5489fccd1b354afc431eadab54661c061def5bf738ebdb266040b22661",
       "encrypted": true,
-      "notes": "صيدلية أبو دومة: تنقّل سفلي مضغوط بكل الأقسام، شريط مزامنة لا يغطي المحتوى، إضافة صنف جديد سريعة من اليومية، وعدّادات من سطور مكتملة فقط.",
+      "notes": "صيدلية أبو دومة: نوافذ كاملة التمرير تصعد فوق لوحة المفاتيح وشريط حفظ وإلغاء ثابت، بحث وإضافة فورية للمورد والعميل من نفس القائمة، ويومية مضغوطة بشريط إجمالي وحفظ ثابت.",
       "date": "2026-12-17"
     }
   }
