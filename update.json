@@ -1,6 +1,6 @@
 {
   "app": "daftr-ziyarat+abu-doma-distributor",
-  "generatedAt": "2026-12-17T19:24:19.470203+00:00",
+  "generatedAt": "2026-12-17T19:43:04.925076+00:00",
   "channels": {
     "customers": {
       "versionName": "2.5",
@@ -30,21 +30,21 @@
       "date": "2026-12-17"
     },
     "distributor-customers": {
-      "versionName": "1.2",
-      "versionCode": 3,
+      "versionName": "1.3",
+      "versionCode": 4,
       "fileUrl": "https://raw.githubusercontent.com/abodoma4070-dev/daftr-ziyarat-updates/main/distributor-customers.apk.b64",
-      "sha256": "002a7ee5fc6fab4da8fa822c4fc9ae21362d9ecc73d2637c675aea6f4f11ece5",
+      "sha256": "fec987080b82d72bb294c8b01a44826ca852c743c5cf5a36888b5a042ef700cf",
       "encrypted": false,
-      "notes": "أبو دومة لتوزيع الأدوية: رقم سري للحذف قبل حذف أي صنف أو عميل أو فاتورة أو حركة، وصفحة هامش الربح لليوم والشهر والسنة.",
+      "notes": "أبو دومة لتوزيع الأدوية: كشف حساب عميل/مورد جديد ببطاقات واضحة، حساب سابق مع كل فاتورة، وصافي باقٍ واحد موحد أعلى الكشف وبعد كل حركة.",
       "date": "2026-12-17"
     },
     "distributor-owner": {
-      "versionName": "1.2",
-      "versionCode": 3,
+      "versionName": "1.3",
+      "versionCode": 4,
       "fileUrl": "https://raw.githubusercontent.com/abodoma4070-dev/daftr-ziyarat-updates/main/distributor-owner.apk.enc.b64",
-      "sha256": "44b0e50f30293a800fcfff6dd1fe24abcc1634fb333842e31e21ea6ba746cee8",
+      "sha256": "0c6b08afc2b2e1a0bf41293f4115ecb1dd83456ccb122c2b0ab7e8615874374b",
       "encrypted": true,
-      "notes": "نسخة مالك أبو دومة لتوزيع الأدوية: رقم سري للحذف، وصفحة هامش الربح لليوم والشهر والسنة، وتحديث بعبارة تحديث المالك.",
+      "notes": "نسخة مالك أبو دومة لتوزيع الأدوية: كشف حساب جديد ببطاقات واضحة وحساب سابق وصافي باقٍ واحد موحد، وتحديث بعبارة تحديث المالك.",
       "date": "2026-12-17"
     }
   }
