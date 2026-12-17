@@ -1,32 +1,32 @@
 {
   "app": "daftr-ziyarat",
-  "generatedAt": "2026-12-17T15:41:23.864335+00:00",
+  "generatedAt": "2026-12-17T17:23:31.657912+00:00",
   "channels": {
     "customers": {
-      "versionName": "2.4",
-      "versionCode": 7,
+      "versionName": "2.5",
+      "versionCode": 8,
       "fileUrl": "https://raw.githubusercontent.com/abodoma4070-dev/daftr-ziyarat-updates/main/customers.apk.b64",
-      "sha256": "b128f92735af6e045dcd8b03893efe9907b5ab40b48494d6194fb08f716602c9",
+      "sha256": "cbc167770215dcf21993724dc88cd2c38e8921464c25f0ab32711f54f319fd1d",
       "encrypted": false,
-      "notes": "زرار تحديث داخل التطبيق: فحص وتنزيل وتثبيت الإصدارات الجديدة من غير روابط.",
+      "notes": "جرس مواعيد الزيارات مع تنبيه قبل الموعد بـ30 دقيقة وعند الموعد، وسطر بكالوريوس طب وجراحة الحيوان – جامعة الإسكندرية في البانر.",
       "date": "2026-12-17"
     },
     "owner": {
-      "versionName": "2.4",
-      "versionCode": 7,
+      "versionName": "2.5",
+      "versionCode": 8,
       "fileUrl": "https://raw.githubusercontent.com/abodoma4070-dev/daftr-ziyarat-updates/main/owner.apk.enc.b64",
-      "sha256": "48a3b0f8d5bdd13d89fb42bd5d73be2ca4af7c5f717cca599edd03a2d2f938d2",
+      "sha256": "af91b13d9ceda099bf61bfc02d498f15dfeedb1aaffd71512d4e23aebb103d29",
       "encrypted": true,
-      "notes": "نسخة المالك: زرار تحديث داخل التطبيق بعبارة تحديث خاصة بالمالك.",
+      "notes": "نسخة المالك: جرس مواعيد الزيارات وتنبيهاتها، وسطر بكالوريوس طب وجراحة الحيوان – جامعة الإسكندرية في البانر.",
       "date": "2026-12-17"
     },
     "admin": {
-      "versionName": "1.2",
-      "versionCode": 3,
+      "versionName": "1.3",
+      "versionCode": 4,
       "fileUrl": "https://raw.githubusercontent.com/abodoma4070-dev/daftr-ziyarat-updates/main/admin.apk.enc.b64",
-      "sha256": "737783169370061f18161cbea50a6756f744aaea3bf033a5a1ca95311ff4963a",
+      "sha256": "14dc1562fd813d6959ef6f700a555a78cd3375f8f1b0c313fc25269cab2ecdbd",
       "encrypted": true,
-      "notes": "لوحة التحكم: زرار تحديث داخل اللوحة بعبارة تحديث خاصة بالمالك.",
+      "notes": "لوحة التحكم: سطر بكالوريوس طب وجراحة الحيوان – جامعة الإسكندرية ورابط نسخة العملاء 2.5.",
       "date": "2026-12-17"
     }
   }
