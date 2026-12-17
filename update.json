@@ -1,6 +1,6 @@
 {
   "app": "daftr-ziyarat+abu-doma-distributor+abu-doma-pharmacy",
-  "generatedAt": "2026-12-17T21:54:53.644936+00:00",
+  "generatedAt": "2026-12-17T22:16:07.845785+00:00",
   "channels": {
     "customers": {
       "versionName": "2.5",
@@ -48,12 +48,12 @@
       "date": "2026-12-17"
     },
     "pharmacy-owner": {
-      "versionName": "2.2",
-      "versionCode": 9,
+      "versionName": "2.3",
+      "versionCode": 10,
       "fileUrl": "https://raw.githubusercontent.com/abodoma4070-dev/daftr-ziyarat-updates/main/pharmacy-owner.apk.enc.b64",
-      "sha256": "fc6d5f5489fccd1b354afc431eadab54661c061def5bf738ebdb266040b22661",
+      "sha256": "2f5aad6433a57cf05d4f8904b57a522bc687fb1860992aa1500c6bba02fc23ab",
       "encrypted": true,
-      "notes": "صيدلية أبو دومة: نوافذ كاملة التمرير تصعد فوق لوحة المفاتيح وشريط حفظ وإلغاء ثابت، بحث وإضافة فورية للمورد والعميل من نفس القائمة، ويومية مضغوطة بشريط إجمالي وحفظ ثابت.",
+      "notes": "صيدلية أبو دومة: يومية عامة سهلة وبسيطة جدًا — جدول اليوم برقم وصنف ووحدة وكمية وسعر يدوي وإجمالي وتراكمي دون ملاحظات، أزرار ضيف صنف ومصروف ودفعة مورد ومبلغ خرج ومقبوض عميل، وإجمالي اليوم مبيعات وتحصيلات ومصروفات وموردين وداخل وخارج وصافي.",
       "date": "2026-12-17"
     }
   }
