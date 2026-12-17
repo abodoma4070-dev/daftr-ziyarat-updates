@@ -1,6 +1,6 @@
 {
   "app": "daftr-ziyarat+abu-doma-distributor+abu-doma-pharmacy",
-  "generatedAt": "2026-12-17T23:15:34.804019+00:00",
+  "generatedAt": "2026-12-17T23:16:20.262865+00:00",
   "channels": {
     "customers": {
       "versionName": "2.5",
@@ -51,7 +51,7 @@
       "versionName": "1.0",
       "versionCode": 1,
       "fileUrl": "https://raw.githubusercontent.com/abodoma4070-dev/daftr-ziyarat-updates/main/vetpharmacy-owner.apk.enc.b64",
-      "sha256": "64d2b4163ed25c144d11d3c18e0da07814b10141b7577a1007efe2318cdb4d0b",
+      "sha256": "7f70b9cd46e9b3edef33492370af3805bc10e739fc02f3173649560a1cb9fec8",
       "encrypted": true,
       "notes": "صيدلية أبو دومة الجديدة: يومية عامة بسيطة ومخزون وتحصيل ومشتريات وربح، وحدات 500 سنتي و4 لتر وكيلو 1000 جرام، وحذف برقم سري يعكس الأثر.",
       "date": "2026-12-17"
