@@ -1,6 +1,6 @@
 {
-  "app": "daftr-ziyarat+abu-doma-distributor",
-  "generatedAt": "2026-12-17T19:43:04.925076+00:00",
+  "app": "daftr-ziyarat+abu-doma-distributor+abu-doma-pharmacy",
+  "generatedAt": "2026-12-17T20:59:17.544782+00:00",
   "channels": {
     "customers": {
       "versionName": "2.5",
@@ -45,6 +45,15 @@
       "sha256": "0c6b08afc2b2e1a0bf41293f4115ecb1dd83456ccb122c2b0ab7e8615874374b",
       "encrypted": true,
       "notes": "نسخة مالك أبو دومة لتوزيع الأدوية: كشف حساب جديد ببطاقات واضحة وحساب سابق وصافي باقٍ واحد موحد، وتحديث بعبارة تحديث المالك.",
+      "date": "2026-12-17"
+    },
+    "pharmacy-owner": {
+      "versionName": "1.0",
+      "versionCode": 1,
+      "fileUrl": "https://raw.githubusercontent.com/abodoma4070-dev/daftr-ziyarat-updates/main/pharmacy-owner.apk.enc.b64",
+      "sha256": "c8c0290d5fa0e6eb55169c6af979afb969af30ffe4359e8439b775ddbea98ef1",
+      "encrypted": true,
+      "notes": "صيدلية أبو دومة: يومية عامة سهلة ببحث فوري بالحروف، بيع بالتجزئة بالسنتي والجرام، مخزون بصلاحيات، ومزامنة موبايل وكمبيوتر.",
       "date": "2026-12-17"
     }
   }
