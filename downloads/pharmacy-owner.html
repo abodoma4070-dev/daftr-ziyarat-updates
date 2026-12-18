@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>تنزيل صيدلية أبو دومة — نسخة المالك</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;background:#f3f7f4;color:#12352a}
+main{max-width:620px;margin:0 auto;padding:28px 18px}.card{background:#fff;border:1px solid #d9e7de;border-radius:24px;padding:28px 22px;box-shadow:0 12px 35px rgba(18,53,42,.1)}
+h1{font-size:30px;text-align:center;margin:8px 0}p{font-size:18px;line-height:1.8;color:#40584f;text-align:center}
+label{font-weight:800;display:block;margin:18px 0 8px}input{width:100%;padding:16px;border:2px solid #b9d2c2;border-radius:14px;font-size:19px;direction:ltr;text-align:left}
+button{width:100%;border:0;border-radius:16px;padding:18px;font-size:21px;font-weight:800;background:#176b4d;color:#fff;cursor:pointer;margin-top:14px}
+button.secondary{background:#b7791f}button:disabled{opacity:.55}progress{width:100%;height:24px;margin-top:18px}
+#status{min-height:64px;font-weight:800}.small{font-size:15px}
+</style></head><body><main><section class="card">
+<h1>صيدلية أبو دومة</h1><p>صفحة تنزيل نسخة المالك الثابتة للموبايل والكمبيوتر.<br>اكتب عبارة تحديث المالك؛ فك التشفير يتم على جهازك فقط.</p>
+<label for="pass">عبارة تحديث المالك</label>
+<input id="pass" type="password" autocomplete="off" placeholder="NH-UPD-...">
+<button id="windows" type="button">تنزيل نسخة الكمبيوتر</button>
+<button id="mobile" class="secondary" type="button">تنزيل نسخة الموبايل</button>
+<progress id="bar" value="0" max="100"></progress>
+<p id="status" role="status">جاهز.</p>
+<p class="small">استنى لحد ما تظهر رسالة «اكتمل التنزيل» واتأكد إن حجم ملف الكمبيوتر حوالي 65 ميجا قبل فتحه.</p>
+</section></main>
+<script>
+"use strict";
+const MANIFEST="https://raw.githubusercontent.com/abodoma4070-dev/daftr-ziyarat-updates/main/update.json";
+const statusEl=document.getElementById("status"),bar=document.getElementById("bar");
+const buttons=[document.getElementById("windows"),document.getElementById("mobile")];
+function setStatus(t,p){statusEl.textContent=t;if(p!=null)bar.value=p;}
+function b64bytes(s){s=s.replace(/\s/g,"");const bin=atob(s),out=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)out[i]=bin.charCodeAt(i);return out;}
+function hex(buf){return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,"0")).join("");}
+async function fetchText(url){let last;for(let i=0;i<3;i++){try{const r=await fetch(url+(url.includes("?")?"&":"?")+"t="+Date.now(),{cache:"no-store"});if(!r.ok)throw Error(r.status);return await r.text();}catch(e){last=e;await new Promise(r=>setTimeout(r,800*(i+1)));}}throw last;}
+async function decrypt(pass,saltB64,ivB64,iter,cipher){
+ const material=await crypto.subtle.importKey("raw",new TextEncoder().encode(pass),"PBKDF2",false,["deriveKey"]);
+ const key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:b64bytes(saltB64),iterations:iter,hash:"SHA-256"},material,{name:"AES-GCM",length:256},false,["decrypt"]);
+ return new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv:b64bytes(ivB64)},key,cipher));
+}
+async function download(kind){
+ const pass=document.getElementById("pass").value.trim();
+ if(!pass){setStatus("اكتب عبارة تحديث المالك الأول.",0);return;}
+ buttons.forEach(b=>b.disabled=true);
+ try{
+  setStatus("جارٍ جلب آخر إصدار…",2);
+  const manifest=JSON.parse(await fetchText(MANIFEST));
+  const channel=kind==="windows"?"pharmacy-clone-windows-owner":"pharmacy-clone-owner";
+  const info=manifest.channels[channel];if(!info)throw Error("channel");
+  let plain;
+  if(kind==="windows"){
+   const parts=info.parts||[info.fileUrl],chunks=[];let total=0;
+   for(let i=0;i<parts.length;i++){
+    setStatus("جارٍ تنزيل نسخة الكمبيوتر… جزء "+(i+1)+" من "+parts.length,Math.round(i/parts.length*85));
+    const chunk=b64bytes(await fetchText(parts[i]));chunks.push(chunk);total+=chunk.length;
+   }
+   const cipher=new Uint8Array(total);let off=0;for(const c of chunks){cipher.set(c,off);off+=c.length;}
+   setStatus("جارٍ فك التشفير والتحقق…",90);
+   plain=await decrypt(pass,info.salt,info.iv,info.iter||200000,cipher);
+  }else{
+   setStatus("جارٍ تنزيل نسخة الموبايل…",35);
+   const envelope=JSON.parse(new TextDecoder().decode(b64bytes(await fetchText(info.fileUrl))));
+   setStatus("جارٍ فك التشفير والتحقق…",75);
+   plain=await decrypt(pass,envelope.salt,envelope.iv,envelope.iter||200000,b64bytes(envelope.data));
+  }
+  const digest=hex(await crypto.subtle.digest("SHA-256",plain));
+  if(digest!==info.sha256)throw Error("checksum");
+  const name=kind==="windows"?"AbuDomaPharmacy-Setup-"+info.versionName+".exe":"abu-doma-pharmacy-owner-v"+info.versionName+".apk";
+  const type=kind==="windows"?"application/octet-stream":"application/vnd.android.package-archive";
+  const url=URL.createObjectURL(new Blob([plain],{type}));
+  const a=document.createElement("a");a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),120000);
+  setStatus("اكتمل تجهيز الملف والتحقق من بصمته. الحجم "+(plain.length/1048576).toFixed(1)+" ميجا. استنى اكتمال التنزيل قبل الفتح.",100);
+ }catch(e){
+  console.error(e);
+  setStatus("تعذر التنزيل أو عبارة التحديث غير صحيحة. اتأكد من العبارة والإنترنت وحاول تاني.",0);
+ }finally{buttons.forEach(b=>b.disabled=false);}
+}
+document.getElementById("windows").onclick=()=>download("windows");
+document.getElementById("mobile").onclick=()=>download("mobile");
+</script></body></html>
