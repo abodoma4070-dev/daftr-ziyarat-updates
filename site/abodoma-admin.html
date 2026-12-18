@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AboDoma | إدارة المنتجات</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--green:#063d2c;--green2:#0a5a3e;--gold:#c9962e;--gold2:#e9c46a;--cream:#fbf6ea;--paper:#fffdf7;--ink:#17352a;--muted:#6b7a6e;--red:#b3261e}
+*{box-sizing:border-box;margin:0;padding:0}body{font-family:"Noto Kufi Arabic","Segoe UI",Tahoma,sans-serif;background:var(--cream);color:var(--ink);line-height:1.7}
+.wrap{max-width:980px;margin:auto;padding:22px}
+header{background:linear-gradient(160deg,var(--green2),var(--green));color:#fff;border-radius:28px;padding:28px;text-align:center;box-shadow:0 18px 40px rgba(6,61,44,.25)}
+header h1{font-size:32px;font-weight:900}header h1 span{color:var(--gold2)}header p{color:#e8f0e4;font-weight:700}
+.card{background:var(--paper);border:2px solid #eadfc2;border-radius:24px;padding:24px;margin-top:20px;box-shadow:0 10px 28px rgba(6,61,44,.08)}
+.notice{background:#fff3d6;border:2px solid var(--gold2);border-radius:18px;padding:16px 18px;font-weight:800;margin-top:20px}
+label{display:block;font-weight:900;margin:14px 0 6px;color:var(--green)}
+input,select,textarea{width:100%;padding:13px 15px;border:2.5px solid #cdbd8d;border-radius:14px;font:inherit;font-weight:700;background:#fff}
+input:focus,select:focus,textarea:focus{outline:3px solid rgba(201,150,46,.35);border-color:var(--gold)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:640px){.grid{grid-template-columns:1fr}}
+.btn{display:inline-block;border:none;cursor:pointer;background:linear-gradient(180deg,var(--gold2),var(--gold));color:#17352a;font:inherit;font-weight:900;font-size:17px;padding:13px 28px;border-radius:999px;margin-top:18px}
+.btn.green{background:var(--green);color:#fff}.btn.red{background:var(--red);color:#fff}.btn.ghost{background:#fff;border:2px solid var(--green);color:var(--green)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.prod{display:flex;gap:16px;align-items:center;border:2px solid #eadfc2;border-radius:18px;padding:14px;margin-top:14px;background:#fff}
+.prod img{width:84px;height:84px;object-fit:cover;border-radius:14px;background:var(--cream);flex:none}
+.prod h3{color:var(--green)}.price{color:var(--gold);font-weight:900;font-size:19px}.muted{color:var(--muted);font-weight:700;font-size:14px}
+.small{padding:8px 18px;font-size:15px;margin-top:8px}
+#lock{max-width:520px;margin:30px auto}
+.hidden{display:none!important}.msg{font-weight:900;margin-top:12px;color:var(--green2)}.err{color:var(--red)}
+a.back{color:var(--gold2);font-weight:900}
+</style></head><body><div class="wrap">
+<header><h1>🔐 إدارة منتجات <span>AboDoma</span></h1>
+<p>مجموعة صيدليات دكتور ناصر ابودومة — مدير الصيدلية: محمود ابودومة</p>
+<p><a class="back" href="abodoma.html">← رجوع للموقع</a></p></header>
+
+<div class="notice">⚠️ مهم: المنتجات اللي تضيفها من الصفحة دي تظهر في الموقع <b>على جهازك أنت</b> فورًا. عشان تظهر لكل الزوار، اضغط «تصدير قائمة المنتجات» وابعت الملف لأمل تنشره للكل، لحد ما نربط قاعدة سحابية تخلي النشر تلقائي.</div>
+
+<section id="lock" class="card">
+<h2 id="lockTitle">دخول الإدارة</h2>
+<p class="muted" id="lockHint"></p>
+<label>الباسورد</label><input id="pass" type="password" autocomplete="current-password">
+<div id="pass2wrap"><label>اكتب الباسورد تاني للتأكيد</label><input id="pass2" type="password" autocomplete="new-password"></div>
+<button class="btn green" id="lockBtn">دخول</button>
+<p class="msg" id="lockMsg"></p>
+</section>
+
+<main id="admin" class="hidden">
+<section class="card"><h2 id="formTitle">➕ إضافة منتج جديد</h2>
+<div class="grid">
+<div><label>اسم المنتج *</label><input id="fName" placeholder="مثال: إيفرمكتين 1%"></div>
+<div><label>التصنيف</label><select id="fCat">
+<option>إيفرمكتين</option><option>تيراميسين</option><option>فيتامينات</option><option>لقاحات</option>
+<option selected>أدوية</option><option>أعلاف</option><option>كتاكيت</option><option>أخرى</option></select></div>
+<div><label>السعر (جنيه) *</label><input id="fPrice" type="number" min="0" step="any" inputmode="decimal"></div>
+<div><label>الوحدة</label><input id="fUnit" placeholder="عبوة / 100 مل / كيلو / جرعة"></div>
+</div>
+<label>وصف قصير</label><textarea id="fDesc" rows="2" placeholder="مثال: مضاد طفيليات للمواشي والأغنام"></textarea>
+<label>صورة المنتج — رابط صورة</label><input id="fImg" placeholder="https://...">
+<label>أو ارفع صورة من التليفون</label><input id="fFile" type="file" accept="image/*">
+<img id="preview" class="hidden" style="width:140px;height:140px;object-fit:cover;border-radius:16px;margin-top:14px">
+<div class="row"><button class="btn green" id="saveBtn">💾 حفظ المنتج</button>
+<button class="btn ghost hidden" id="cancelBtn">إلغاء التعديل</button></div>
+<p class="msg" id="formMsg"></p></section>
+
+<section class="card"><h2>📦 منتجاتي المضافة (<span id="count">0</span>)</h2>
+<div id="list"></div>
+<div class="row">
+<button class="btn" id="exportBtn">⬇️ تصدير قائمة المنتجات</button>
+<label class="btn ghost" style="margin-top:18px">⬆️ استيراد قائمة<input id="importFile" type="file" accept=".json,application/json" class="hidden"></label>
+<button class="btn ghost" id="logoutBtn">🔒 قفل الإدارة</button>
+</div>
+<p class="muted">التصدير بينزّل ملفًا بقائمة منتجاتك؛ ابعته لأمل في واتساب عشان تنشره لكل الزوار. الاستيراد يرجّع قائمة محفوظة على جهازك.</p>
+</section></main>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const PKEY="abodoma_admin_pass_v1", DKEY="abodoma_products_v1";
+let products=[];try{products=JSON.parse(localStorage.getItem(DKEY)||"[]")}catch(e){}
+let editIdx=-1, imgData="";
+async function hash(t){try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode("abodoma:"+t));
+return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}catch(e){let h=0;for(const c of t)h=(h*31+c.charCodeAt(0))>>>0;return "x"+h}}
+const hasPass=()=>!!localStorage.getItem(PKEY);
+function lockUI(){$("lockTitle").textContent=hasPass()?"🔐 دخول الإدارة":"🔐 إعداد باسورد الإدارة أول مرة";
+$("lockHint").textContent=hasPass()?"اكتب باسورد الإدارة عشان تدخل.":"اختار باسورد واكتبه مرتين، واحفظه كويس لأنه مفيش استرجاع لو نسيته.";
+$("pass2wrap").classList.toggle("hidden",hasPass());$("lockBtn").textContent=hasPass()?"دخول":"حفظ الباسورد والدخول";}
+lockUI();
+$("lockBtn").onclick=async()=>{const p=$("pass").value;
+if(p.length<4){$("lockMsg").textContent="الباسورد 4 حروف/أرقام على الأقل.";$("lockMsg").className="msg err";return}
+const h=await hash(p);
+if(!hasPass()){if(p!==$("pass2").value){$("lockMsg").textContent="الباسوردين مش زي بعض.";$("lockMsg").className="msg err";return}
+localStorage.setItem(PKEY,h)}
+else if(h!==localStorage.getItem(PKEY)){$("lockMsg").textContent="الباسورد غلط.";$("lockMsg").className="msg err";return}
+$("lock").classList.add("hidden");$("admin").classList.remove("hidden");render();};
+$("logoutBtn").onclick=()=>location.reload();
+$("fFile").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
+r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas");
+const sc=Math.min(1,800/Math.max(im.width,im.height));c.width=im.width*sc;c.height=im.height*sc;
+c.getContext("2d").drawImage(im,0,0,c.width,c.height);imgData=c.toDataURL("image/jpeg",.82);
+$("preview").src=imgData;$("preview").classList.remove("hidden")};im.src=r.result};r.readAsDataURL(f);};
+$("fImg").oninput=()=>{imgData="";if($("fImg").value){$("preview").src=$("fImg").value;$("preview").classList.remove("hidden")}};
+function save(){localStorage.setItem(DKEY,JSON.stringify(products));render()}
+function render(){$("count").textContent=products.length;
+$("list").innerHTML=products.length?products.map((p,i)=>`<div class="prod">
+<img src="${p.img||''}" alt="" onerror="this.style.visibility='hidden'">
+<div style="flex:1"><h3>${p.name}</h3><div class="muted">${p.cat||''} · ${p.desc||''}</div>
+<div class="price">${p.price} ج.م ${p.unit?'/ '+p.unit:''}</div>
+<button class="btn ghost small" onclick="editP(${i})">✏️ تعديل</button>
+<button class="btn red small" onclick="delP(${i})">🗑️ حذف</button></div></div>`).join("")
+:'<p class="muted">لسه مفيش منتجات مضافة من الإدارة. ضيف أول منتج من فوق.</p>';}
+window.editP=i=>{const p=products[i];editIdx=i;$("fName").value=p.name;$("fCat").value=p.cat||"أدوية";
+$("fPrice").value=p.price;$("fUnit").value=p.unit||"";$("fDesc").value=p.desc||"";
+imgData=p.img&&p.img.startsWith("data:")?p.img:"";$("fImg").value=imgData?"":(p.img||"");
+if(p.img){$("preview").src=p.img;$("preview").classList.remove("hidden")}
+$("formTitle").textContent="✏️ تعديل منتج";$("cancelBtn").classList.remove("hidden");scrollTo({top:0,behavior:"smooth"})};
+window.delP=i=>{if(confirm("حذف «"+products[i].name+"»؟")){products.splice(i,1);save()}};
+$("cancelBtn").onclick=()=>location.reload();
+$("saveBtn").onclick=()=>{const name=$("fName").value.trim(),price=parseFloat($("fPrice").value);
+if(!name||isNaN(price)||price<0){$("formMsg").textContent="اكتب اسم المنتج والسعر.";$("formMsg").className="msg err";return}
+const p={name,cat:$("fCat").value,price,unit:$("fUnit").value.trim(),desc:$("fDesc").value.trim(),
+img:imgData||$("fImg").value.trim(),badge:$("fCat").value,gold:false,rate:"5.0"};
+if(editIdx>=0)products[editIdx]=p;else products.push(p);
+try{save()}catch(e){$("formMsg").textContent="الصورة كبيرة على مساحة الجهاز، جرّب صورة أصغر أو رابط صورة.";$("formMsg").className="msg err";return}
+$("formMsg").textContent="اتحفظ «"+name+"» وظهر في الموقع على جهازك. صدّر القائمة وابعتها للنشر العام.";
+$("formMsg").className="msg";editIdx=-1;$("formTitle").textContent="➕ إضافة منتج جديد";
+["fName","fPrice","fUnit","fDesc","fImg"].forEach(id=>$(id).value="");imgData="";
+$("preview").classList.add("hidden");$("cancelBtn").classList.add("hidden");};
+$("exportBtn").onclick=()=>{const blob=new Blob([JSON.stringify({site:"AboDoma",exported:new Date().toISOString(),products},null,2)],{type:"application/json"});
+const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="abodoma-products.json";a.click();};
+$("importFile").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
+r.onload=()=>{try{const d=JSON.parse(r.result);const arr=Array.isArray(d)?d:d.products;
+if(!Array.isArray(arr))throw 0;products=arr.filter(p=>p&&p.name);save();alert("اتستوردت "+products.length+" منتج.")}
+catch(x){alert("الملف مش قائمة منتجات صحيحة.")}};r.readAsText(f);};
+</script></body></html>
