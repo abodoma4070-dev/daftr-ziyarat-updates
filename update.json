@@ -1,6 +1,6 @@
 {
   "app": "daftr-ziyarat+abu-doma-distributor+abu-doma-pharmacy-clone",
-  "generatedAt": "2026-12-18T19:05:41.809Z",
+  "generatedAt": "2026-12-18T20:02:02.887Z",
   "channels": {
     "customers": {
       "versionName": "2.5",
@@ -48,21 +48,21 @@
       "date": "2026-12-17"
     },
     "pharmacy-clone-owner": {
-      "versionName": "1.4",
-      "versionCode": 5,
-      "fileUrl": "https://raw.githubusercontent.com/abodoma4070-dev/daftr-ziyarat-updates/main/pharmacy-clone-owner-1.4.apk.enc.b64",
-      "sha256": "410ab2788d00cdad1994b2a709bd7e674773cc768c8791ea9b41f435f10e9555",
+      "versionName": "1.5",
+      "versionCode": 6,
+      "fileUrl": "https://raw.githubusercontent.com/abodoma4070-dev/daftr-ziyarat-updates/main/pharmacy-clone-owner-1.5.apk.enc.b64",
+      "sha256": "32cd3a2820aa07a63e624a9cccb8deacbe0b007c2a4bbd021cdcf9f7af6df0dd",
       "encrypted": true,
-      "notes": "نسخة مالك صيدلية ابودومة 1.4: نموذج صنف واضح بكمية وسعر شراء وصلاحية، يومية بأيام وتراكمي شهر وسنة، حجز كتاكيت وربح كتاكيت منفصل، وباسورد لهامش الربح.",
+      "notes": "نسخة مالك صيدلية ابودومة 1.5: اليومية كتابة مباشرة في خانات الجدول نفسها (صنف باقتراحات وسعر وكمية ووحدة وإجمالي وتراكمي تلقائي)، وجدول حجز الكتاكيت منسق على شاشة الموبايل.",
       "date": "2026-12-18"
     },
     "pharmacy-clone-customers": {
-      "versionName": "1.4",
-      "versionCode": 5,
-      "fileUrl": "https://raw.githubusercontent.com/abodoma4070-dev/daftr-ziyarat-updates/main/pharmacy-clone-customers-1.4.apk.b64",
-      "sha256": "927e5e8aa880f550b4ab473aad0b6297ab8a84d6f55194042d81610f6a1f5a73",
+      "versionName": "1.5",
+      "versionCode": 6,
+      "fileUrl": "https://raw.githubusercontent.com/abodoma4070-dev/daftr-ziyarat-updates/main/pharmacy-clone-customers-1.5.apk.b64",
+      "sha256": "e7ba25ccab7c0c34f6f3931f29ea4c14f4c4282da8810dc0a77b97076f61f246",
       "encrypted": false,
-      "notes": "صيدلية ابودومة 1.4: نموذج صنف واضح بكمية وسعر شراء وصلاحية، يومية بأيام وتراكمي شهر وسنة، حجز كتاكيت وربح كتاكيت منفصل، وباسورد لهامش الربح.",
+      "notes": "صيدلية ابودومة 1.5: اليومية كتابة مباشرة في خانات الجدول نفسها (صنف باقتراحات وسعر وكمية ووحدة وإجمالي وتراكمي تلقائي)، وجدول حجز الكتاكيت منسق على شاشة الموبايل.",
       "date": "2026-12-18"
     },
     "pharmacy-clone-windows-owner": {
