@@ -1,6 +1,6 @@
 {
   "app": "daftr-ziyarat+abu-doma-distributor+abu-doma-pharmacy-clone",
-  "generatedAt": "2026-12-18T08:08:58.324120+00:00",
+  "generatedAt": "2026-12-18T08:14:20.662974+00:00",
   "channels": {
     "customers": {
       "versionName": "2.5",
@@ -21,12 +21,12 @@
       "date": "2026-12-17"
     },
     "admin": {
-      "versionName": "1.5",
-      "versionCode": 6,
+      "versionName": "1.6",
+      "versionCode": 7,
       "fileUrl": "https://raw.githubusercontent.com/abodoma4070-dev/daftr-ziyarat-updates/main/admin.apk.enc.b64",
-      "sha256": "3b360e4fff31356c02eda5ab9987c21ee3fbfa3f6890390d7842ff43c1bb8d68",
+      "sha256": "daafba7e096f0ecae8ec0b18362e4d5f62f3e9bd24ba29cde664261ab79df202",
       "encrypted": true,
-      "notes": "لوحة التحكم 1.5: ثلاثة برامج — دفتر الزيارات وأبو دومة لتوزيع الأدوية وصيدلية أبو دومة — أكواد تجربة 48 ساعة وخطط تفعيل لكل برنامج، وروابط مشاركة آخر نسخة عملاء برسالة ترحيبية ورقم التواصل 01001094961.",
+      "notes": "لوحة التحكم 1.6: روابط تحميل ثابتة لا تنتهي لنسخ عملاء دفتر الزيارات وأبو دومة لتوزيع الأدوية وصيدلية أبو دومة، وكل رابط يفتح صفحة تنزيل آخر إصدار تلقائيًا.",
       "date": "2026-12-18"
     },
     "distributor-customers": {
