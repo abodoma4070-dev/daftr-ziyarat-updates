@@ -1,6 +1,6 @@
 {
   "app": "daftr-ziyarat+abu-doma-distributor+abu-doma-pharmacy-clone",
-  "generatedAt": "2026-12-18T07:12:56.633698+00:00",
+  "generatedAt": "2026-12-18T07:42:17.654347+00:00",
   "channels": {
     "customers": {
       "versionName": "2.5",
@@ -48,12 +48,12 @@
       "date": "2026-12-17"
     },
     "pharmacy-clone-owner": {
-      "versionName": "1.0",
-      "versionCode": 1,
+      "versionName": "1.1",
+      "versionCode": 2,
       "fileUrl": "https://raw.githubusercontent.com/abodoma4070-dev/daftr-ziyarat-updates/main/pharmacy-clone-owner.apk.enc.b64",
-      "sha256": "6d00443ab6ab53bcb7748487c8116865a7f829a19b601f24fb362c2032da7ad0",
+      "sha256": "0832dc35b300a6851927f4137351714f9315ef7ca908ef265ac2ceeafafec2f9",
       "encrypted": true,
-      "notes": "صيدلية أبو دومة: استنساخ أبو دومة لتوزيع الأدوية بنفس الشكل والحسابات، مع البيع بالتجزئة بالسنتي والجرام ووحدات 500 سنتي و4 لتر وكيلو 1000 جرام.",
+      "notes": "صيدلية أبو دومة: إضافة اليومية العامة بنفس فكرة فاتورة البيع من غير اسم، وتنخصم من المخزون بالسنتي والجرام، والباقي ظاهر جنب البيع والضغط عليه يكتب اسم ورقم تليفون اللي عليه الباقي فيظهر في حسابه عند العملاء.",
       "date": "2026-12-18"
     }
   }
