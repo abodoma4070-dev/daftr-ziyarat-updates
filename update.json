@@ -1,6 +1,6 @@
 {
-  "app": "daftr-ziyarat+abu-doma-distributor",
-  "generatedAt": "2026-12-17T23:16:20.262865+00:00",
+  "app": "daftr-ziyarat+abu-doma-distributor+abu-doma-pharmacy-clone",
+  "generatedAt": "2026-12-18T07:12:56.633698+00:00",
   "channels": {
     "customers": {
       "versionName": "2.5",
@@ -46,6 +46,15 @@
       "encrypted": true,
       "notes": "نسخة مالك أبو دومة لتوزيع الأدوية: كشف حساب جديد ببطاقات واضحة وحساب سابق وصافي باقٍ واحد موحد، وتحديث بعبارة تحديث المالك.",
       "date": "2026-12-17"
+    },
+    "pharmacy-clone-owner": {
+      "versionName": "1.0",
+      "versionCode": 1,
+      "fileUrl": "https://raw.githubusercontent.com/abodoma4070-dev/daftr-ziyarat-updates/main/pharmacy-clone-owner.apk.enc.b64",
+      "sha256": "6d00443ab6ab53bcb7748487c8116865a7f829a19b601f24fb362c2032da7ad0",
+      "encrypted": true,
+      "notes": "صيدلية أبو دومة: استنساخ أبو دومة لتوزيع الأدوية بنفس الشكل والحسابات، مع البيع بالتجزئة بالسنتي والجرام ووحدات 500 سنتي و4 لتر وكيلو 1000 جرام.",
+      "date": "2026-12-18"
     }
   }
 }
