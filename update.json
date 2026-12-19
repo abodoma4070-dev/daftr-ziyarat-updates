@@ -48,18 +48,18 @@
       "date": "2026-12-17"
     },
     "pharmacy-clone-owner": {
-      "versionName": "1.7",
-      "versionCode": 8,
-      "fileUrl": "https://raw.githubusercontent.com/abodoma4070-dev/daftr-ziyarat-updates/main/pharmacy-clone-owner-1.7.apk.enc.b64",
-      "sha256": "95057cb72acbc0a6c83dc1d2c48bfa06ec80ab3e702c42a9377cb1bd3958863e",
+      "versionName": "1.8",
+      "versionCode": 9,
+      "fileUrl": "https://raw.githubusercontent.com/abodoma4070-dev/daftr-ziyarat-updates/main/pharmacy-clone-owner-1.8.apk.enc.b64",
+      "sha256": "c2a15e1d2ecb037d53d582a9adc7f8580cfa2fdb579f2bd73810528ce2438186",
       "encrypted": true,
       "verify": {
         "iter": 200000,
-        "salt": "wzZXDOHiM/xrlcLESdGtBg==",
-        "iv": "+p0MXYBCjH8BIEpr",
-        "data": "bMOj1ax03Hg9jQvafneR3PcXgqONhxG1dagURyrQFFzb"
+        "salt": "MvVo7d0vIML5fyYzqKNtow==",
+        "iv": "DTXdWQt6Az+U6qqU",
+        "data": "oo9QYl1TPveRgT71tAdKYtJIg/JcqiiFcOMtrRXmLiHz"
       },
-      "notes": "نسخة مالك صيدلية ابودومة 1.7: عبارة التحديث تتحفظ من أول مرة صحيحة ومش هتتطلب تاني على نفس الجهاز.",
+      "notes": "نسخة مالك صيدلية ابودومة 1.8: أصناف المخزون جاهزة داخل البرنامج، وتحديث بعبارة المالك.",
       "date": "2026-12-19"
     },
     "pharmacy-clone-customers": {
