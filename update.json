@@ -1,6 +1,6 @@
 {
   "app": "daftr-ziyarat+abu-doma-distributor+abu-doma-pharmacy-clone",
-  "generatedAt": "2026-12-18T21:32:24.676Z",
+  "generatedAt": "2026-12-19T08:26:29.977Z",
   "channels": {
     "customers": {
       "versionName": "2.5",
@@ -48,18 +48,18 @@
       "date": "2026-12-17"
     },
     "pharmacy-clone-owner": {
-      "versionName": "1.8",
-      "versionCode": 9,
-      "fileUrl": "https://raw.githubusercontent.com/abodoma4070-dev/daftr-ziyarat-updates/main/pharmacy-clone-owner-1.8.apk.enc.b64",
-      "sha256": "c2a15e1d2ecb037d53d582a9adc7f8580cfa2fdb579f2bd73810528ce2438186",
+      "versionName": "1.9",
+      "versionCode": 10,
+      "fileUrl": "https://raw.githubusercontent.com/abodoma4070-dev/daftr-ziyarat-updates/main/pharmacy-clone-owner-1.9.apk.enc.b64",
+      "sha256": "606ec7a8d83ef6887746f3b241771ea2d3d3f96043d781de607101913cbff937",
       "encrypted": true,
       "verify": {
         "iter": 200000,
-        "salt": "MvVo7d0vIML5fyYzqKNtow==",
-        "iv": "DTXdWQt6Az+U6qqU",
-        "data": "oo9QYl1TPveRgT71tAdKYtJIg/JcqiiFcOMtrRXmLiHz"
+        "salt": "KZ94rPCGPQ/FBVfxkO1Kyg==",
+        "iv": "WXYatd/fPPuz7Pkn",
+        "data": "9ouM11i9a5K24GQ7BPPunshXBmDOLgBV0FI0NflvmO4H"
       },
-      "notes": "نسخة مالك صيدلية ابودومة 1.8: أصناف المخزون جاهزة داخل البرنامج، وتحديث بعبارة المالك.",
+      "notes": "نسخة مالك صيدلية ابودومة 1.9: إصلاح تكرار مخزون الأصناف المزروعة فوق صنف موجود، وقبول الرقم السري بالأرقام العربية.",
       "date": "2026-12-19"
     },
     "pharmacy-clone-customers": {
