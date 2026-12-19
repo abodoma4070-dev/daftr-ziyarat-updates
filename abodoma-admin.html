@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AboDoma | إدارة المنتجات</title>
+<title>AboDoma | إدارة المنتجات والمنشورات</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@500;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{--green:#063d2c;--green2:#0a5a3e;--gold:#c9962e;--gold2:#e9c46a;--cream:#fbf6ea;--paper:#fffdf7;--ink:#17352a;--muted:#6b7a6e;--red:#b3261e}
@@ -26,11 +26,11 @@ input:focus,select:focus,textarea:focus{outline:3px solid rgba(201,150,46,.35);b
 .hidden{display:none!important}.msg{font-weight:900;margin-top:12px;color:var(--green2)}.err{color:var(--red)}
 a.back{color:var(--gold2);font-weight:900}
 </style></head><body><div class="wrap">
-<header><h1>🔐 إدارة منتجات <span>AboDoma</span></h1>
+<header><h1>🔐 إدارة منتجات ومنشورات <span>AboDoma</span></h1>
 <p>مجموعة صيدليات دكتور ناصر ابودومة — مدير الصيدلية: محمود ابودومة</p>
 <p><a class="back" href="abodoma.html">← رجوع للموقع</a></p></header>
 
-<div class="notice">⚠️ مهم: المنتجات اللي تضيفها من الصفحة دي تظهر في الموقع <b>على جهازك أنت</b> فورًا. عشان تظهر لكل الزوار، اضغط «تصدير قائمة المنتجات» وابعت الملف لأمل تنشره للكل، لحد ما نربط قاعدة سحابية تخلي النشر تلقائي.</div>
+<div class="notice">⚠️ مهم: المنتجات والمنشورات اللي تضيفها من الصفحة دي تظهر في الموقع <b>على جهازك أنت</b> فورًا. عشان تظهر لكل الزوار، صدّر القائمة المطلوبة وابعت الملف لأمل تنشره للكل، لحد ما نربط قاعدة سحابية تخلي النشر تلقائي.</div>
 
 <section id="lock" class="card">
 <h2 id="lockTitle">دخول الإدارة</h2>
@@ -67,7 +67,29 @@ a.back{color:var(--gold2);font-weight:900}
 <button class="btn ghost" id="logoutBtn">🔒 قفل الإدارة</button>
 </div>
 <p class="muted">التصدير بينزّل ملفًا بقائمة منتجاتك؛ ابعته لأمل في واتساب عشان تنشره لكل الزوار. الاستيراد يرجّع قائمة محفوظة على جهازك.</p>
-</section></main>
+</section>
+<section class="card"><h2 id="postFormTitle">📝 إضافة منشور جديد</h2>
+<div class="grid">
+<div><label>عنوان المنشور *</label><input id="postTitle" placeholder="مثال: عرض جديد على التحصينات"></div>
+<div><label>تاريخ المنشور</label><input id="postDate" type="date"></div>
+</div>
+<label>نص المنشور *</label><textarea id="postText" rows="4" placeholder="اكتب كلام المنشور هنا"></textarea>
+<label>صورة المنشور — رابط صورة</label><input id="postImg" placeholder="https://...">
+<label>أو ارفع صورة من التليفون</label><input id="postFile" type="file" accept="image/*">
+<img id="postPreview" class="hidden" style="width:220px;max-width:100%;height:150px;object-fit:cover;border-radius:16px;margin-top:14px">
+<div class="row"><button class="btn green" id="savePostBtn">💾 حفظ المنشور</button>
+<button class="btn ghost hidden" id="cancelPostBtn">إلغاء التعديل</button></div>
+<p class="msg" id="postFormMsg"></p></section>
+
+<section class="card"><h2>📰 منشوراتي المضافة (<span id="postCount">0</span>)</h2>
+<div id="postList"></div>
+<div class="row">
+<button class="btn" id="exportPostsBtn">⬇️ تصدير قائمة المنشورات</button>
+<label class="btn ghost" style="margin-top:18px">⬆️ استيراد منشورات<input id="importPostsFile" type="file" accept=".json,application/json" class="hidden"></label>
+</div>
+<p class="muted">المنشور يظهر فورًا في قسم «منشوراتنا» على جهازك. للنشر العام صدّر قائمة المنشورات وابعت الملف لأمل في واتساب تنشره لكل الزوار، لحد ما نربط قاعدة سحابية.</p>
+</section>
+</main>
 </div>
 <script>
 const $=id=>document.getElementById(id);
@@ -87,7 +109,7 @@ const h=await hash(p);
 if(!hasPass()){if(p!==$("pass2").value){$("lockMsg").textContent="الباسوردين مش زي بعض.";$("lockMsg").className="msg err";return}
 localStorage.setItem(PKEY,h)}
 else if(h!==localStorage.getItem(PKEY)){$("lockMsg").textContent="الباسورد غلط.";$("lockMsg").className="msg err";return}
-$("lock").classList.add("hidden");$("admin").classList.remove("hidden");render();};
+$("lock").classList.add("hidden");$("admin").classList.remove("hidden");render();renderPosts();};
 $("logoutBtn").onclick=()=>location.reload();
 $("fFile").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
 r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas");
@@ -127,4 +149,49 @@ $("importFile").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new 
 r.onload=()=>{try{const d=JSON.parse(r.result);const arr=Array.isArray(d)?d:d.products;
 if(!Array.isArray(arr))throw 0;products=arr.filter(p=>p&&p.name);save();alert("اتستوردت "+products.length+" منتج.")}
 catch(x){alert("الملف مش قائمة منتجات صحيحة.")}};r.readAsText(f);};
+
+/* ===== إدارة المنشورات ===== */
+const POSTKEY="abodoma_posts_v1";
+let posts=[];try{posts=JSON.parse(localStorage.getItem(POSTKEY)||"[]")}catch(e){}
+let postEditIdx=-1, postImgData="";
+$("postDate").value=new Date().toISOString().slice(0,10);
+const escAdmin=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function savePosts(){localStorage.setItem(POSTKEY,JSON.stringify(posts));renderPosts()}
+function renderPosts(){$("postCount").textContent=posts.length;
+$("postList").innerHTML=posts.length?posts.map((p,i)=>`<div class="prod">
+<img src="${escAdmin(p.img||'')}" alt="" onerror="this.style.visibility='hidden'">
+<div style="flex:1"><h3>${escAdmin(p.title)}</h3><div class="muted">${escAdmin(p.date||'')} · ${escAdmin(p.text||'')}</div>
+<button class="btn ghost small" onclick="editPost(${i})">✏️ تعديل</button>
+<button class="btn red small" onclick="delPost(${i})">🗑️ حذف</button></div></div>`).join("")
+:'<p class="muted">لسه مفيش منشورات مضافة من الإدارة. ضيف أول منشور من فوق.</p>';}
+window.editPost=i=>{const p=posts[i];postEditIdx=i;$("postTitle").value=p.title||"";
+$("postDate").value=p.date||new Date().toISOString().slice(0,10);$("postText").value=p.text||"";
+postImgData=p.img&&p.img.startsWith("data:")?p.img:"";$("postImg").value=postImgData?"":(p.img||"");
+if(p.img){$("postPreview").src=p.img;$("postPreview").classList.remove("hidden")}else $("postPreview").classList.add("hidden");
+$("postFormTitle").textContent="✏️ تعديل منشور";$("cancelPostBtn").classList.remove("hidden");
+$("postFormTitle").scrollIntoView({behavior:"smooth"})};
+window.delPost=i=>{if(confirm("حذف منشور «"+posts[i].title+"»؟")){posts.splice(i,1);savePosts()}};
+$("cancelPostBtn").onclick=()=>location.reload();
+$("postFile").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
+r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas");
+const sc=Math.min(1,1000/Math.max(im.width,im.height));c.width=im.width*sc;c.height=im.height*sc;
+c.getContext("2d").drawImage(im,0,0,c.width,c.height);postImgData=c.toDataURL("image/jpeg",.82);
+$("postPreview").src=postImgData;$("postPreview").classList.remove("hidden")};im.src=r.result};r.readAsDataURL(f);};
+$("postImg").oninput=()=>{postImgData="";if($("postImg").value){$("postPreview").src=$("postImg").value;$("postPreview").classList.remove("hidden")}};
+$("savePostBtn").onclick=()=>{const title=$("postTitle").value.trim(),text=$("postText").value.trim();
+if(!title||!text){$("postFormMsg").textContent="اكتب عنوان المنشور ونصه.";$("postFormMsg").className="msg err";return}
+const p={title,text,date:$("postDate").value||new Date().toISOString().slice(0,10),img:postImgData||$("postImg").value.trim()};
+if(postEditIdx>=0)posts[postEditIdx]=p;else posts.unshift(p);
+try{savePosts()}catch(e){$("postFormMsg").textContent="الصورة كبيرة على مساحة الجهاز، جرّب صورة أصغر أو رابط صورة.";$("postFormMsg").className="msg err";return}
+$("postFormMsg").textContent="اتحفظ المنشور وظهر في الموقع على جهازك. صدّر قائمة المنشورات وابعتها للنشر العام.";
+$("postFormMsg").className="msg";postEditIdx=-1;$("postFormTitle").textContent="📝 إضافة منشور جديد";
+$("postTitle").value="";$("postText").value="";$("postImg").value="";postImgData="";
+$("postDate").value=new Date().toISOString().slice(0,10);
+$("postPreview").classList.add("hidden");$("cancelPostBtn").classList.add("hidden");};
+$("exportPostsBtn").onclick=()=>{const blob=new Blob([JSON.stringify({site:"AboDoma",exported:new Date().toISOString(),posts},null,2)],{type:"application/json"});
+const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="abodoma-posts.json";a.click();};
+$("importPostsFile").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
+r.onload=()=>{try{const d=JSON.parse(r.result);const arr=Array.isArray(d)?d:d.posts;
+if(!Array.isArray(arr))throw 0;posts=arr.filter(p=>p&&p.title&&p.text);savePosts();alert("اتستوردت "+posts.length+" منشور.")}
+catch(x){alert("الملف مش قائمة منشورات صحيحة.")}};r.readAsText(f);};
 </script></body></html>
