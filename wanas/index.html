@@ -5179,7 +5179,7 @@ async function localBrain9(text){
 async function gemini9(text){
  const m=allMem9();
  const sys='أنت «ونيس»، مساعد شخصي ذكي ومحترم داخل برنامج «ونَس». '+
-  'رد بالعربية البسيطة القريبة من العامية المصرية، قصيرًا ومفيدًا وعمليًا، '+
+  'رد فقط بلغة المستخدم المختارة: '+langName9(curLang9())+' ('+curLang9()+')، قصيرًا ومفيدًا وعمليًا، '+
   'واسأل سؤالًا واحدًا فقط عند الغموض. لا تدّعِ أنك إنسان. '+
   'في الطب البيطري قدّم توعية عامة دون جرعات أدوية وذكّر بمراجعة الطبيب البيطري. '+
   'ذاكرتك عن المستخدم: '+JSON.stringify(m)+' . '+
@@ -5196,6 +5196,143 @@ async function gemini9(text){
  const out=((cand&&cand.content&&cand.content.parts)||[]).map(p=>p.text||'').join('').trim();
  if(!out)throw new Error('empty');
  return out}
+
+
+/* ===== لغات ونيس: أي لغة يختارها المستخدم ===== */
+const LANGS9=[
+ ['ar-EG','عامية مصرية','مصري'],['ar','عربية فصحى','العربية'],
+ ['fa','فارسية (إيرانية)','فارسی'],['de','ألمانية','Deutsch'],
+ ['fr','فرنسية','Français'],['en','إنجليزية','English'],
+ ['es','إسبانية','Español'],['it','إيطالية','Italiano'],
+ ['pt','برتغالية','Português'],['tr','تركية','Türkçe'],
+ ['ru','روسية','Русский'],['zh','صينية','中文'],['ja','يابانية','日本語'],
+ ['ko','كورية','한국어'],['hi','هندية','हिन्दी'],['ur','أردية','اردو'],
+ ['nl','هولندية','Nederlands'],['pl','بولندية','Polski'],
+ ['sv','سويدية','Svenska'],['el','يونانية','Ελληνικά'],
+ ['he','عبرية','עברית'],['id','إندونيسية','Indonesia'],
+ ['ms','ماليزية','Melayu'],['th','تايلاندية','ไทย'],
+ ['vi','فيتنامية','Tiếng Việt'],['uk','أوكرانية','Українська'],
+ ['ro','رومانية','Română'],['cs','تشيكية','Čeština'],
+ ['da','دنماركية','Dansk'],['fi','فنلندية','Suomi'],
+ ['no','نرويجية','Norsk'],['hu','مجرية','Magyar'],
+ ['bn','بنغالية','বাংলা'],['ta','تاميلية','தமிழ்'],
+ ['am','أمهرية','አማርኛ'],['sw','سواحيلية','Kiswahili']];
+const langName9=c=>{const x=LANGS9.find(l=>l[0]===c);return x?x[1]:c};
+function curLang9(){return mem.lang||'ar-EG'}
+function setLang9(code,quiet){
+ mem.lang=code;persist9();
+ if(!quiet)toast('ونيس هيكلمك بـ'+langName9(code)+' 🌍');
+ injectCards9(true)}
+window.waneesLang=function(code){setLang9(code);
+ msgs9().push({role:'model',text:phrase9('switched')});renderMsgs9()};
+function detectLang9(t){
+ if(/[پچگژ]/.test(t)||/(خوبی|چطوری|ممنون|لطفاً|یادآوری|کارها)/.test(t))return 'fa';
+ if(/[\u4e00-\u9fff]/.test(t))return 'zh';
+ if(/[\u3040-\u30ff]/.test(t))return 'ja';
+ if(/[\uac00-\ud7af]/.test(t))return 'ko';
+ if(/[\u0400-\u04ff]/.test(t))return 'ru';
+ if(/[\u0900-\u097f]/.test(t))return 'hi';
+ if(/\b(guten|danke|bitte|und|ich|wie geht|morgen|erinnere)\b/i.test(t))return 'de';
+ if(/\b(bonjour|merci|comment|rappelle|demain|s'il vous plaît)\b/i.test(t))return 'fr';
+ if(/\b(hola|gracias|mañana|recuerda|cómo)\b/i.test(t))return 'es';
+ if(/\b(ciao|grazie|domani|ricorda)\b/i.test(t))return 'it';
+ if(/\b(merhaba|teşekkür|yarın|hatırlat)\b/i.test(t))return 'tr';
+ if(/\b(hello|thanks|please|remind me|tomorrow|how are you)\b/i.test(t))return 'en';
+ return ''}
+function langCommand9(t){
+ const m=t.match(/(?:كلمني|اتكلم|تكلم|رد عليا|رد عليّا|خليك|بدّل|بدل|speak|parle|sprich|habla)\s*(?:معايا\s*)?(?:بـ|ب|بال|في)?\s*([^\s.!؟?،]+)/i);
+ if(!m)return '';
+ const w=m[1].replace(/^ال/,'');
+ const hit=LANGS9.find(l=>l[1].includes(w)||l[2].toLowerCase()===w.toLowerCase()||
+  l[0]===w.toLowerCase());
+ if(hit)return hit[0];
+ const alias={'مصري':'ar-EG','عامية':'ar-EG','عربي':'ar','فارسي':'fa','إيراني':'fa','ايراني':'fa',
+  'ألماني':'de','الماني':'de','فرنساوي':'fr','فرنسي':'fr','إنجليزي':'en','انجليزي':'en',
+  'إسباني':'es','اسباني':'es','إيطالي':'it','تركي':'tr','روسي':'ru','صيني':'zh','ياباني':'ja'};
+ return alias[w]||''}
+const PHRASE9={
+ fa:{switched:'حتماً! از این به بعد فارسی صحبت می‌کنم. چطور می‌تونم کمکت کنم؟',
+  hello:'سلام! من ونیس هستم، دستیار شخصی تو. یادآوری، کارها، نوشتن و حساب‌ها با من.',
+  saved:'ثبت شد ✅ یادآوری می‌کنم: ',tasks:'کارهای باز تو 📋',none:'کار بازی نداری ✅',
+  thanks:'خواهش می‌کنم 🌿 هر وقت خواستی در خدمتم.',
+  who:'من ونیس هستم، دستیار شخصی تو در برنامهٔ ونس. حافظه، یادآوری و کمک در کار و زندگی.',
+  fallback:'حاضرم کمکت کنم 🌿 یادآوری، فهرست کارها، نوشتن، حساب یا ایدهٔ کاری بخواه. برای پاسخ کامل هر سؤالی، Gemini را رایگان وصل کن (اختیاری).'},
+ de:{switched:'Gern! Ab jetzt spreche ich Deutsch mit dir. Wie kann ich helfen?',
+  hello:'Hallo! Ich bin Wanees, dein persönlicher Assistent. Erinnerungen, Aufgaben, Schreiben und Rechnen übernehme ich.',
+  saved:'Gespeichert ✅ Ich erinnere dich an: ',tasks:'Deine offenen Aufgaben 📋',none:'Keine offenen Aufgaben ✅',
+  thanks:'Gern geschehen 🌿 Ich bin da, wenn du mich brauchst.',
+  who:'Ich bin Wanees, dein persönlicher Assistent in der Wanas-App: Gedächtnis, Erinnerungen und Hilfe im Alltag und Beruf.',
+  fallback:'Ich helfe dir gern 🌿 Bitte um eine Erinnerung, Aufgabenliste, einen Text, eine Rechnung oder Geschäftsideen. Für jede Frage verbinde kostenlos Gemini (optional).'},
+ fr:{switched:'Bien sûr ! Je te parlerai en français désormais. Comment puis-je t’aider ?',
+  hello:'Bonjour ! Je suis Wanees, ton assistant personnel. Rappels, tâches, rédaction et calculs, je m’en occupe.',
+  saved:'C’est noté ✅ Je te rappellerai : ',tasks:'Tes tâches en cours 📋',none:'Aucune tâche en cours ✅',
+  thanks:'Avec plaisir 🌿 Je suis là quand tu as besoin de moi.',
+  who:'Je suis Wanees, ton assistant personnel dans Wanas : mémoire, rappels et aide au travail et au quotidien.',
+  fallback:'Je peux t’aider 🌿 Demande un rappel, tes tâches, un texte, un calcul ou des idées. Pour toute question, connecte Gemini gratuitement (optionnel).'},
+ en:{switched:'Of course! I will speak English with you now. How can I help?',
+  hello:'Hello! I am Wanees, your personal assistant. Reminders, tasks, writing and calculations are on me.',
+  saved:'Saved ✅ I will remind you: ',tasks:'Your open tasks 📋',none:'No open tasks ✅',
+  thanks:'You are welcome 🌿 I am here whenever you need me.',
+  who:'I am Wanees, your personal assistant in Wanas: memory, reminders, and help with work and life.',
+  fallback:'Happy to help 🌿 Ask for a reminder, your tasks, writing, calculations, or business ideas. Connect Gemini free (optional) for full answers.'},
+ es:{switched:'¡Claro! Ahora te hablaré en español. ¿En qué te ayudo?',
+  hello:'¡Hola! Soy Wanees, tu asistente personal.',
+  saved:'Guardado ✅ Te recordaré: ',tasks:'Tus tareas abiertas 📋',none:'Sin tareas abiertas ✅',
+  thanks:'De nada 🌿',who:'Soy Wanees, tu asistente personal en Wanas.',
+  fallback:'Puedo ayudarte con recordatorios, tareas, textos y cálculos. Conecta Gemini gratis (opcional) para respuestas completas.'},
+ tr:{switched:'Tabii! Artık seninle Türkçe konuşacağım. Nasıl yardım edeyim?',
+  hello:'Merhaba! Ben Wanees, kişisel asistanın.',
+  saved:'Kaydedildi ✅ Hatırlatacağım: ',tasks:'Açık görevlerin 📋',none:'Açık görev yok ✅',
+  thanks:'Rica ederim 🌿',who:'Ben Wanees, Wanas’taki kişisel asistanın.',
+  fallback:'Hatırlatma, görevler, yazı ve hesapta yardım edebilirim. Tam cevaplar için Gemini’yi ücretsiz bağla (isteğe bağlı).'}};
+function phrase9(k){
+ const L=curLang9();
+ if(L==='ar-EG'||L==='ar')return {switched:'تمام! هكلمك بالعامية المصرية من دلوقتي. أقدر أساعدك في إيه؟'}[k]||'';
+ const p=PHRASE9[L]||PHRASE9.en;
+ return p[k]||PHRASE9.en[k]||''}
+async function localBrainLang9(text){
+ const t=text.trim();
+ const cmd=langCommand9(t);
+ if(cmd){setLang9(cmd,true);return phrase9('switched')}
+ const det=detectLang9(t);
+ if(det&&det!==curLang9())
+  setLang9(det,true);
+ const L=curLang9();
+ if(L==='ar-EG'||L==='ar')return localBrain9(text);
+ /* لغة غير عربية محليًا: نوايا أساسية بعباراتها، والباقي بصدق */
+ learn9(t);
+ if(/سلام|hello|hallo|bonjour|hola|merhaba/i.test(t))return phrase9('hello');
+ if(/ممنون|danke|merci|thanks|gracias|teşekkür/i.test(t))return phrase9('thanks');
+ if(/کی هستی|wer bist|qui es|who are|kimsin|quién eres/i.test(t))return phrase9('who');
+ if(/یادآوری|erinnere|rappelle|remind|recuerda|hatırlat/i.test(t)){
+  const title=t.replace(/.*?(?:یادآوری کن|erinnere mich an|rappelle-moi|remind me to|recuerda|hatırlat)\s*/i,'').trim()||t;
+  const task={id:Date.now()+'',title:title.slice(0,160),due:Date.now()+86400000,
+   done:false,alerted:false,created:Date.now()};
+  tasks.unshift(task);persist9();injectCards9(true);
+  return phrase9('saved')+task.title}
+ if(/کارها|aufgaben|tâches|tasks|tareas|görev/i.test(t)){
+  const open=tasks.filter(x=>!x.done);
+  return open.length?phrase9('tasks')+'\n'+open.slice(0,10)
+   .map((x,i)=>(i+1)+'. '+x.title).join('\n'):phrase9('none')}
+ return phrase9('fallback')}
+/* صوت ونيس والتعرف الصوتي بلغة الاختيار */
+try{
+ if(window.speechSynthesis){
+  const _speak=speechSynthesis.speak.bind(speechSynthesis);
+  speechSynthesis.speak=function(u){
+   try{const L=curLang9();u.lang=L;
+    const v=speechSynthesis.getVoices().find(x=>x.lang&&x.lang.toLowerCase().startsWith(L.split('-')[0]));
+    if(v)u.voice=v}catch(e){}
+   return _speak(u)}};
+ const SR0=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(SR0){
+  const Wrap=function(){const r=new SR0();
+   return new Proxy(r,{set(o,p,v){
+    if(p==='lang'&&curLang9()!=='ar-EG')v=curLang9();
+    o[p]=v;return true},get(o,p){
+    const v=o[p];return typeof v==='function'?v.bind(o):v}})};
+  window.SpeechRecognition=Wrap;window.webkitSpeechRecognition=Wrap}
+}catch(e){console.warn('wanees lang voice',e)}
 
 /* ===== إرسال ونيس الجديد ===== */
 function renderMsgs9(typing){
@@ -5227,12 +5364,12 @@ window.waneesSend=async function(){
  try{
   learn9(text);
   let reply;
-  const localFirst=/^(?:فكرني|ذكّرني|ذكرني|ضيف مهمة|صباح الخير|موجز|مهامي|فاكر إيه عني|امسح ذاكرتك)/.test(text);
+  const localFirst=!!langCommand9(text)||curLang9()!=='ar-EG'&&curLang9()!=='ar'&&!key9()||/^(?:فكرني|ذكّرني|ذكرني|ضيف مهمة|صباح الخير|موجز|مهامي|فاكر إيه عني|امسح ذاكرتك)/.test(text);
   if(key9()&&!localFirst){
    try{reply=await gemini9(text)}
-   catch(e){reply=await localBrain9(text)+
+   catch(e){reply=await localBrainLang9(text)+
     '\n\n(رد محلي لأن الاتصال بـGemini تعذر دلوقتي)'}
-  }else reply=await localBrain9(text);
+  }else reply=await localBrainLang9(text);
   msgs9().push({role:'model',text:reply});
  }catch(e){
   msgs9().push({role:'model',text:'حصلت مشكلة بسيطة، جرّب تاني بعد شوية 🌿'})}
@@ -5287,6 +5424,9 @@ function injectCards9(force){
   '<button class="aichip" onclick="waneesMemory()">🧠 ذاكرة ونيس</button>'+
   '<button class="aichip" onclick="document.getElementById(\'aiin\').value=\'فكرني بكرة الساعة 9 بـ\';document.getElementById(\'aiin\').focus()">⏰ فكّرني</button>'+
   '</div>'+
+  '<div style="margin-top:12px;display:flex;gap:8px;align-items:center"><label style="font-weight:900">🌍 لغة ونيس</label>'+
+  '<select id="w9lang" onchange="waneesLang(this.value)" style="flex:1;min-width:0;padding:11px;border:1.5px solid #ccd0d5;border-radius:12px;font-size:16px;background:#fff;color:#050505">'+
+  LANGS9.map(l=>'<option value="'+l[0]+'"'+(curLang9()===l[0]?' selected':'')+'>'+l[1]+' — '+l[2]+'</option>').join('')+'</select></div>'+
   '<h3 style="margin:14px 0 2px;font-size:16px">📋 مهام النهاردة ('+tt.length+')</h3>'+
   (tt.length?tt.slice(0,6).map(x=>
    '<div class="w9task'+(x.done?' done':'')+'">'+
@@ -5299,7 +5439,7 @@ function injectCards9(force){
 const mo9=new MutationObserver(()=>{injectCards9(false);syncLoad9()});
 mo9.observe(document.body,{childList:true,subtree:true});
 injectCards9(false);syncLoad9();checkDue9();
-window.__wanees9={localBrain9,learn9,addTask9,brief9,
+window.__wanees9={localBrain9,localBrainLang9,learn9,addTask9,brief9,detectLang9,langCommand9,curLang9,
  get mem(){return mem},get tasks(){return tasks}};
 })();
 
