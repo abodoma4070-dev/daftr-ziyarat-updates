@@ -185,7 +185,47 @@ h2.sec{font-size:22px;font-weight:900}
 .sw.on{background:#1877f2}.sw.on:after{transform:translateX(-22px)}
 .searchbox{display:flex;gap:8px;align-items:center;background:#fff;padding:11px 12px;position:sticky;top:0;z-index:5;box-shadow:0 1px 4px #0001}
 .searchbox input{flex:1;background:#f0f2f5;border:0;border-radius:20px;padding:12px 16px;font-size:16px;min-width:0}
+#splash{position:fixed;inset:0;z-index:400;display:grid;place-items:center;background:linear-gradient(180deg,#0a4fc4,#1877f2 55%,#1b9bf0);color:#fff;text-align:center;transition:opacity .45s}
+#splash.hide{opacity:0;pointer-events:none}
+#splash .logo{width:104px;height:104px;margin:0 auto;background:#fff2;border:2px solid #fff6}
+#splash h1{font-size:46px;font-weight:900;margin:14px 0 4px}
+#splash p{opacity:.92;font-size:16px}
+#splash .spin{width:34px;height:34px;border:4px solid #fff5;border-top-color:#fff;border-radius:50%;margin:26px auto 0;animation:sp 0.9s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+#demobanner{display:none;background:#fff3cd;color:#7a5b00;font-weight:900;text-align:center;padding:9px 12px;font-size:14.5px;border-bottom:2px solid #f0c94a;position:sticky;top:0;z-index:40}
+#demobanner button{color:#1877f2;font-weight:900;margin-inline-start:8px;text-decoration:underline}
+body.dark #demobanner{background:#4a3d12;color:#ffe08a}
+.emptybox{text-align:center;padding:42px 26px;background:#fff;margin-top:8px}
+body.dark .emptybox{background:#242526}
+.emptybox .eic{font-size:52px;margin-bottom:10px}
+.emptybox h3{font-size:20px;font-weight:900;margin-bottom:6px}
+.emptybox p{color:#65676b;line-height:1.85;font-size:15.5px}
+body.dark .emptybox p{color:#b0b3b8}
+.emptybox .ebtn{display:inline-block;margin-top:16px;background:#1877f2;color:#fff;font-weight:900;padding:12px 22px;border-radius:9px;font-size:16px}
+.emptybox .ebtn2{display:inline-block;margin-top:16px;margin-inline-start:8px;background:#e4e6eb;color:#050505;font-weight:900;padding:12px 18px;border-radius:9px;font-size:16px}
+body.dark .emptybox .ebtn2{background:#3a3b3c;color:#e4e6eb}
+.uploadbox{border:2px dashed #bcc0c4;border-radius:14px;padding:18px;text-align:center;color:#65676b;font-weight:800;width:100%;background:#f7f8fa}
+body.dark .uploadbox{background:#2e2f30;color:#b0b3b8}
+.uploadbox img{width:100%;max-height:240px;border-radius:10px;margin-bottom:10px}
+#setup{position:fixed;inset:0;z-index:350;display:none;overflow-y:auto;background:linear-gradient(180deg,#eaf2fe,#fff 45%)}
+body.dark #setup{background:linear-gradient(180deg,#12263f,#18191a 45%);color:#e4e6eb}
+#setup .wrap{max-width:480px;margin:0 auto;padding:26px 22px 40px}
+#setup h2{font-size:27px;font-weight:900;color:#1877f2}
+#setup .sub{color:#65676b;line-height:1.8;margin:6px 0 18px}
+body.dark #setup .sub{color:#b0b3b8}
+#setup label{font-weight:900;display:block;margin:16px 0 7px}
+#setup input[type=text],#setup textarea{width:100%;border:1.5px solid #ccd0d5;border-radius:10px;padding:13px;font-size:16px;background:#fff}
+body.dark #setup input[type=text],body.dark #setup textarea{background:#3a3b3c;color:#e4e6eb;border-color:#4e4f50}
+.setupcover{width:100%;height:150px;border-radius:16px;position:relative;overflow:hidden;background:linear-gradient(135deg,#1b9bf0,#0a4fc4)}
+.setupcover img{width:100%;height:100%}
+.setupav{width:118px;height:118px;border-radius:50%;border:4px solid #fff;margin:-59px auto 0;position:relative;overflow:hidden;background:#dbe7f5;z-index:2}
+.setupav img{width:100%;height:100%}
+.cam2{position:absolute;bottom:4px;inset-inline-end:calc(50% - 62px);width:36px;height:36px;border-radius:50%;background:#1877f2;color:#fff;display:grid;place-items:center;font-size:16px;border:2px solid #fff;z-index:3}
+.skipbtn{width:100%;padding:13px;font-weight:900;color:#65676b;font-size:16px;margin-top:6px}
 </style></head><body>
+<div id="splash"><div><div class="logo"><span style="color:#fff;font-weight:900;font-size:62px;line-height:1">و</span></div>
+<h1>ونَس</h1><p>نتواصل .. نتشارك .. نكون أقرب</p><div class="spin"></div></div></div>
+<input type="file" id="imgfile" accept="image/*" style="display:none">
 <div id="app">
 <div id="login">
 <div class="logo"><span style="color:#fff;font-weight:900;font-size:54px;line-height:1">و</span></div>
@@ -197,22 +237,24 @@ h2.sec{font-size:22px;font-weight:900}
 <button class="bigbtn" id="loginbtn" onclick="fbLogin()">تسجيل الدخول</button>
 <button class="bigbtn" id="signupbtn" style="background:#42b883;margin-top:10px" onclick="fbSignup()">إنشاء حساب جديد</button>
 <button style="margin-top:16px;color:#1877f2;font-weight:900;font-size:16px" onclick="doLogin()">الدخول بالوضع التجريبي المحلي</button>
+<p style="margin-top:6px;font-size:13.5px;color:#9a7b00">الوضع التجريبي فيه أشخاص ومنشورات وهمية للتجربة فقط،<br>ومش بيختلط أبدًا بحسابك الحقيقي.</p>
 <p style="margin-top:10px;font-size:14px" id="loginmsg">حساب حقيقي بالبريد، أو جرّب محليًا باسمك</p>
 </div>
 
 <div id="main" style="display:none">
+<div id="demobanner">⚠️ وضع تجريبي — بيانات وهمية للتجربة فقط<button onclick="doLogout()">خروج</button></div>
 <div class="top">
 <div class="toprow">
 <div class="logo"><span style="color:#fff;font-weight:900;font-size:30px;line-height:1">و</span></div>
 <div class="brand">ونَس</div>
 <button class="search" onclick="show('search')">🔍 ابحث</button>
-<button class="icbtn" onclick="show('chats')">💬<span class="badge" id="chatbadge">2</span></button>
+<button class="icbtn" onclick="show('chats')">💬<span class="badge" id="chatbadge" style="display:none">0</span></button>
 </div>
 <div class="tabs" id="tabs">
 <button class="tab on" data-s="home" onclick="show('home')">🏠</button>
-<button class="tab" data-s="friends" onclick="show('friends')">👥<span class="badge" id="friendbadge">3</span></button>
+<button class="tab" data-s="friends" onclick="show('friends')">👥<span class="badge" id="friendbadge" style="display:none">0</span></button>
 <button class="tab" data-s="video" onclick="show('video')">▶️</button>
-<button class="tab" data-s="notifs" onclick="show('notifs')">🔔<span class="badge" id="notifbadge">5</span></button>
+<button class="tab" data-s="notifs" onclick="show('notifs')">🔔<span class="badge" id="notifbadge" style="display:none">0</span></button>
 <button class="tab" data-s="menu" onclick="show('menu')">☰</button>
 </div>
 </div>
@@ -220,7 +262,7 @@ h2.sec{font-size:22px;font-weight:900}
 <section class="screen on" id="s-home">
 <div class="stories" id="stories"></div>
 <div class="card">
-<div class="composer"><img class="av" id="myav1" width="44" height="44" src="assets/mahmoud.jpg" alt="">
+<div class="composer"><img class="av" id="myav1" width="44" height="44" alt="">
 <button class="think" onclick="openComposer()">بم تفكر؟</button></div>
 <div class="actions3">
 <button onclick="openComposer(1)">🖼️ صورة / فيديو</button>
@@ -237,7 +279,7 @@ h2.sec{font-size:22px;font-weight:900}
 </section>
 
 <section class="screen" id="s-friends">
-<div class="card"><div class="secrow"><h2 class="sec">طلبات الصداقة <span style="color:#e41e3f" id="reqcount">3</span></h2><button class="seeall">عرض الكل</button></div></div>
+<div class="card"><div class="secrow"><h2 class="sec">طلبات الصداقة <span style="color:#e41e3f" id="reqcount"></span></h2><button class="seeall">عرض الكل</button></div></div>
 <div id="requests"></div>
 <div class="card"><div class="secrow"><h2 class="sec">أشخاص قد تعرفهم</h2><button class="seeall">عرض الكل</button></div></div>
 <div id="suggest"></div>
@@ -254,7 +296,7 @@ h2.sec{font-size:22px;font-weight:900}
 
 <section class="screen" id="s-menu">
 <div class="card"><h2 class="sec">القائمة</h2></div>
-<button class="menuitem" onclick="show('profile')"><img class="av" width="48" height="48" src="assets/mahmoud.jpg" alt=""><span><span id="myname2">محمود</span><br><small style="color:#65676b;font-weight:400">عرض ملفك الشخصي</small></span><span class="chev">‹</span></button>
+<button class="menuitem" onclick="show('profile')"><img class="av" id="myav2" width="48" height="48" alt=""><span><span id="myname2">محمود</span><br><small style="color:#65676b;font-weight:400">عرض ملفك الشخصي</small></span><span class="chev">‹</span></button>
 <button class="menuitem" onclick="show('friends')"><span class="mi" style="background:#1877f2">👥</span>الأصدقاء<span class="chev">‹</span></button>
 <button class="menuitem" onclick="show('groups')"><span class="mi" style="background:#7b3fe4">👨‍👩‍👧</span>المجموعات<span class="chev">‹</span></button>
 <button class="menuitem" onclick="show('pages')"><span class="mi" style="background:#f02849">🚩</span>الصفحات<span class="chev">‹</span></button>
@@ -288,22 +330,20 @@ h2.sec{font-size:22px;font-weight:900}
 </section>
 
 <section class="screen" id="s-profile">
-<div style="position:relative"><img class="cover" id="coverimg" src="assets/boats.jpg" alt="">
+<div style="position:relative"><img class="cover" id="coverimg" alt="">
 <button class="cam" style="bottom:12px;inset-inline-end:12px" onclick="openEdit()">📷</button></div>
-<div class="pavatar"><img id="myav3" src="assets/mahmoud.jpg" alt=""></div>
+<div class="pavatar"><img id="myav3" alt=""></div>
 <button class="cam" onclick="openEdit()">📷</button>
 <div class="pname2" id="myname3">محمود</div>
-<div class="pbio" id="mybio">طبيب بيطري · مدير صيدليات ابودومة · أحب الخيول والمزارع</div>
-<div class="pstats"><div><b>8.7 ألف</b><span>صديق</span></div><div><b>12.4 ألف</b><span>متابِع</span></div><div><b id="myposts">0</b><span>منشور</span></div></div>
+<div class="pbio" id="mybio"></div>
+<div class="pbio" id="mycity" style="padding-top:0"></div>
+<div class="pstats"><div><b id="statfriends">0</b><span>صديق</span></div><div><b id="statfollowers">0</b><span>متابِع</span></div><div><b id="myposts">0</b><span>منشور</span></div></div>
 <div class="pactions">
 <button class="confirm" onclick="openEdit()">✏️ تعديل الملف الشخصي</button>
-<button class="del" onclick="openChat('محمود ابودومة')">💬 مراسلة</button>
+<button class="del" onclick="copyInvite()">✉️ ادعُ صديقًا</button>
 <button class="del" style="flex:.45" onclick="shareProfile()">↗ مشاركة</button></div>
 <div class="card"><div class="secrow"><h2 class="sec" style="font-size:19px">الصور</h2><button class="seeall">عرض الكل</button></div>
-<div class="grid3">
-<img src="assets/boats.jpg" alt=""><img src="assets/horse.jpg" alt=""><img src="assets/city.jpg" alt="">
-<img src="assets/nile.jpg" alt=""><img src="assets/ultrasound.jpg" alt=""><img src="assets/dawn.jpg" alt="">
-</div></div>
+<div class="grid3" id="photogrid"></div><div id="photogridempty"></div></div>
 <div id="profilefeed"></div>
 </section>
 
@@ -340,8 +380,8 @@ h2.sec{font-size:22px;font-weight:900}
 
 <div id="chatview">
 <div class="chathead"><button style="font-size:25px" onclick="closeChat()">→</button>
-<span class="online"><img class="av" id="chatav" width="44" height="44" src="assets/ali.jpg" alt=""></span>
-<div style="flex:1"><b id="chatname" style="font-size:18px"></b><div style="color:#31a24c;font-size:13px;font-weight:700">نشط الآن</div></div>
+<span id="chatavwrap"><img class="av" id="chatav" width="44" height="44" alt=""></span>
+<div style="flex:1"><b id="chatname" style="font-size:18px"></b><div id="chatpresence" style="color:#65676b;font-size:13px;font-weight:700"></div></div>
 <button class="icbtn" style="background:none;color:#1877f2" onclick="toast('المكالمة الصوتية قريبًا 📞')">📞</button>
 <button class="icbtn" style="background:none;color:#1877f2" onclick="toast('مكالمة الفيديو قريبًا 📹')">📹</button></div>
 <div class="msgs" id="msgs"></div>
@@ -358,11 +398,13 @@ h2.sec{font-size:22px;font-weight:900}
 <div class="modal" id="composer"><div class="sheet">
 <div class="secrow"><h2 class="sec">إنشاء منشور</h2><button style="font-size:24px" onclick="closeModal('composer')">✕</button></div>
 <div style="display:flex;gap:10px;align-items:center;margin:12px 0">
-<img class="av" width="46" height="46" src="assets/mahmoud.jpg" alt="">
+<img class="av" id="compav" width="46" height="46" alt="">
 <div><b id="compname">محمود</b><br><small style="color:#65676b">🌍 عام</small></div></div>
 <textarea id="posttext" placeholder="بم تفكر؟"></textarea>
 <div class="chips" id="feelings"></div>
-<div id="pickwrap" style="display:none"><label>اختار صورة</label><div class="thumbs" id="thumbs"></div></div>
+<div id="pickwrap" style="display:none"><label id="picklabel">اختار صورة</label>
+<button class="uploadbox" id="postupload" style="display:none" onclick="pickPostImage()">🖼️ ارفع صورة من جهازك</button>
+<div class="thumbs" id="thumbs"></div></div>
 <button class="bigbtn" onclick="publish()">نشر</button>
 </div></div>
 
@@ -370,20 +412,44 @@ h2.sec{font-size:22px;font-weight:900}
 <div class="secrow"><h2 class="sec">تعديل الملف الشخصي</h2><button style="font-size:24px" onclick="closeModal('editprofile')">✕</button></div>
 <label>الاسم</label><input type="text" id="edname">
 <label>نبذة عنك</label><input type="text" id="edbio">
-<label>صورة الغلاف</label><div class="thumbs" id="coverthumbs"></div>
+<label>المدينة</label><input type="text" id="edcity" placeholder="مثال: الإسكندرية">
+<div id="eduploads" style="display:none">
+<label>الصورة الشخصية</label>
+<button class="uploadbox" id="edavbox" onclick="pickEditAvatar()">📷 ارفع صورتك الشخصية من جهازك</button>
+<label>صورة الغلاف</label>
+<button class="uploadbox" id="edcoverbox" onclick="pickEditCover()">🖼️ ارفع صورة غلاف من جهازك</button>
+</div>
+<div id="edcoverdemo"><label>صورة الغلاف</label><div class="thumbs" id="coverthumbs"></div></div>
 <button class="bigbtn" onclick="saveProfile()">حفظ</button>
 </div></div>
 
 <div class="storyview" id="storyview">
-<img id="svimg" src="assets/boats.jpg" alt="">
+<img id="svimg" alt="">
 <div class="svbar"><i id="svprog"></i></div>
-<div class="svhead"><img class="av" id="svav" width="42" height="42" src="assets/ali.jpg" alt="">
-<span id="svname"></span><small style="font-weight:400;opacity:.85">منذ ساعة</small>
+<div class="svhead"><img class="av" id="svav" width="42" height="42" alt="">
+<span id="svname"></span><small id="svtime" style="font-weight:400;opacity:.85"></small><button id="svdel" style="display:none;font-size:19px;margin-inline-start:6px" onclick="deleteMyStory()">🗑️</button>
 <button onclick="closeStory()">✕</button></div>
 <div class="svfoot"><input id="svreply" placeholder="رد على القصة...">
 <button onclick="storyReact('❤️')">❤️</button><button onclick="storyReact('😂')">😂</button>
 <button onclick="storyReact('➤')" style="color:#fff;font-size:24px">➤</button></div>
 </div>
+<div id="setup"><div class="wrap">
+<h2>أهلًا بيك في ونَس 🎉</h2>
+<p class="sub">كمّل ملفك الشخصي عشان أصحابك يعرفوك: صورتك وغلافك ونبذة صغيرة ومدينتك. تقدر تتخطى دلوقتي وتكمّل بعدين من تعديل الملف.</p>
+<div class="setupcover" id="setupcoverbox"><img id="setupcoverimg" style="display:none" alt=""></div>
+<div style="position:relative"><div class="setupav"><img id="setupavimg" alt=""></div>
+<button class="cam2" onclick="pickSetupAvatar()">📷</button></div>
+<label>الصورة الشخصية</label>
+<button class="uploadbox" onclick="pickSetupAvatar()">📷 ارفع صورتك من جهازك</button>
+<label>صورة الغلاف</label>
+<button class="uploadbox" id="setupcoverbtn" onclick="pickSetupCover()">🖼️ ارفع صورة غلاف من جهازك</button>
+<label>نبذة عنك</label>
+<textarea id="setupbio" rows="2" placeholder="مثال: طبيب بيطري، بحب الخيول والمزارع"></textarea>
+<label>المدينة</label>
+<input type="text" id="setupcity" placeholder="مثال: الإسكندرية">
+<button class="bigbtn" style="margin-top:22px" onclick="saveSetup(false)">حفظ وابدأ 🚀</button>
+<button class="skipbtn" onclick="saveSetup(true)">تخطي دلوقتي</button>
+</div></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -393,13 +459,66 @@ const A='assets/';
 let me=localStorage.getItem('tawasalna_name')||'';
 let mybio=localStorage.getItem('tawasalna_bio')||'طبيب بيطري · مدير صيدليات ابودومة · أحب الخيول والمزارع';
 let mycover=localStorage.getItem('tawasalna_cover')||'boats.jpg';
+let myphoto='',mycity='';
+/* الوضع: demo = تجريبي وهمي معلّم، real = حساب حقيقي نظيف تمامًا من الوهمي */
+let appMode='none';
+const isReal=()=>appMode==='real';
+const isDemo=()=>appMode==='demo';
+/* صورة حقيقية فقط: المرفوعة (data:) أو رابط، وأي assets/ قديمة تعتبر بلا صورة في الحقيقي */
+function cleanPhoto(u){if(!u||typeof u!=='string')return'';
+ if(u.startsWith('data:image')||u.startsWith('http'))return u;
+ if(isReal())return'';return u}
+function letterAvatar(name){const n=(name||'؟').trim();const ch=n?n[0]:'؟';
+ const cols=['#1877f2','#42b883','#e41e7a','#7b3fe4','#f02849','#0a8a7a','#e8a400','#3a6ea5'];
+ let s=0;for(const c of n)s+=c.charCodeAt(0);
+ const col=cols[s%cols.length];
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><rect width="200" height="200" fill="${col}"/><text x="100" y="104" dominant-baseline="central" font-size="92" font-family="Tahoma,Arial" font-weight="bold" fill="#fff" text-anchor="middle">${ch}</text></svg>`;
+ return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}
+function coverSrc(c){const v=cleanPhoto(c&&c.startsWith&&c.length>30?c:(c?'assets/'+c:''));
+ if(v&&!v.startsWith('assets/'))return v;
+ if(isDemo()&&c)return A+(c.startsWith('assets/')?c.slice(7):c);
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="960" height="420"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b9bf0"/><stop offset="1" stop-color="#0a4fc4"/></linearGradient></defs><rect width="960" height="420" fill="url(#g)"/></svg>`;
+ return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}
+function emptyHTML(icon,title,sub,btn,fn,btn2,fn2){return `<div class="emptybox"><div class="eic">${icon}</div><h3>${title}</h3><p>${sub}</p>`+
+ (btn?`<button class="ebtn" onclick="${fn}">${btn}</button>`:'')+
+ (btn2?`<button class="ebtn2" onclick="${fn2}">${btn2}</button>`:'')+'</div>'}
+function copyInvite(){const link=location.origin+location.pathname;
+ const done=()=>toast('اتنسخ رابط دعوة ونَس، ابعته لأصحابك ✉️');
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(link).then(done).catch(()=>prompt('انسخ رابط الدعوة:',link));
+ else prompt('انسخ رابط الدعوة:',link)}
+/* رفع صورة من الجهاز وتصغيرها في المتصفح قبل الحفظ على الخادم */
+let _imgCb=null;
+function pickImage(cb,opts){opts=opts||{};const inp=document.getElementById('imgfile');
+ _imgCb={cb,maxDim:opts.maxDim||1280,maxChars:opts.maxChars||700000};
+ inp.value='';inp.click()}
+document.addEventListener('DOMContentLoaded',()=>{
+ const inp=document.getElementById('imgfile');if(!inp)return;
+ inp.addEventListener('change',async()=>{const f=inp.files&&inp.files[0];if(!f||!_imgCb)return;
+  const {cb,maxDim,maxChars}=_imgCb;_imgCb=null;
+  if(!f.type.startsWith('image/')){toast('الملف ده مش صورة، اختار صورة من جهازك 🖼️');return}
+  if(f.size>20*1024*1024){toast('الصورة كبيرة أوي، اختار صورة أصغر من 20 ميجا');return}
+  toast('بنجهّز صورتك...');
+  try{const url=URL.createObjectURL(f);const img=new Image();
+   await new Promise((res,rej)=>{img.onload=res;img.onerror=rej;img.src=url});
+   const scale=Math.min(1,maxDim/Math.max(img.naturalWidth,img.naturalHeight));
+   const w=Math.max(1,Math.round(img.naturalWidth*scale)),hh=Math.max(1,Math.round(img.naturalHeight*scale));
+   const cv=document.createElement('canvas');cv.width=w;cv.height=hh;
+   cv.getContext('2d').drawImage(img,0,0,w,hh);URL.revokeObjectURL(url);
+   let q=0.82,out=cv.toDataURL('image/jpeg',q);
+   while(out.length>maxChars&&q>0.35){q-=0.12;out=cv.toDataURL('image/jpeg',q)}
+   if(out.length>maxChars){toast('الصورة لسه كبيرة بعد التصغير، جرّب صورة أصغر');return}
+   cb(out);
+  }catch(e){console.warn(e);toast('ما قدرناش نقرأ الصورة دي، جرّب صورة تانية')}})});
+function uploadPreview(btnId,data,label){const b=document.getElementById(btnId);if(!b)return;
+ b.innerHTML=(data?`<img src="${data}" alt="">`:'')+label}
 const people={
 'محمود ابودومة':A+'mahmoud.jpg','علي ابودومة':A+'ali.jpg','عبدالرحمن ابودومة':A+'abdelrahman.jpg',
 'دكتور ناصر هارون':A+'nasser.jpg','سارة المطيري':A+'city.jpg','محمد الشريف':A+'market.jpg',
 'نورة الدوسري':A+'dawn.jpg','يوسف الحربي':A+'horse.jpg','ريم القحطاني':A+'nile.jpg',
 'خالد الشمري':A+'boats.jpg','هند الزهراني':A+'ultrasound.jpg','عبدالله الحربي':A+'insemination.jpg',
 'لمى العبدالله':A+'city.jpg'};
-const avOf=n=>people[n]||A+'mahmoud.jpg';
+const avOf=(n,photo)=>{const v=cleanPhoto(photo||people[n]||'');return v||letterAvatar(n)};
+const myAvatar=()=>isReal()?(cleanPhoto(myphoto)||letterAvatar(me)):(people[me]||letterAvatar(me));
 let posts=JSON.parse(localStorage.getItem('tawasalna_posts2')||'null')||[
 {id:1,name:'دكتور ناصر هارون',time:'منذ ساعة',text:'الأشعة التلفزيونية بقت من أهم وسائل تشخيص الحمل ومتابعة صحة المواشي في المزارع الحديثة. صحة حيوانك تبدأ من التشخيص الصح. 🐄',img:A+'ultrasound.jpg',likes:1245,react:null,shares:86,saved:false,following:true,comments:[{n:'علي ابودومة',t:'كلام مظبوط يا دكتور، التشخيص بدري بيفرق كتير'},{n:'محمود ابودومة',t:'ربنا يبارك في حضرتك'}]},
 {id:2,name:'محمود ابودومة',time:'منذ 3 ساعات',text:'مراكب النيل وقت الشروق.. مصر جميلة في كل وقت 🇪🇬',img:A+'boats.jpg',likes:892,react:null,shares:41,saved:false,following:false,comments:[{n:'عبدالرحمن ابودومة',t:'صورة تحفة ما شاء الله'}]},
@@ -449,12 +568,28 @@ let curChat=null,svTimer=null,svIdx=0,pickImg='',pickCover='';
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',2300)}
-function save(){localStorage.setItem('tawasalna_posts2',JSON.stringify(posts))}
-function doLogin(){const n=$('lname').value.trim();if(!n){toast('اكتب اسمك الأول');return}me=n;localStorage.setItem('tawasalna_name',n);enter()}
-function doLogout(){if(window.TW&&TW.online){TW.logout();return}localStorage.removeItem('tawasalna_name');location.reload()}
+function save(){if(isReal())return;localStorage.setItem('tawasalna_posts2',JSON.stringify(posts))}
+function doLogin(){const n=$('lname').value.trim()||me;if(!n){toast('اكتب اسمك الأول عشان تدخل الوضع التجريبي');return}
+ me=n;appMode='demo';localStorage.setItem('tawasalna_name',n);
+ if(!people[me])people[me]=A+'mahmoud.jpg';
+ enter();toast('أنت في الوضع التجريبي — البيانات اللي هتشوفها وهمية للتجربة فقط ⚠️')}
+function doLogout(){if(window.TW&&TW.online){TW.logout();return}location.reload()}
+function clearDemoData(){posts=[];stories=[];requests=[];suggest=[];notifs=[];
+ groups=[];pages=[];reels=[];chats=[];products=[];
+ Object.keys(people).forEach(k=>delete people[k]);
+ if(typeof banned!=='undefined')banned=[];}
 function enter(){$('login').style.display='none';$('main').style.display='block';
-$('myname2').textContent=me;$('myname3').textContent=me;$('compname').textContent=me;
-$('mybio').textContent=mybio;$('coverimg').src=A+mycover;renderAll()}
+ hideSplash();
+ $('demobanner').style.display=isDemo()?'block':'none';
+ $('myname2').textContent=me;$('myname3').textContent=me;$('compname').textContent=me;
+ $('mybio').textContent=mybio||'';
+ $('mycity').textContent=mycity?('📍 '+mycity):'';
+ $('coverimg').src=coverSrc(mycover);
+ const av=myAvatar();
+ ['myav1','myav2','myav3','compav'].forEach(id=>{const e=$(id);if(e)e.src=av});
+ renderAll()}
+function hideSplash(){const s=$('splash');if(s&&!s.classList.contains('hide')){s.classList.add('hide');setTimeout(()=>s.style.display='none',500)}}
+setTimeout(hideSplash,3500);
 function show(s){document.querySelectorAll('.screen').forEach(e=>e.classList.remove('on'));
 $('s-'+s).classList.add('on');
 document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.s===s||(s==='chats'&&t.dataset.s==='home')));
@@ -462,26 +597,39 @@ window.scrollTo(0,0);
 if(s==='video')playVisibleReel();else document.querySelectorAll('.reel video').forEach(v=>v.pause());
 if(s==='search')setTimeout(()=>$('q').focus(),80)}
 function renderStories(){
-$('stories').innerHTML=`<button class="story create" onclick="toast('إنشاء قصة قريبًا')">
-<img src="${A}mahmoud.jpg" alt=""><span class="plus">+</span><span class="sname">إنشاء قصة</span></button>`+
-stories.map((s,i)=>`<button class="story" onclick="openStory(${i})">
-<img src="${s.img}" alt=""><span class="sring"><img src="${avOf(s.n)}" alt=""></span>
+const create=isReal()
+ ?`<button class="story create" onclick="createStory()"><img src="${myAvatar()}" alt=""><span class="plus">+</span><span class="sname">إنشاء قصة</span></button>`
+ :`<button class="story create" onclick="toast('إنشاء قصة في الوضع التجريبي قريبًا')"><img src="${myAvatar()}" alt=""><span class="plus">+</span><span class="sname">إنشاء قصة</span></button>`;
+const hint=(isReal()&&!stories.length)
+ ?`<div style="flex:none;width:170px;display:grid;place-items:center;text-align:center;color:#65676b;font-weight:800;line-height:1.8;padding:10px">لسه مفيش قصص 📸<br><small style="font-weight:600">قصص أصحابك هتظهر هنا لمدة 24 ساعة</small></div>`:'';
+$('stories').innerHTML=create+hint+stories.map((s,i)=>`<button class="story" onclick="openStory(${i})">
+<img src="${s.img}" alt=""><span class="sring"><img src="${avOf(s.n,s.photo)}" alt=""></span>
 <span class="sname">${esc(s.n)}</span></button>`).join('')}
-function openStory(i){svIdx=i;const s=stories[i];
-$('svimg').src=s.img;$('svav').src=avOf(s.n);$('svname').textContent=s.n;
+function createStory(){pickImage(data=>{if(window.TW&&TW.publishStory)TW.publishStory(data)},
+ {maxDim:1080,maxChars:700000})}
+function deleteMyStory(){const s=stories[svIdx];if(!s||!s.id)return;
+ if(window.TW&&TW.deleteStory)TW.deleteStory(s.id);closeStory()}
+function openStory(i){svIdx=i;const s=stories[i];if(!s)return;
+$('svimg').src=s.img;$('svav').src=avOf(s.n,s.photo);$('svname').textContent=s.n;
+$('svtime').textContent=s.time||'';
+$('svdel').style.display=(isReal()&&s.mine)?'inline-block':'none';
 $('storyview').classList.add('on');
 const bar=$('svprog');bar.style.transition='none';bar.style.width='0';
 requestAnimationFrame(()=>{bar.style.transition='width 5s linear';bar.style.width='100%'});
 clearTimeout(svTimer);svTimer=setTimeout(()=>{if(svIdx<stories.length-1)openStory(svIdx+1);else closeStory()},5000)}
 function closeStory(){$('storyview').classList.remove('on');clearTimeout(svTimer)}
-function storyReact(e){if(e==='➤'){const v=$('svreply').value.trim();if(!v)return;$('svreply').value='';
-toast('اتبعت ردك على قصة '+stories[svIdx].n)}else toast('بعت '+e+' على قصة '+stories[svIdx].n)}
+function storyReact(e){const s=stories[svIdx];if(!s)return;
+if(e==='➤'){const v=$('svreply').value.trim();if(!v)return;$('svreply').value='';
+ if(isReal()&&window.TW&&TW.storyReply){TW.storyReply(s,v);return}
+ toast('اتبعت ردك على قصة '+s.n)}
+else{if(isReal()&&window.TW&&TW.storyReply){TW.storyReply(s,e);return}
+ toast('بعت '+e+' على قصة '+s.n)}}
 const reactMeta={like:['👍','أعجبني'],love:['❤️','أحببته'],haha:['😂','أضحكني']};
 function postHTML(p){
 const r=p.react?reactMeta[p.react]:reactMeta.like;
 return `<div class="card" id="post${p.id}">
-<div class="posthead"><img class="av" width="46" height="46" src="${avOf(p.name)}" alt="">
-<div><span class="pname">${esc(p.name)}</span>${p.name!==me?`<button class="follow" onclick="toggleFollow('${p.id}')">${p.following?'· متابَع ✓':'· متابعة'}</button>`:''}
+<div class="posthead"><img class="av" width="46" height="46" src="${avOf(p.name,p.photo)}" alt="">
+<div><span class="pname">${esc(p.name)}</span>${(p.authorUid?p.authorUid!==(window.TW&&TW.uid):p.name!==me)?`<button class="follow" onclick="toggleFollow('${p.id}')">${p.following?'· متابَع ✓':'· متابعة'}</button>`:''}
 <div class="ptime">${p.time} · 🌍</div></div>
 <button style="margin-inline-start:auto;font-size:20px;color:#65676b" onclick="postMenu('${p.id}')">•••</button></div>
 <p class="ptext">${esc(p.text)}</p>${p.img?`<img class="pimg" src="${p.img}" alt="">`:''}
@@ -496,22 +644,38 @@ return `<div class="card" id="post${p.id}">
 <button onclick="focusComment('${p.id}')">💬 تعليق</button>
 <button onclick="share('${p.id}')">↗ مشاركة</button></div>
 <div class="comments" id="cm${p.id}">${p.comments.map(c=>`<div class="comment">
-<img class="av" width="34" height="34" src="${avOf(c.n)}" alt="">
+<img class="av" width="34" height="34" src="${avOf(c.n,c.photo)}" alt="">
 <div class="cb"><b>${esc(c.n)}</b>${esc(c.t)}</div></div>`).join('')}</div>
-<div class="crow"><img class="av" width="36" height="36" src="${A}mahmoud.jpg" alt="">
+<div class="crow"><img class="av" width="36" height="36" src="${myAvatar()}" alt="">
 <input id="ci${p.id}" placeholder="اكتب تعليقًا..." onkeydown="if(event.key==='Enter')comment('${p.id}')">
 <button class="send" onclick="comment('${p.id}')">نشر</button></div></div>`}
-function allPosts(){return posts.concat(groups.flatMap(g=>g.posts),pages.flatMap(g=>g.posts))}
+function allPosts(){return isReal()?posts.slice():posts.concat(groups.flatMap(g=>g.posts),pages.flatMap(g=>g.posts))}
 function findPost(id){return allPosts().find(x=>String(x.id)===String(id))}
-function renderFeed(){$('feed').innerHTML=posts.map(postHTML).join('');
-const mine=posts.filter(p=>p.name===me);
+function renderFeed(){
+$('feed').innerHTML=posts.length?posts.map(postHTML).join('')
+:(isReal()?emptyHTML('👋','أهلًا بيك في ونَس يا '+esc(me),
+ 'لسه مفيش منشورات هنا. انشر أول منشور، وادعُ أصحابك يسجلوا عشان تشوف منشوراتهم وقصصهم هنا.',
+ '✏️ انشر أول منشور','openComposer()','✉️ ادعُ صديقًا بنسخ الرابط','copyInvite()')
+ :'<div class="empty">مفيش منشورات</div>');
+const mine=isReal()?posts.filter(p=>p.authorUid===(window.TW&&TW.uid)):posts.filter(p=>p.name===me);
 $('myposts').textContent=mine.length;
+if(isReal()&&window.TW){$('statfriends').textContent=(TW.friends?TW.friends.size:0);
+ $('statfollowers').textContent=TW.followersCount||0}
+else{$('statfriends').textContent=Math.max(0,Object.keys(people).length-1);
+ $('statfollowers').textContent=0}
 $('profilefeed').innerHTML=mine.length?mine.map(postHTML).join('')
-:'<div class="empty">لسه ما نشرت حاجة.<br>انشر أول منشور من الرئيسية.</div>';
+:emptyHTML('📝','لسه ما نشرت حاجة','منشوراتك هتظهر هنا. ابدأ بأول منشور يعرّف أصحابك بيك.',
+ '✏️ انشر أول منشور','openComposer();show(\'home\')');
+const imgs=mine.filter(p=>p.img).map(p=>p.img);
+if(isReal()&&cleanPhoto(myphoto))imgs.unshift(cleanPhoto(myphoto));
+$('photogrid').innerHTML=isReal()?imgs.slice(0,9).map(u=>`<img src="${u}" alt="">`).join('')
+:['boats.jpg','horse.jpg','city.jpg','nile.jpg','ultrasound.jpg','dawn.jpg'].map(f=>`<img src="${A+f}" alt="">`).join('');
+$('photogridempty').innerHTML=(isReal()&&!imgs.length)
+ ?'<div class="empty" style="padding:16px">لسه مفيش صور، صور منشوراتك وصورتك الشخصية هتظهر هنا 📷</div>':'';
 renderSaved()}
 function renderSaved(){const sv=allPosts().filter(p=>p.saved);
 $('savedlist').innerHTML=sv.length?sv.map(postHTML).join('')
-:'<div class="empty">مفيش عناصر محفوظة لسه 🔖<br>اضغط ••• على أي منشور واختار حفظ.</div>'}
+:emptyHTML('🔖','مفيش عناصر محفوظة لسه','اضغط ••• على أي منشور واختار «حفظ المنشور» وهتلاقيه هنا.')}
 function toggleReactBar(id){document.querySelectorAll('.reactbar').forEach(b=>{if(b.id!=='rb'+id)b.classList.remove('on')});
 $('rb'+id).classList.toggle('on')}
 function react(id,kind){if(window.TW&&TW.online&&TW.isReal(id)){TW.react(id,kind);return}const p=findPost(id);
@@ -523,18 +687,27 @@ function focusComment(id){const i=$('ci'+id);if(i){i.scrollIntoView({behavior:'s
 function comment(id){const inp=$('ci'+id);const v=inp.value.trim();if(!v)return;if(window.TW&&TW.online&&TW.isReal(id)){TW.comment(id,v);inp.value='';return}
 findPost(id).comments.push({n:me,t:v});save();refreshPost(id);toast('اتنشر تعليقك 💬')}
 function share(id){if(window.TW&&TW.online&&TW.isReal(id)){TW.share(id);return}findPost(id).shares++;save();refreshPost(id);toast('تمت مشاركة المنشور على صفحتك ↗')}
-function toggleFollow(id){const p=findPost(id);p.following=!p.following;
+function toggleFollow(id){const p=findPost(id);
+if(isReal()&&p.authorUid&&window.TW&&TW.toggleFollow){TW.toggleFollow(p.authorUid,p.name);return}
+p.following=!p.following;
 allPosts().filter(x=>x.name===p.name).forEach(x=>x.following=p.following);
 save();renderFeed();toast(p.following?'بقيت تتابع '+p.name:'ألغيت متابعة '+p.name)}
 function postMenu(id){const p=findPost(id);p.saved=!p.saved;save();renderSaved();
 toast(p.saved?'اتحفظ المنشور 🔖 هتلاقيه في العناصر المحفوظة':'اتشال المنشور من المحفوظة')}
 const feelings=['😊 سعيد','❤️ محبوب','🎉 يحتفل','🌿 في المزرعة','🐎 مع الخيول','☕ يشرب قهوة'];
 let feeling='';
+function pickPostImage(){pickImage(data=>{pickImg=data;
+ uploadPreview('postupload',data,'🖼️ غيّر الصورة')},{maxDim:1280,maxChars:700000})}
 function openComposer(photo,feel){
-$('composer').classList.add('on');pickImg='';feeling='';
+$('composer').classList.add('on');if(editingId===null||editingId===undefined)pickImg='';feeling='';
 $('pickwrap').style.display=photo?'block':'none';
-$('thumbs').innerHTML=['boats.jpg','horse.jpg','city.jpg','nile.jpg','dawn.jpg','market.jpg','ultrasound.jpg','insemination.jpg']
-.map(f=>`<img src="${A+f}" onclick="pickPhoto(this,'${f}')" alt="">`).join('');
+if(isReal()){$('picklabel').textContent='صورة من جهازك';
+ $('postupload').style.display='block';$('thumbs').innerHTML='';
+ uploadPreview('postupload',pickImg,pickImg?'🖼️ غيّر الصورة':'🖼️ ارفع صورة من جهازك')}
+else{$('picklabel').textContent='اختار صورة (تجريبي)';
+ $('postupload').style.display='none';
+ $('thumbs').innerHTML=['boats.jpg','horse.jpg','city.jpg','nile.jpg','dawn.jpg','market.jpg','ultrasound.jpg','insemination.jpg']
+ .map(f=>`<img src="${A+f}" onclick="pickPhoto(this,'${f}')" alt="">`).join('')}
 $('feelings').innerHTML=feelings.map(f=>`<button onclick="pickFeeling(this,'${f}')">${f}</button>`).join('');
 if(feel)toast('اختار شعورك 😊');
 setTimeout(()=>$('posttext').focus(),120)}
@@ -543,17 +716,51 @@ function pickFeeling(el,f){feeling=f;document.querySelectorAll('#feelings button
 function closeModal(id){$(id).classList.remove('on')}
 function publish(){let v=$('posttext').value.trim();
 if(feeling)v=(v?v+' ':'')+'— يشعر بـ'+feeling;
-if(!v&&!pickImg){toast('اكتب حاجة أو اختار صورة الأول');return}
+if(!v&&!pickImg){toast(isReal()?'اكتب حاجة أو ارفع صورة من جهازك الأول':'اكتب حاجة أو اختار صورة الأول');return}
 if(window.TW&&TW.online){TW.publish(v,pickImg);$('posttext').value='';closeModal('composer');show('home');return}
 posts.unshift({id:Date.now(),name:me,time:'الآن',text:v,img:pickImg||null,likes:0,react:null,shares:0,saved:false,comments:[]});
 $('posttext').value='';closeModal('composer');save();renderFeed();show('home');toast('اتنشر منشورك ✓')}
+function presenceText(u){if(!u)return'';
+ const ls=u.lastSeen&&u.lastSeen.toDate?u.lastSeen.toDate().getTime():0;
+ if(u.online&&ls&&Date.now()-ls<120000)return'🟢 نشط الآن';
+ if(ls){const s=(Date.now()-ls)/1000;
+  if(s<3600)return'آخر ظهور منذ '+Math.max(1,Math.floor(s/60))+' دقيقة';
+  if(s<86400)return'آخر ظهور منذ '+Math.floor(s/3600)+' ساعة';
+  return'آخر ظهور منذ '+Math.floor(s/86400)+' يوم'}
+ return''}
+function userSub(u){return [u.city?('📍 '+u.city):'',presenceText(u),u.bio||''].filter(Boolean).join(' · ')||'على ونَس'}
 function renderFriends(){
+if(isReal()){
+ const inc=(window.TW&&TW.incoming)||[];
+ $('requests').innerHTML=inc.length?inc.map(r=>`<div class="req"><img src="${avOf(r.fromName,r.fromPhoto)}" alt="">
+ <div class="info"><div class="nm">${esc(r.fromName||'مستخدم')}</div><div class="mutual">بعتلك طلب صداقة</div>
+ <div class="rbtns"><button class="confirm" onclick="TW.acceptReq('${r.id}')">تأكيد</button>
+ <button class="del" onclick="TW.rejectReq('${r.id}')">حذف</button></div></div></div>`).join('')
+ :emptyHTML('👥','مفيش طلبات صداقة دلوقتي','لما حد يبعتلك طلب صداقة هيظهر هنا. ادعُ أصحابك يسجلوا على ونَس.',
+   '✉️ ادعُ صديقًا بنسخ الرابط','copyInvite()');
+ $('reqcount').textContent=inc.length?('('+inc.length+')'):'';
+ $('friendbadge').style.display=inc.length?'grid':'none';$('friendbadge').textContent=inc.length;
+ const users=(window.TW&&TW.users)||[];
+ const friends=(window.TW&&TW.friends)||new Set();
+ const pendingOut=(window.TW&&TW.pendingOut)||new Set();
+ const sugg=users.filter(u=>!friends.has(u.uid));
+ $('suggest').innerHTML=sugg.length?sugg.map(x=>`<div class="req"><img src="${avOf(x.name,x.photo)}" alt="">
+ <div class="info"><div class="nm">${esc(x.name||'مستخدم')}</div><div class="mutual">${esc(userSub(x))}</div>
+ <div class="rbtns">${pendingOut.has(x.uid)
+  ?'<button class="del" disabled>تم إرسال الطلب ✓</button>'
+  :`<button class="confirm" onclick="TW.sendReq('${x.uid}')">إضافة صديق</button>`}
+ <button class="del" onclick="TW.openRealChat('${x.uid}')">مراسلة</button></div></div></div>`).join('')
+ :(users.length?emptyHTML('🎉','كل المسجلين بقوا أصحابك','مفيش اقتراحات جديدة دلوقتي. ادعُ ناس أكتر ينضموا لونَس.',
+    '✉️ ادعُ صديقًا بنسخ الرابط','copyInvite()')
+  :emptyHTML('🌱','لسه مفيش مستخدمين تانيين','أنت من أوائل الناس على ونَس. ابعت رابط الدعوة لأصحابك، ولما يسجلوا هيظهروا هنا وتقدر تبعتلهم طلب صداقة.',
+    '✉️ ادعُ صديقًا بنسخ الرابط','copyInvite()'));
+ return}
 $('requests').innerHTML=requests.length?requests.map((r,i)=>`<div class="req"><img src="${avOf(r.n)}" alt="">
 <div class="info"><div class="nm">${r.n}</div><div class="mutual">${r.t} · ${r.m}</div>
 <div class="rbtns"><button class="confirm" onclick="reqAct(${i},1)">تأكيد</button>
 <button class="del" onclick="reqAct(${i},0)">حذف</button></div></div></div>`).join('')
 :'<div class="empty">مفيش طلبات صداقة دلوقتي</div>';
-$('reqcount').textContent=requests.length;
+$('reqcount').textContent=requests.length?('('+requests.length+')'):'';
 $('friendbadge').style.display=requests.length?'grid':'none';$('friendbadge').textContent=requests.length;
 $('suggest').innerHTML=suggest.map((r,i)=>`<div class="req"><img src="${avOf(r.n)}" alt="">
 <div class="info"><div class="nm">${r.n}</div><div class="mutual">${r.m}</div>
@@ -564,10 +771,12 @@ toast(ok?'بقيتوا أصدقاء أنت و'+n+' 👥':'اتحذف طلب '+n)
 function sugAct(i,ok){const n=suggest[i].n;suggest.splice(i,1);renderFriends();
 toast(ok?'اتبعت طلب صداقة لـ'+n:'اتشال '+n+' من الاقتراحات')}
 function renderNotifs(){
-$('notiflist').innerHTML=notifs.map((n,i)=>`<button class="notif ${n.unread?'unread':''}" onclick="openNotif(${i})">
-<img class="av" width="60" height="60" src="${avOf(n.n)}" alt="">
+$('notiflist').innerHTML=notifs.length?notifs.map((n,i)=>`<button class="notif ${n.unread?'unread':''}" onclick="openNotif(${i})">
+<img class="av" width="60" height="60" src="${avOf(n.n,n.photo)}" alt="">
 <span class="txt">${n.t}<div class="when">${n.w}</div></span>
-${n.unread?'<span class="dot"></span>':''}</button>`).join('');
+${n.unread?'<span class="dot"></span>':''}</button>`).join('')
+:emptyHTML('🔔','مفيش إشعارات لسه','لما حد يعلّق على منشورك أو يبعتلك رسالة أو طلب صداقة، هتلاقي الإشعار هنا على طول.',
+ '✉️ ادعُ صديقًا بنسخ الرابط','copyInvite()');
 const u=notifs.filter(n=>n.unread).length;
 $('notifbadge').style.display=u?'grid':'none';$('notifbadge').textContent=u}
 function openNotif(i){notifs[i].unread=0;renderNotifs();show(notifs[i].go)}
@@ -578,7 +787,13 @@ function listHTML(items,kind){return items.map(g=>`<div class="listcard">
 <div class="sub">${esc(g.sub)}</div></div>
 <button class="joinbtn ${g.joined?'on':''}" onclick="toggleJoin('${kind}','${g.id}')">
 ${kind==='groups'?(g.joined?'عضو ✓':'انضمام'):(g.joined?'متابَع ✓':'متابعة')}</button></div>`).join('')}
-function renderGroupsPages(){$('grouplist').innerHTML=listHTML(groups,'groups');
+function renderGroupsPages(){
+if(isReal()){
+ $('grouplist').innerHTML=emptyHTML('👨‍👩‍👧','لسه مفيش مجموعات','المجموعات الحقيقية هتظهر هنا لما تتوفر على ونَس. دلوقتي تقدر تنشر وتتابع أصحابك من الرئيسية.',
+  '🏠 روح للرئيسية',"show('home')");
+ $('pagelist').innerHTML=emptyHTML('🚩','لسه مفيش صفحات','الصفحات الحقيقية هتظهر هنا لما تتوفر على ونَس.',
+  '🏠 روح للرئيسية',"show('home')");return}
+$('grouplist').innerHTML=listHTML(groups,'groups');
 $('pagelist').innerHTML=listHTML(pages,'pages')}
 function toggleJoin(kind,id){const g=(kind==='groups'?groups:pages).find(x=>x.id===id);
 g.joined=!g.joined;renderGroupsPages();
@@ -592,6 +807,11 @@ $('detail').innerHTML=`<div class="dhead"><img src="${g.img}" alt="">
 ${g.posts.map(postHTML).join('')}`;
 show('detail')}
 function renderReels(){
+if(isReal()&&!reels.length){
+ $('reels').innerHTML=`<div style="min-height:100%;display:grid;place-items:center;background:#000;color:#fff;text-align:center;padding:34px">
+ <div><div style="font-size:56px">🎬</div><h3 style="font-size:22px;font-weight:900;margin:12px 0 8px">لسه مفيش ريلز</h3>
+ <p style="opacity:.85;line-height:1.9">مفيش فيديوهات من المستخدمين لسه على ونَس.<br>لما أصحابك ينشروا ريلز هتظهر هنا.</p>
+ <button class="ebtn" style="margin-top:18px" onclick="show('home')">🏠 روح للرئيسية</button></div></div>`;return}
 $('reels').innerHTML=reels.map((r,i)=>`<div class="reel">
 <video src="${r.src}" loop muted playsinline preload="metadata"></video>
 <div class="shade"></div>
@@ -611,6 +831,19 @@ if(r.top<b.bottom-80&&r.bottom>b.top+80)v.play().catch(()=>{});else v.pause()})}
 function reelLike(b){b.style.transform='scale(1.25)';setTimeout(()=>b.style.transform='',200);toast('أحببت الريل ❤️')}
 function toggleMute(i){const v=document.querySelectorAll('.reel video')[i];v.muted=!v.muted;toast(v.muted?'الصوت مقفول 🔇':'الصوت شغال 🔊')}
 function renderSearch(){const q=$('q').value.trim();
+if(isReal()){
+ if(!q){$('searchres').innerHTML=emptyHTML('🔍','ابحث في ونَس','ابحث عن أشخاص مسجلين أو منشورات حقيقية بالاسم أو الكلمة.');return}
+ const users=((window.TW&&TW.users)||[]).filter(u=>(u.name||'').includes(q)||(u.city||'').includes(q));
+ const pst=posts.filter(p=>(p.text||'').includes(q)||(p.name||'').includes(q));
+ let h='';
+ if(users.length)h+='<div class="card"><h2 class="sec" style="font-size:19px">الأشخاص</h2></div>'+
+ users.map(u=>`<button class="chatrow" onclick="TW.openRealChat('${u.uid}')">
+ <span class="${presenceText(u).includes('نشط')?'online':''}"><img class="av" width="54" height="54" src="${avOf(u.name,u.photo)}" alt=""></span>
+ <span><b style="font-size:17px">${esc(u.name||'مستخدم')}</b><div class="last">${esc(userSub(u))}</div></span></button>`).join('');
+ if(pst.length)h+='<div class="card"><h2 class="sec" style="font-size:19px">المنشورات</h2></div>'+pst.map(postHTML).join('');
+ $('searchres').innerHTML=h||emptyHTML('🔍','مفيش نتائج عن «'+esc(q)+'»',
+  'جرّب اسم تاني، أو ادعُ صاحبك يسجل على ونَس عشان يظهر في البحث.',
+  '✉️ ادعُ صديقًا بنسخ الرابط','copyInvite()');return}
 if(!q){$('searchres').innerHTML='<div class="empty">ابحث عن أشخاص أو منشورات أو مجموعات أو صفحات 🔍</div>';return}
 const ppl=Object.keys(people).filter(n=>n.includes(q));
 const pst=allPosts().filter(p=>p.text.includes(q)||p.name.includes(q));
@@ -624,24 +857,71 @@ if(grp.length)h+='<div class="card"><h2 class="sec" style="font-size:19px">ال�
 if(pg.length)h+='<div class="card"><h2 class="sec" style="font-size:19px">الصفحات</h2></div>'+listHTML(pg,'pages');
 if(pst.length)h+='<div class="card"><h2 class="sec" style="font-size:19px">المنشورات</h2></div>'+pst.map(postHTML).join('');
 $('searchres').innerHTML=h||'<div class="empty">مفيش نتائج عن «'+esc(q)+'»</div>'}
-function openEdit(){$('edname').value=me;$('edbio').value=mybio;pickCover=mycover;
-$('coverthumbs').innerHTML=['boats.jpg','city.jpg','nile.jpg','dawn.jpg','horse.jpg','market.jpg']
+let editPhoto='',editCover='';
+function pickEditAvatar(){pickImage(d=>{editPhoto=d;uploadPreview('edavbox',d,'📷 غيّر صورتك الشخصية')},
+ {maxDim:512,maxChars:320000})}
+function pickEditCover(){pickImage(d=>{editCover=d;uploadPreview('edcoverbox',d,'🖼️ غيّر صورة الغلاف')},
+ {maxDim:1280,maxChars:520000})}
+function openEdit(){$('edname').value=me;$('edbio').value=mybio;$('edcity').value=mycity||'';
+pickCover=mycover;editPhoto=cleanPhoto(myphoto);editCover=isReal()?cleanPhoto(mycover):'';
+$('eduploads').style.display=isReal()?'block':'none';
+$('edcoverdemo').style.display=isReal()?'none':'block';
+if(isReal()){uploadPreview('edavbox',editPhoto,editPhoto?'📷 غيّر صورتك الشخصية':'📷 ارفع صورتك الشخصية من جهازك');
+ uploadPreview('edcoverbox',editCover,editCover?'🖼️ غيّر صورة الغلاف':'🖼️ ارفع صورة غلاف من جهازك')}
+else $('coverthumbs').innerHTML=['boats.jpg','city.jpg','nile.jpg','dawn.jpg','horse.jpg','market.jpg']
 .map(f=>`<img src="${A+f}" class="${f===mycover?'on':''}" onclick="pickCoverImg(this,'${f}')" alt="">`).join('');
 $('editprofile').classList.add('on')}
 function pickCoverImg(el,f){pickCover=f;document.querySelectorAll('#coverthumbs img').forEach(i=>i.classList.remove('on'));el.classList.add('on')}
-function saveProfile(){if(window.TW&&TW.online)TW.saveProfile($('edname').value.trim(),$('edbio').value.trim(),pickCover);const n=$('edname').value.trim();if(n){me=n;localStorage.setItem('tawasalna_name',n)}
-mybio=$('edbio').value.trim();localStorage.setItem('tawasalna_bio',mybio);
-mycover=pickCover;localStorage.setItem('tawasalna_cover',mycover);
-closeModal('editprofile');enter();show('profile');toast('اتحفظ ملفك الشخصي ✓')}
-function shareProfile(){toast('اتنسخ رابط ملفك الشخصي ↗')}
+function saveProfile(){const n=$('edname').value.trim();
+ if(isReal()&&window.TW&&TW.saveProfileFull){
+  TW.saveProfileFull({name:n||me,bio:$('edbio').value.trim(),city:$('edcity').value.trim(),
+   photo:editPhoto,cover:editCover});}
+ if(n){me=n;if(isDemo())localStorage.setItem('tawasalna_name',n)}
+ mybio=$('edbio').value.trim();mycity=$('edcity').value.trim();
+ if(isReal()){myphoto=editPhoto;mycover=editCover}
+ else{localStorage.setItem('tawasalna_bio',mybio);mycover=pickCover;
+  localStorage.setItem('tawasalna_cover',mycover)}
+ closeModal('editprofile');enter();show('profile');toast('اتحفظ ملفك الشخصي ✓')}
+function shareProfile(){copyInvite()}
+/* إعداد الملف أول مرة */
+let setupPhoto='',setupCover='';
+function pickSetupAvatar(){pickImage(d=>{setupPhoto=d;$('setupavimg').src=d},
+ {maxDim:512,maxChars:320000})}
+function pickSetupCover(){pickImage(d=>{setupCover=d;const i=$('setupcoverimg');
+ i.src=d;i.style.display='block';uploadPreview('setupcoverbtn',d,'🖼️ غيّر صورة الغلاف')},
+ {maxDim:1280,maxChars:520000})}
+function showSetup(){$('setupavimg').src=myAvatar();
+ $('setupbio').value=mybio||'';$('setupcity').value=mycity||'';
+ setupPhoto=cleanPhoto(myphoto);setupCover=cleanPhoto(mycover);
+ if(setupCover){const i=$('setupcoverimg');i.src=setupCover;i.style.display='block'}
+ $('setup').style.display='block'}
+function saveSetup(skip){
+ if(!skip){mybio=$('setupbio').value.trim();mycity=$('setupcity').value.trim();
+  if(setupPhoto)myphoto=setupPhoto;if(setupCover)mycover=setupCover}
+ if(window.TW&&TW.completeSetup)TW.completeSetup(skip);
+ $('setup').style.display='none';enter();show('home');
+ toast(skip?'تمام، تقدر تكمّل ملفك بعدين من القائمة 👋':'ملفك بقى جاهز، أهلًا بيك في ونَس 🎉')}
 function renderSettings(){
 $('settingslist').innerHTML=settings.map((s,i)=>`<div class="setrow">
 <div class="info"><b>${s.t}</b><small>${s.s}</small></div>
 <button class="sw ${s.on?'on':''}" onclick="toggleSetting(${i})" aria-label="${s.t}"></button></div>`).join('')+
-`<div class="empty">إعدادات الخصوصية دي تجريبية على جهازك،<br>وهتتفعّل بجد مع ربط الخادم.</div>`}
+(isReal()?`<div class="empty">دي تفضيلات محفوظة على جهازك.</div>
+<div style="padding:6px 14px 20px"><button class="bigbtn" style="background:#e41e3f" onclick="TW.deleteAccount()">حذف حسابي وبياناتي نهائيًا</button>
+<p style="color:#65676b;text-align:center;margin-top:8px;line-height:1.8;font-size:14px">الحذف نهائي ولا يمكن التراجع عنه.</p></div>`
+:`<div class="empty">إعدادات الخصوصية دي تجريبية على جهازك في الوضع التجريبي.</div>`)}
 function toggleSetting(i){settings[i].on=!settings[i].on;renderSettings();
 toast(settings[i].t+': '+(settings[i].on?'شغال ✓':'مقفول'))}
-function renderChats(){$('chatlist').innerHTML=chats.map((c,i)=>`<button class="chatrow" onclick="openChatIdx(${i})">
+function renderChats(){
+if(isReal()){
+ const list=(window.TW&&TW.chatList)||[];
+ $('chatlist').innerHTML=list.length?list.map(c=>`<button class="chatrow" onclick="TW.openRealChat('${c.peerUid}')">
+ <span class="${c.online?'online':''}"><img class="av" width="58" height="58" src="${avOf(c.peerName,c.peerPhoto)}" alt=""></span>
+ <span style="min-width:0"><b style="font-size:17px">${esc(c.peerName)}</b>
+ <div class="last">${esc(c.last||c.presence||'ابدأ المحادثة')}</div></span></button>`).join('')
+ :emptyHTML('💬','مفيش محادثات لسه','محادثاتك مع أصحابك المسجلين هتظهر هنا. روح للأصدقاء وابدأ أول محادثة، أو ادعُ صديقًا ينضم لونَس.',
+   '👥 شوف الأصدقاء',"show('friends')",'✉️ ادعُ صديقًا','copyInvite()');
+ $('chatbadge').style.display='none';return}
+$('chatlist').innerHTML=chats.map((c,i)=>`<button class="chatrow" onclick="openChatIdx(${i})">
 <span class="online"><img class="av" width="58" height="58" src="${avOf(c.n)}" alt=""></span>
 <span style="min-width:0"><b style="font-size:17px">${esc(c.n)}</b><div class="last">${esc(c.last)}</div></span>
 ${c.unread?`<span class="unread">${c.unread}</span>`:''}</button>`).join('');
@@ -666,37 +946,46 @@ function replyLater(){setTimeout(()=>{if(curChat===null)return;
 pushMsg({me:0,t:'تمام، وصلتني رسالتك 👍'},'تمام، وصلتني رسالتك 👍')},1100)}
 function sendMsg(){const v=$('msgin').value.trim();if(!v)return;if(window.TW&&TW.online&&TW.chatId){TW.sendChat(v);$('msgin').value='';return}
 $('msgin').value='';pushMsg({me:1,t:v},v);replyLater()}
-function sendPhoto(){pushMsg({me:1,img:A+'boats.jpg'},'📷 صورة');replyLater()}
-function sendVoice(){pushMsg({me:1,voice:'0:12'},'🎤 رسالة صوتية');replyLater()}
+function sendPhoto(){
+ if(isReal()){if(!(window.TW&&TW.chatId)){toast('افتح محادثة صديق مسجل الأول 💬');return}
+  pickImage(d=>TW.sendChatImage(d),{maxDim:1024,maxChars:650000});return}
+ pushMsg({me:1,img:A+'boats.jpg'},'📷 صورة');replyLater()}
+function sendVoice(){
+ if(isReal()){toast('الرسائل الصوتية لسه مش متاحة، ابعت نص أو صورة أو كلّمه مكالمة 🎤');return}
+ pushMsg({me:1,voice:'0:12'},'🎤 رسالة صوتية');replyLater()}
 function toggleEmoji(){const p=$('emojipick');
 if(!p.innerHTML)p.innerHTML=['😀','😂','❤️','👍','🙏','😍','😮','😢','🔥','🎉','🐎','🌿','☕','🌅','👏','💪']
 .map(e=>`<button onclick="addEmoji('${e}')">${e}</button>`).join('');
 p.classList.toggle('on')}
 function addEmoji(e){$('msgin').value+=e;$('msgin').focus()}
 function renderAll(){renderStories();renderFeed();renderFriends();renderNotifs();
-renderGroupsPages();renderReels();renderSettings();renderChats();renderSearch()}
-if(me)enter();
+renderGroupsPages();renderReels();renderSettings();renderChats();renderSearch();
+if(typeof renderMarket==='function')renderMarket();
+if(typeof renderMemories==='function')renderMemories()}
+if(me)$('lname').value=me;
 </script><script type="module">
-let initializeApp,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged,updateProfile,getAuth;
-let getFirestore,doc,setDoc,getDoc,collection,addDoc,query,orderBy,limit,onSnapshot,serverTimestamp,updateDoc,increment,arrayUnion,where,getDocs;
+let initializeApp,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged,updateProfile,getAuth,deleteUser;
+let getFirestore,doc,setDoc,getDoc,collection,addDoc,query,orderBy,limit,onSnapshot,serverTimestamp,updateDoc,increment,arrayUnion,arrayRemove,arrayContains,deleteDoc,where,getDocs;
 const FB_BASES=['https://www.gstatic.com/firebasejs/10.14.1/','https://cdn.jsdelivr.net/npm/firebase@10.14.1/'];
 let fbLoaded=false;
 for(const base of FB_BASES){try{
 ({initializeApp}=await import(base+'firebase-app.js'));
-({getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged,updateProfile}=await import(base+'firebase-auth.js'));
-({getFirestore,doc,setDoc,getDoc,collection,addDoc,query,orderBy,limit,onSnapshot,serverTimestamp,updateDoc,increment,arrayUnion,where,getDocs}=await import(base+'firebase-firestore.js'));
+({getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged,updateProfile,deleteUser}=await import(base+'firebase-auth.js'));
+({getFirestore,doc,setDoc,getDoc,collection,addDoc,query,orderBy,limit,onSnapshot,serverTimestamp,updateDoc,increment,arrayUnion,arrayRemove,arrayContains,deleteDoc,where,getDocs}=await import(base+'firebase-firestore.js'));
 fbLoaded=true;break}catch(e){console.warn('Firebase load',base,e)}}
 if(!fbLoaded)document.getElementById('loginmsg').textContent='الاتصال بالخادم غير متاح دلوقتي، تأكد من النت أو جرّب الوضع التجريبي المحلي';
 const cfg={apiKey:'AIzaSyAO8fLF95Y564siQxn-WRLi1spnMcJKJy8',authDomain:'tawasolna-social.firebaseapp.com',
 projectId:'tawasolna-social',storageBucket:'tawasolna-social.firebasestorage.app',
 messagingSenderId:'810953270004',appId:'1:810953270004:web:6dede32ed85eb61c9474a1'};
 let app,auth,db,user=null,unsubs=[];
-const TW={online:false,chatId:null,realIds:new Set(),users:[],incoming:[],
+const TW={online:false,chatId:null,realIds:new Set(),users:[],allUsers:[],incoming:[],
+friends:new Set(),pendingOut:new Set(),following:new Set(),followersCount:0,
+chatList:[],isAdmin:false,uid:null,peerUid:null,peerName:'',peerPhoto:'',
 isReal:id=>TW.realIds.has(String(id))};
 window.TW=TW;
 try{app=initializeApp(cfg);auth=getAuth(app);db=getFirestore(app)}catch(e){console.warn('Firebase init',e)}
-TW.api={get db(){return db},doc,setDoc,getDoc,collection,addDoc,query,orderBy,limit,onSnapshot,serverTimestamp,updateDoc,increment,arrayUnion,where,getDocs};
-TW.notify=async(to,type,text,go)=>{try{if(to&&user&&to!==user.uid)await addDoc(collection(db,'notifications'),{to,from:user.uid,fromName:me,type,text,go:go||'notifs',read:false,createdAt:serverTimestamp()})}catch(e){console.warn('notify',e)}};
+TW.api={get db(){return db},doc,setDoc,getDoc,collection,addDoc,query,orderBy,limit,onSnapshot,serverTimestamp,updateDoc,increment,arrayUnion,arrayRemove,arrayContains,deleteDoc,where,getDocs};
+TW.notify=async(to,type,text,go)=>{try{if(to&&user&&to!==user.uid)await addDoc(collection(db,'notifications'),{to,from:user.uid,fromName:me,fromPhoto:cleanPhoto(myphoto),type,text,go:go||'notifs',read:false,createdAt:serverTimestamp()})}catch(e){console.warn('notify',e)}};
 const msg=t=>{const el=document.getElementById('loginmsg');if(el)el.textContent=t};
 const ERR_AR={
 'auth/invalid-email':'البريد الإلكتروني مكتوب غلط، راجعه وحاول تاني',
@@ -739,7 +1028,7 @@ busy(true);
 try{msg('بنعمل حسابك...');const c=await createUserWithEmailAndPassword(auth,email,pass);
  msg('اتعمل حسابك يا '+name+'، أهلًا بيك في ونَس 🎉');
  try{await updateProfile(c.user,{displayName:name})}catch(e){console.warn('profile name',e)}
- try{await setDoc(doc(db,'users',c.user.uid),{name,email,bio:'',cover:'boats.jpg',photo:'assets/mahmoud.jpg',createdAt:serverTimestamp()})}
+ try{await setDoc(doc(db,'users',c.user.uid),{name,email,bio:'',city:'',cover:'',photo:'',profileComplete:false,online:true,lastSeen:serverTimestamp(),createdAt:serverTimestamp()})}
  catch(e){console.warn('profile doc',e)}
 }catch(e){console.warn('signup',e);msg(errAr(e))}finally{busy(false)}};
 window.fbLogin=async()=>{const email=document.getElementById('lemail').value.trim(),
@@ -750,98 +1039,260 @@ busy(true);
 try{msg('بنسجّل دخولك...');await signInWithEmailAndPassword(auth,email,pass);
  msg('أهلًا بيك في ونَس 🎉')}
 catch(e){console.warn('login',e);msg(errAr(e))}finally{busy(false)}};
-TW.logout=async()=>{try{await signOut(auth)}catch(e){}localStorage.removeItem('tawasalna_name');location.reload()};
+TW.logout=async()=>{try{await writePresence(false)}catch(e){}
+ try{await signOut(auth)}catch(e){}location.reload()};
 function relTime(ts){if(!ts||!ts.toDate)return'الآن';const s=(Date.now()-ts.toDate())/1000;
 if(s<60)return'الآن';if(s<3600)return'منذ '+Math.floor(s/60)+' دقيقة';
 if(s<86400)return'منذ '+Math.floor(s/3600)+' ساعة';return'منذ '+Math.floor(s/86400)+' يوم'}
+let presenceTimer=null;
+async function writePresence(online){
+ if(!user||!db)return;
+ const showIt=typeof settings==='undefined'||!settings.find(s=>s.t==='إظهار حالة النشاط')||
+  settings.find(s=>s.t==='إظهار حالة النشاط').on;
+ try{await setDoc(doc(db,'users',user.uid),
+  {online:!!(online&&showIt),lastSeen:serverTimestamp()},{merge:true})}catch(e){}}
+document.addEventListener('visibilitychange',()=>{
+ if(TW.online)writePresence(document.visibilityState==='visible')});
+window.addEventListener('pagehide',()=>{if(TW.online)writePresence(false)});
+const userByUid=uid=>(TW.allUsers||[]).find(u=>u.uid===uid);
+function recomputeFriends(){
+ const inc=(TW._reqIn||[]),out=(TW._reqOut||[]);
+ TW.incoming=inc.filter(r=>r.status==='pending');
+ TW.pendingOut=new Set(out.filter(r=>r.status==='pending').map(r=>r.to));
+ TW.friends=new Set([...inc,...out].filter(r=>r.status==='accepted')
+  .map(r=>r.from===user.uid?r.to:r.from));
+ renderFriends();renderFeed();}
 async function startOnline(u){
-user=u;TW.online=true;TW.uid=u.uid;
+if(TW.online&&TW.uid===u.uid)return;
+user=u;TW.online=true;TW.uid=u.uid;appMode='real';
+clearDemoData();
 let prof=null;
 try{const snap=await getDoc(doc(db,'users',u.uid));if(snap.exists())prof=snap.data()}catch(e){console.warn(e)}
+if(prof&&prof.banned){toast('حسابك موقوف من إدارة ونَس 🚫');
+ try{await signOut(auth)}catch(e){}setTimeout(()=>location.reload(),1600);return}
 me=(prof&&prof.name)||u.displayName||u.email.split('@')[0];
-if(prof){mybio=prof.bio||mybio;mycover=prof.cover||mycover}
-localStorage.setItem('tawasalna_name',me);enter();
+mybio=(prof&&prof.bio)||'';mycity=(prof&&prof.city)||'';
+myphoto=cleanPhoto(prof&&prof.photo);mycover=cleanPhoto(prof&&prof.cover);
+TW.isAdmin=!!(prof&&prof.isAdmin);
+if(!prof){try{await setDoc(doc(db,'users',u.uid),{name:me,email:u.email,bio:'',city:'',
+ cover:'',photo:'',profileComplete:false,createdAt:serverTimestamp()},{merge:true})}catch(e){}}
+enter();
+const adm=document.getElementById('adminmenu');
+if(adm)adm.style.display=TW.isAdmin?'flex':'none';
 toast('أهلًا بيك في ونَس يا '+me+' 👋');
-const demo=posts.slice();
+writePresence(true);
+clearInterval(presenceTimer);
+presenceTimer=setInterval(()=>{if(document.visibilityState==='visible')writePresence(true)},30000);
+if(!prof||prof.profileComplete!==true)showSetup();
+/* المنشورات الحقيقية فقط — لا دمج مع أي بيانات تجريبية أبدًا */
 unsubs.push(onSnapshot(query(collection(db,'posts'),orderBy('createdAt','desc'),limit(50)),
 async snap=>{
- const real=[];
+ const real=[];const saved=JSON.parse(localStorage.getItem('wanas_saved_'+u.uid)||'[]');
  for(const d of snap.docs){const x=d.data();TW.realIds.add(d.id);
+  const author=userByUid(x.authorUid);
   let comments=[];try{const cs=await getDocs(query(collection(db,'posts',d.id,'comments'),orderBy('createdAt','asc'),limit(50)));
-  comments=cs.docs.map(c=>({n:c.data().authorName,t:c.data().text}))}catch(e){}
-  real.push({id:d.id,authorUid:x.authorUid,name:x.authorName||'مستخدم',time:relTime(x.createdAt),text:x.text||'',
-   img:x.img||null,likes:x.likesCount||0,react:(x.reactions&&x.reactions[u.uid])||null,
-   shares:x.shares||0,saved:false,following:false,comments});}
- posts=real.concat(demo);renderFeed();
-},e=>{console.warn('posts listener',e);toast('المنشورات الحقيقية محتاجة نشر قواعد Firestore')}));
+  comments=cs.docs.map(c=>{const cd=c.data();const ca=userByUid(cd.authorUid);
+   return{n:cd.authorName||(ca&&ca.name)||'مستخدم',t:cd.text,
+    photo:cleanPhoto((ca&&ca.photo)||cd.authorPhoto)}})}catch(e){}
+  const img=(x.img&&!String(x.img).startsWith('assets/'))?x.img:null;
+  real.push({id:d.id,authorUid:x.authorUid,name:x.authorName||(author&&author.name)||'مستخدم',
+   photo:cleanPhoto((author&&author.photo)||x.authorPhoto),
+   verified:!!(author&&author.verified),
+   time:relTime(x.createdAt),
+   createdMs:x.createdAt&&x.createdAt.toDate?x.createdAt.toDate().getTime():Date.now(),
+   text:x.text||'',img,privacy:x.privacy||'public',
+   likes:x.likesCount||0,react:(x.reactions&&x.reactions[u.uid])||null,
+   shares:x.shares||0,saved:saved.includes(d.id),
+   following:TW.following.has(x.authorUid),comments});}
+ posts=real;renderFeed();
+},e=>{console.warn('posts listener',e);toast('المنشورات محتاجة نشر قواعد Firestore الجديدة')}));
+/* المسجلون الحقيقيون وحضورهم */
 unsubs.push(onSnapshot(collection(db,'users'),snap=>{
- TW.users=snap.docs.filter(d=>d.id!==u.uid).map(d=>({uid:d.id,...d.data()}));
- TW.users.forEach(x=>{if(x.name)people[x.name]=x.photo||'assets/mahmoud.jpg'});
- renderRealFriends();renderRealChats();
+ TW.allUsers=snap.docs.map(d=>({uid:d.id,...d.data(),
+  photo:cleanPhoto(d.data().photo),cover:cleanPhoto(d.data().cover)}));
+ TW.users=TW.allUsers.filter(x=>x.uid!==u.uid);
+ const mine=userByUid(u.uid);
+ if(mine){TW.following=new Set(mine.following||[]);
+  TW.isAdmin=!!mine.isAdmin;
+  const adm2=document.getElementById('adminmenu');
+  if(adm2)adm2.style.display=TW.isAdmin?'flex':'none'}
+ TW.followersCount=TW.users.filter(x=>(x.following||[]).includes(u.uid)).length;
+ TW.allUsers.forEach(x=>{if(x.name)people[x.name]=x.photo||''});
+ posts.forEach(p=>{const a=userByUid(p.authorUid);
+  if(a){p.photo=a.photo;p.verified=!!a.verified;p.following=TW.following.has(p.authorUid)}});
+ renderFriends();renderChats();renderFeed();
+ if(TW.peerUid)updateChatHeader();
 },e=>console.warn('users listener',e)));
+/* طلبات الصداقة رايحة وجاية */
+unsubs.push(onSnapshot(query(collection(db,'friendRequests'),where('to','==',u.uid)),
+ snap=>{TW._reqIn=snap.docs.map(d=>({id:d.id,...d.data()}));recomputeFriends()},
+ e=>console.warn('requests in',e)));
+unsubs.push(onSnapshot(query(collection(db,'friendRequests'),where('from','==',u.uid)),
+ snap=>{TW._reqOut=snap.docs.map(d=>({id:d.id,...d.data()}));recomputeFriends()},
+ e=>console.warn('requests out',e)));
+/* المحادثات الحقيقية */
+unsubs.push(onSnapshot(query(collection(db,'chats'),where('members','array-contains',u.uid)),
+ snap=>{TW.chatList=snap.docs.map(d=>{const x=d.data();
+  const peerUid=(x.members||[]).find(m=>m!==u.uid);
+  const peer=userByUid(peerUid);
+  return{id:d.id,peerUid,peerName:(peer&&peer.name)||(x.memberNames&&x.memberNames[peerUid])||'مستخدم',
+   peerPhoto:peer?peer.photo:'',last:x.last||'',
+   online:!!(peer&&presenceText(peer).includes('نشط')),
+   presence:peer?presenceText(peer):'',
+   updatedMs:x.updatedAt&&x.updatedAt.toDate?x.updatedAt.toDate().getTime():0}})
+  .sort((a,b)=>b.updatedMs-a.updatedMs);
+  renderChats();},
+ e=>console.warn('chats listener',e)));
+/* منتجات الماركت الحقيقية */
+unsubs.push(onSnapshot(query(collection(db,'products'),orderBy('createdAt','desc'),limit(80)),
+ snap=>{realProducts=snap.docs.map(d=>{const x=d.data();const seller=userByUid(x.sellerUid);
+  return{id:d.id,t:x.title||x.t||'',price:x.price||0,cat:x.cat||'',
+   img:(x.img&&!String(x.img).startsWith('assets/'))?x.img:'',
+   loc:x.city||x.loc||'',seller:x.sellerName||(seller&&seller.name)||'مستخدم',
+   sellerUid:x.sellerUid,sellerPhoto:seller?seller.photo:'',
+   sellerVerified:!!(seller&&seller.verified)}});
+  renderMarket();},
+ e=>console.warn('products listener',e)));
+/* القصص الحقيقية — 24 ساعة فقط */
+unsubs.push(onSnapshot(query(collection(db,'stories'),orderBy('createdAt','desc'),limit(60)),
+ snap=>{stories=snap.docs.map(d=>{const x=d.data();const a=userByUid(x.authorUid);
+   const ms=x.createdAt&&x.createdAt.toDate?x.createdAt.toDate().getTime():Date.now();
+   return{id:d.id,n:x.authorName||(a&&a.name)||'مستخدم',
+    photo:cleanPhoto((a&&a.photo)||x.authorPhoto),img:x.img,
+    authorUid:x.authorUid,mine:x.authorUid===u.uid,time:relTime(x.createdAt),ms}})
+  .filter(s=>s.img&&Date.now()-s.ms<24*3600*1000);
+  renderStories();},
+ e=>console.warn('stories listener',e)));
 if(window.__wanasOnline)try{window.__wanasOnline(TW)}catch(e){console.warn('phase3 hook',e)}
-unsubs.push(onSnapshot(query(collection(db,'friendRequests'),where('to','==',u.uid),where('status','==','pending')),
-snap=>{TW.incoming=snap.docs.map(d=>({id:d.id,...d.data()}));renderRealFriends()},
-e=>console.warn('requests listener',e)));
 }
-function renderRealFriends(){if(!TW.online)return;
-const el=document.getElementById('suggest');if(!el)return;
-const inc=TW.incoming.map(r=>`<div class="req"><img src="${avOf(r.fromName)}" alt="">
-<div class="info"><div class="nm">${esc(r.fromName)}</div><div class="mutual">طلب صداقة حقيقي</div>
-<div class="rbtns"><button class="confirm" onclick="TW.acceptReq('${r.id}')">تأكيد</button>
-<button class="del" onclick="TW.rejectReq('${r.id}')">حذف</button></div></div></div>`).join('');
-const us=TW.users.map(x=>`<div class="req"><img src="${x.photo||'assets/mahmoud.jpg'}" alt="">
-<div class="info"><div class="nm">${esc(x.name||'مستخدم')}</div><div class="mutual">${esc(x.bio||'على ونَس')}</div>
-<div class="rbtns"><button class="confirm" onclick="TW.sendReq('${x.uid}','${esc(x.name||'')}')">إضافة صديق</button>
-<button class="del" onclick="TW.openRealChat('${x.uid}','${esc(x.name||'')}')">مراسلة</button></div></div></div>`).join('');
-el.innerHTML=(inc+us)||'<div class="empty">لسه مفيش مستخدمين تانيين، ادعُ أصحابك يسجلوا 👥</div>'}
-function renderRealChats(){if(!TW.online)return;
-const el=document.getElementById('chatlist');if(!el)return;
-el.innerHTML=TW.users.map(x=>`<button class="chatrow" onclick="TW.openRealChat('${x.uid}','${esc(x.name||'')}')">
-<span class="online"><img class="av" width="58" height="58" src="${x.photo||'assets/mahmoud.jpg'}" alt=""></span>
-<span><b style="font-size:17px">${esc(x.name||'مستخدم')}</b><div class="last">اضغط للمراسلة</div></span></button>`).join('')
-||'<div class="empty">لسه مفيش مستخدمين تانيين للمراسلة</div>'}
-TW.sendReq=async(uid,name)=>{try{
-await addDoc(collection(db,'friendRequests'),{from:user.uid,fromName:me,to:uid,toName:name,status:'pending',createdAt:serverTimestamp()});
-TW.notify(uid,'friend','👥 '+me+' بعتلك طلب صداقة','friends');toast('اتبعت طلب صداقة لـ'+name)}catch(e){toast('ما اتبعتش الطلب، راجع قواعد Firestore')}};
-TW.acceptReq=async id=>{try{const r=TW.incoming.find(x=>x.id===id);await updateDoc(doc(db,'friendRequests',id),{status:'accepted'});if(r)TW.notify(r.from,'friend','👥 '+me+' قبل طلب صداقتك','friends');toast('بقيتوا أصدقاء 👥')}catch(e){toast('حصلت مشكلة')}};
-TW.rejectReq=async id=>{try{await updateDoc(doc(db,'friendRequests',id),{status:'rejected'});toast('اتحذف الطلب')}catch(e){}};
-TW.publish=async(text,img)=>{try{
-await addDoc(collection(db,'posts'),{authorUid:user.uid,authorName:me,text,img:img||null,
-likesCount:0,shares:0,reactions:{},createdAt:serverTimestamp()});toast('اتنشر منشورك لكل الناس ✓')}
-catch(e){toast('ما اتنشرش، راجع قواعد Firestore')}};
+function updateChatHeader(){
+ const peer=userByUid(TW.peerUid);if(!peer)return;
+ TW.peerName=peer.name||TW.peerName;TW.peerPhoto=peer.photo||'';
+ document.getElementById('chatname').textContent=TW.peerName;
+ document.getElementById('chatav').src=avOf(TW.peerName,TW.peerPhoto);
+ const pr=presenceText(peer);
+ const el=document.getElementById('chatpresence');
+ el.textContent=pr;el.style.color=pr.includes('نشط')?'#31a24c':'#65676b';
+ document.getElementById('chatavwrap').className=pr.includes('نشط')?'online':'';}
+TW.sendReq=async uid=>{const x=userByUid(uid);const name=x?x.name:'';
+ try{await addDoc(collection(db,'friendRequests'),{from:user.uid,fromName:me,
+  fromPhoto:cleanPhoto(myphoto),to:uid,toName:name,status:'pending',createdAt:serverTimestamp()});
+ TW.notify(uid,'friend','👥 '+me+' بعتلك طلب صداقة','friends');
+ toast('اتبعت طلب صداقة لـ'+name)}catch(e){toast('ما اتبعتش الطلب، راجع قواعد Firestore')}};
+TW.acceptReq=async id=>{try{const r=TW.incoming.find(x=>x.id===id);
+ await updateDoc(doc(db,'friendRequests',id),{status:'accepted'});
+ if(r)TW.notify(r.from,'friend','👥 '+me+' قبل طلب صداقتك','friends');
+ toast('بقيتوا أصدقاء 👥')}catch(e){toast('حصلت مشكلة')}};
+TW.rejectReq=async id=>{try{await updateDoc(doc(db,'friendRequests',id),{status:'rejected'});
+ toast('اتحذف الطلب')}catch(e){}};
+TW.publish=async(text,img,privacy)=>{try{
+ await addDoc(collection(db,'posts'),{authorUid:user.uid,authorName:me,
+ authorPhoto:cleanPhoto(myphoto),text,img:img||null,privacy:privacy||'public',
+ likesCount:0,shares:0,reactions:{},createdAt:serverTimestamp()});
+ toast('اتنشر منشورك ✓')}catch(e){toast('ما اتنشرش، راجع قواعد Firestore')}};
+TW.updatePost=async(id,data)=>{try{await updateDoc(doc(db,'posts',id),data)}
+ catch(e){toast('ما اتعدلش المنشور')}};
+TW.deletePost=async id=>{try{await deleteDoc(doc(db,'posts',id));toast('اتحذف المنشور 🗑️')}
+ catch(e){toast('ما اتحذفش المنشور')}};
+TW.toggleFollow=async(uid,name)=>{const on=TW.following.has(uid);
+ try{await updateDoc(doc(db,'users',user.uid),
+  {following:on?arrayRemove(uid):arrayUnion(uid)});
+  if(on)TW.following.delete(uid);else{TW.following.add(uid);
+   TW.notify(uid,'follow','➕ '+me+' بقى يتابعك','home')}
+  renderFeed();toast(on?'ألغيت متابعة '+name:'بقيت تتابع '+name)}
+ catch(e){toast('حصلت مشكلة في المتابعة')}};
 TW.comment=async(id,text)=>{try{
-await addDoc(collection(db,'posts',id,'comments'),{authorUid:user.uid,authorName:me,text,createdAt:serverTimestamp()});const pp=findPost(id);if(pp&&pp.authorUid)TW.notify(pp.authorUid,'comment','💬 '+me+' علّق على منشورك: '+text,'home')}
-catch(e){toast('ما اتنشرش التعليق')}};
+ await addDoc(collection(db,'posts',id,'comments'),{authorUid:user.uid,authorName:me,
+ authorPhoto:cleanPhoto(myphoto),text,createdAt:serverTimestamp()});
+ const pp=findPost(id);if(pp&&pp.authorUid)TW.notify(pp.authorUid,'comment','💬 '+me+' علّق على منشورك: '+text,'home')}
+ catch(e){toast('ما اتنشرش التعليق')}};
 TW.react=async(id,kind)=>{const p=findPost(id);try{
-const same=p&&p.react===kind;
-await updateDoc(doc(db,'posts',id),{['reactions.'+user.uid]:same?null:kind,
-likesCount:increment(same?-1:(p&&p.react?0:1))});if(!same&&p&&p.authorUid)TW.notify(p.authorUid,'react','❤️ '+me+' تفاعل مع منشورك','home')}catch(e){toast('حصلت مشكلة في التفاعل')}};
-TW.share=async id=>{try{await updateDoc(doc(db,'posts',id),{shares:increment(1)});toast('تمت مشاركة المنشور ↗')}catch(e){}};
-TW.saveProfile=async(name,bio,cover)=>{try{
-await setDoc(doc(db,'users',user.uid),{name:name||me,bio,cover,email:user.email,photo:'assets/mahmoud.jpg'},{merge:true})}catch(e){}};
+ const same=p&&p.react===kind;
+ await updateDoc(doc(db,'posts',id),{['reactions.'+user.uid]:same?null:kind,
+ likesCount:increment(same?-1:(p&&p.react?0:1))});
+ if(!same&&p&&p.authorUid)TW.notify(p.authorUid,'react','❤️ '+me+' تفاعل مع منشورك','home')}
+ catch(e){toast('حصلت مشكلة في التفاعل')}};
+TW.share=async id=>{try{await updateDoc(doc(db,'posts',id),{shares:increment(1)});
+ toast('تمت مشاركة المنشور ↗')}catch(e){}};
+TW.saveProfileFull=async d=>{try{
+ await setDoc(doc(db,'users',user.uid),{name:d.name,bio:d.bio,city:d.city,
+ photo:d.photo||'',cover:d.cover||'',email:user.email},{merge:true});
+ try{await updateProfile(user,{displayName:d.name})}catch(e){}}
+ catch(e){toast('ما اتحفظش الملف، راجع قواعد Firestore')}};
+TW.completeSetup=async skip=>{try{
+ await setDoc(doc(db,'users',user.uid),{name:me,bio:mybio,city:mycity,
+ photo:cleanPhoto(myphoto),cover:cleanPhoto(mycover),
+ profileComplete:true,email:user.email},{merge:true})}catch(e){console.warn(e)}};
+TW.publishStory=async img=>{try{
+ await addDoc(collection(db,'stories'),{authorUid:user.uid,authorName:me,
+ authorPhoto:cleanPhoto(myphoto),img,createdAt:serverTimestamp()});
+ toast('اتنشرت قصتك، هتفضل ظاهرة 24 ساعة 📸')}
+ catch(e){toast('ما اتنشرتش القصة، راجع قواعد Firestore')}};
+TW.deleteStory=async id=>{try{await deleteDoc(doc(db,'stories',id));toast('اتحذفت قصتك')}
+ catch(e){toast('ما اتحذفتش القصة')}};
+TW.storyReply=(s,v)=>{if(s.authorUid&&s.authorUid!==user.uid){
+ TW.notify(s.authorUid,'story','📸 '+me+' رد على قصتك: '+v,'home');
+ toast('اتبعت ردك على قصة '+s.n)}else toast('دي قصتك أنت 📸')};
+TW.publishProduct=async d=>{try{
+ await addDoc(collection(db,'products'),{title:d.t,price:d.price,cat:d.cat,
+ img:d.img,city:d.loc,sellerUid:user.uid,sellerName:me,
+ sellerPhoto:cleanPhoto(myphoto),createdAt:serverTimestamp()});
+ toast('اتنشر منتجك في الماركت 🛍️');renderMarket()}
+ catch(e){toast('ما اتنشرش المنتج، راجع قواعد Firestore')}};
+TW.deleteProduct=async id=>{try{await deleteDoc(doc(db,'products',id));
+ toast('اتحذف منتجك من الماركت 🗑️')}catch(e){toast('ما اتحذفش المنتج')}};
+TW.adminBan=async uid=>{const u=userByUid(uid);if(!u)return;
+ try{await updateDoc(doc(db,'users',uid),{banned:!u.banned});
+ toast(u.banned?'اترفع الحظر عن '+u.name:'اتحظر '+u.name+' 🚫');renderAdmin()}
+ catch(e){toast('ما قدرناش نغيّر الحظر، راجع القواعد')}};
+TW.deleteAccount=async()=>{
+ if(!confirm('متأكد؟ هيتحذف حسابك وملفك ومنشوراتك ومنتجاتك وقصصك نهائيًا، ومفيش رجوع.'))return;
+ toast('بنحذف حسابك...');
+ try{
+  for(const [col,field] of [['posts','authorUid'],['products','sellerUid'],['stories','authorUid']]){
+   try{const s=await getDocs(query(collection(db,col),where(field,'==',user.uid)));
+    for(const d of s.docs)await deleteDoc(d.ref)}catch(e){console.warn(col,e)}}
+  try{await deleteDoc(doc(db,'users',user.uid))}catch(e){}
+  await deleteUser(user);
+  toast('اتحذف حسابك. مع السلامة 👋');setTimeout(()=>location.reload(),1200);
+ }catch(e){console.warn('delete account',e);
+  toast(e&&e.code==='auth/requires-recent-login'
+   ?'لأمانك، سجّل خروج ودخول تاني وبعدين احذف الحساب على طول'
+   :'ما قدرناش نحذف الحساب دلوقتي، حاول تاني')}};
 let chatUnsub=null;
-TW.openRealChat=async(uid,name)=>{
-const id=[user.uid,uid].sort().join('_');TW.chatId=id;TW.peerUid=uid;TW.peerName=name;
-try{await setDoc(doc(db,'chats',id),{members:[user.uid,uid],memberNames:{[user.uid]:me,[uid]:name},
-updatedAt:serverTimestamp()},{merge:true})}catch(e){toast('الشات محتاج نشر قواعد Firestore')}
-curChat=null;document.getElementById('main').style.display='none';
-document.getElementById('chatview').classList.add('on');
-document.getElementById('chatname').textContent=name;
-document.getElementById('chatav').src=avOf(name);
-if(chatUnsub)chatUnsub();
-chatUnsub=onSnapshot(query(collection(db,'chats',id,'messages'),orderBy('createdAt','asc'),limit(100)),
-snap=>{document.getElementById('msgs').innerHTML=snap.docs.map(d=>{const m=d.data();
-return `<div class="bub ${m.from===user.uid?'me':'them'}">${esc(m.text||'')}</div>`}).join('');
-document.getElementById('msgs').scrollTop=1e6},e=>console.warn('chat listener',e))};
+TW.openRealChat=async uid=>{
+ const peer=userByUid(uid);const name=peer?peer.name:'مستخدم';
+ const id=[user.uid,uid].sort().join('_');TW.chatId=id;TW.peerUid=uid;
+ TW.peerName=name;TW.peerPhoto=peer?peer.photo:'';
+ try{await setDoc(doc(db,'chats',id),{members:[user.uid,uid],
+  memberNames:{[user.uid]:me,[uid]:name},updatedAt:serverTimestamp()},{merge:true})}
+ catch(e){toast('الشات محتاج نشر قواعد Firestore')}
+ curChat=null;document.getElementById('main').style.display='none';
+ document.getElementById('chatview').classList.add('on');
+ updateChatHeader();
+ if(chatUnsub)chatUnsub();
+ chatUnsub=onSnapshot(query(collection(db,'chats',id,'messages'),orderBy('createdAt','asc'),limit(100)),
+ snap=>{document.getElementById('msgs').innerHTML=snap.docs.length?snap.docs.map(d=>{const m=d.data();
+  if(m.img)return `<div class="bub ${m.from===user.uid?'me':'them'}" style="padding:5px"><img src="${m.img}" alt=""></div>`;
+  return `<div class="bub ${m.from===user.uid?'me':'them'}">${esc(m.text||'')}</div>`}).join('')
+  :'<div class="empty">ابدأ المحادثة مع '+esc(name)+' 💬</div>';
+ document.getElementById('msgs').scrollTop=1e6},e=>console.warn('chat listener',e))};
 TW.sendChat=async text=>{try{
-await addDoc(collection(db,'chats',TW.chatId,'messages'),
-{from:user.uid,fromName:me,text,createdAt:serverTimestamp()});
-await updateDoc(doc(db,'chats',TW.chatId),{last:text,updatedAt:serverTimestamp()});if(TW.peerUid)TW.notify(TW.peerUid,'message','💬 رسالة جديدة من '+me+': '+text,'chats')}
-catch(e){toast('ما اتبعتتش الرسالة')}};
+ await addDoc(collection(db,'chats',TW.chatId,'messages'),
+ {from:user.uid,fromName:me,text,createdAt:serverTimestamp()});
+ await updateDoc(doc(db,'chats',TW.chatId),{last:text,updatedAt:serverTimestamp()});
+ if(TW.peerUid)TW.notify(TW.peerUid,'message','💬 رسالة جديدة من '+me+': '+text,'chats')}
+ catch(e){toast('ما اتبعتتش الرسالة')}};
+TW.sendChatImage=async img=>{try{
+ await addDoc(collection(db,'chats',TW.chatId,'messages'),
+ {from:user.uid,fromName:me,img,createdAt:serverTimestamp()});
+ await updateDoc(doc(db,'chats',TW.chatId),{last:'📷 صورة',updatedAt:serverTimestamp()});
+ if(TW.peerUid)TW.notify(TW.peerUid,'message','📷 '+me+' بعتلك صورة','chats')}
+ catch(e){toast('ما اتبعتتش الصورة')}};
 const _close=window.closeChat;
-window.closeChat=function(){TW.chatId=null;if(chatUnsub)chatUnsub();_close()};
-if(auth)onAuthStateChanged(auth,u=>{if(u)startOnline(u).catch(e=>console.warn(e))});
+window.closeChat=function(){TW.chatId=null;TW.peerUid=null;if(chatUnsub)chatUnsub();_close()};
+if(auth)onAuthStateChanged(auth,u=>{if(u)startOnline(u).catch(e=>console.warn(e));else hideSplash()});
+else hideSplash();
 </script>
 <style>
 /* ===== ونَس مرحلة 2 ===== */
@@ -938,8 +1389,8 @@ body.dark .sheet .opt .mi{background:#3a3b3c}
 
 
 <div class="callview" id="callview">
-<img class="cbg" id="callbg" src="assets/ali.jpg" alt="">
-<div class="cin"><img class="cav" id="callav" src="assets/ali.jpg" alt="">
+<img class="cbg" id="callbg" alt="">
+<div class="cin"><img class="cav" id="callav" alt="">
 <h3 id="callname"></h3><div class="cstat" id="callstat">جارٍ الاتصال...</div></div>
 <div class="cbtns">
 <div><button class="cb2" id="callmute" onclick="callToggle(this,'كتم الميكروفون')">🎤</button><div class="clab">كتم</div></div>
@@ -953,10 +1404,13 @@ body.dark .sheet .opt .mi{background:#3a3b3c}
 <div class="modal" id="sellmodal"><div class="sheet">
 <div class="secrow"><h2 class="sec">بيع منتج في الماركت</h2>
 <button style="font-size:24px" onclick="closeModal('sellmodal')">✕</button></div>
-<label>اسم المنتج</label><input type="text" id="selltitle" placeholder="مثال: علافة دواجن بلاستيك">
+<label>اسم المنتج</label><input type="text" id="selltitle" placeholder="اكتب اسم المنتج">
 <label>السعر بالجنيه</label><input type="text" id="sellprice" inputmode="numeric" placeholder="مثال: 450">
 <label>التصنيف</label><div class="chips" id="sellcats"></div>
-<label>صورة المنتج</label><div class="thumbs" id="sellthumbs"></div>
+<label>المدينة</label><input type="text" id="sellcity" placeholder="مثال: العامرية، الإسكندرية">
+<label>صورة المنتج</label>
+<button class="uploadbox" id="sellupload" style="display:none" onclick="pickSellImage()">🖼️ ارفع صورة المنتج من جهازك</button>
+<div class="thumbs" id="sellthumbs"></div>
 <button class="bigbtn" onclick="publishProduct()">نشر المنتج</button>
 </div></div>
 
@@ -990,7 +1444,7 @@ toggleSetting=function(i){if(settings[i].t==='الوضع الليلي'){toggleDa
 const _postHTML=postHTML;
 postHTML=function(p){
 let h=_postHTML(p);
-if(verifiedNames.has(p.name))
+if(p.verified)
 h=h.replace('<span class="pname">'+esc(p.name)+'</span>',
 '<span class="pname">'+esc(p.name)+'<span class="vbadge" title="حساب موثق">✓</span></span>');
 const pr=privMeta[p.privacy||'public'];
@@ -999,7 +1453,7 @@ return h};
 
 /* قائمة المنشور: حفظ، تعديل وحذف وخصوصية لمنشوراتي */
 let editingId=null,composerPrivacy='public';
-postMenu=function(id){const p=findPost(id);const mine=p.name===me;
+postMenu=function(id){const p=findPost(id);const mine=isReal()?(p.authorUid===(window.TW&&TW.uid)):(p.name===me);
 const opt=(ic,tx,fn)=>`<button class="opt" onclick="${fn}"><span class="mi">${ic}</span>${tx}</button>`;
 document.getElementById('postoptsbody').innerHTML=
 `<div class="secrow"><h2 class="sec" style="font-size:20px">خيارات المنشور</h2>
@@ -1010,14 +1464,19 @@ opt('👁️','تعديل الخصوصية: '+privMeta[p.privacy||'public'][1],`
 opt('🗑️','حذف المنشور',`optDelete('${id}')`):'')+
 opt('🚫','إخفاء المنشور',`optHide('${id}')`);
 document.getElementById('postopts').classList.add('on')};
-function optSave(id){const p=findPost(id);p.saved=!p.saved;save();renderSaved();
+function optSave(id){const p=findPost(id);p.saved=!p.saved;
+ if(isReal()){const s=JSON.parse(localStorage.getItem('wanas_saved_'+TW.uid)||'[]');
+  const i=s.indexOf(String(id));if(p.saved&&i<0)s.push(String(id));if(!p.saved&&i>=0)s.splice(i,1);
+  localStorage.setItem('wanas_saved_'+TW.uid,JSON.stringify(s))}else save();
+ renderSaved();
 closeModal('postopts');toast(p.saved?'اتحفظ المنشور 🔖':'اتشال من المحفوظة')}
 function optHide(id){hiddenPosts.push(String(id));
 localStorage.setItem('wanas_hidden',JSON.stringify(hiddenPosts));
 closeModal('postopts');renderFeed();toast('اتخفى المنشور من عندك')}
 function optPrivacy(id){const p=findPost(id);
 const order=['public','friends','only'];
-p.privacy=order[(order.indexOf(p.privacy||'public')+1)%3];save();
+p.privacy=order[(order.indexOf(p.privacy||'public')+1)%3];
+if(isReal()&&window.TW&&TW.updatePost)TW.updatePost(id,{privacy:p.privacy});else save();
 closeModal('postopts');refreshPost(id);
 toast('خصوصية المنشور بقت: '+privMeta[p.privacy][1]+' '+privMeta[p.privacy][0])}
 function optEdit(id){const p=findPost(id);editingId=id;closeModal('postopts');
@@ -1025,6 +1484,7 @@ openComposer();document.getElementById('posttext').value=p.text;
 composerPrivacy=p.privacy||'public';syncPrivSel();
 toast('عدّل منشورك واضغط نشر ✏️')}
 function optDelete(id){closeModal('postopts');
+if(isReal()&&window.TW&&TW.deletePost){TW.deletePost(id);return}
 const i=posts.findIndex(x=>String(x.id)===String(id));
 if(i>=0)posts.splice(i,1);
 hiddenPosts.push(String(id));localStorage.setItem('wanas_hidden',JSON.stringify(hiddenPosts));
@@ -1038,16 +1498,25 @@ if(small)small.outerHTML=`<select class="privsel" id="privsel" onchange="compose
 <option value="only">🔒 أنا فقط</option></select>`})();
 const _publish=publish;
 publish=function(){
-if(editingId!==null){const p=findPost(editingId);
-if(p){p.text=document.getElementById('posttext').value.trim();p.privacy=composerPrivacy}
-editingId=null;document.getElementById('posttext').value='';
-closeModal('composer');save();renderFeed();show('home');toast('اتعدل منشورك ✓');return}
+if(editingId!==null){const p=findPost(editingId);const txt=document.getElementById('posttext').value.trim();
+if(isReal()&&window.TW&&TW.updatePost)TW.updatePost(editingId,{text:txt,privacy:composerPrivacy});
+else if(p){p.text=txt;p.privacy=composerPrivacy;save()}
+editingId=null;document.getElementById('posttext').value='';pickImg='';
+closeModal('composer');renderFeed();show('home');toast('اتعدل منشورك ✓');return}
+if(isReal()){let v=document.getElementById('posttext').value.trim();
+ if(feeling)v=(v?v+' ':'')+'— يشعر بـ'+feeling;
+ if(!v&&!pickImg){toast('اكتب حاجة أو ارفع صورة من جهازك الأول');return}
+ TW.publish(v,pickImg,composerPrivacy);
+ document.getElementById('posttext').value='';pickImg='';feeling='';
+ closeModal('composer');show('home');return}
 const before=posts.length;_publish();
 if(posts.length>before){posts[0].privacy=composerPrivacy;save();renderFeed()}};
 const _renderFeed=renderFeed;
 renderFeed=function(){const keep=posts;
 posts=keep.filter(p=>!hiddenPosts.includes(String(p.id))&&!banned.includes(p.name)&&
-(p.privacy!=='only'||p.name===me));
+(!isReal()||p.privacy==='public'||!p.privacy||p.authorUid===(window.TW&&TW.uid)||
+ (p.privacy==='friends'&&window.TW&&TW.friends&&TW.friends.has(p.authorUid)))&&
+(p.privacy!=='only'||p.name===me||p.authorUid===(window.TW&&TW.uid)));
 _renderFeed();posts=keep};
 
 /* ماركت بليس */
@@ -1060,43 +1529,81 @@ let products=JSON.parse(localStorage.getItem('wanas_products')||'null')||[
 {id:'m4',t:'كتاكيت ساسو عمر يوم',price:35,cat:'كتاكيت',img:A+'dawn.jpg',loc:'كوم الفرج، البحيرة',seller:'محمود ابودومة'},
 {id:'m5',t:'سقاية مواشي أوتوماتيك',price:1200,cat:'مستلزمات مزرعة',img:A+'nile.jpg',loc:'العامرية، الإسكندرية',seller:'علي ابودومة'},
 {id:'m6',t:'علف تسمين 25 كيلو',price:980,cat:'أعلاف',img:A+'boats.jpg',loc:'المسيري، الإسكندرية',seller:'عبدالرحمن ابودومة'}];
+let realProducts=[],sellPhoto='';
+function marketData(){return isReal()?realProducts:products}
 function renderMarket(){
 document.getElementById('mcats').innerHTML=mcatsList.map(c=>
 `<button class="${c===mcat?'on':''}" onclick="mcat='${c}';renderMarket()">${c}</button>`).join('');
 const q=(document.getElementById('mq').value||'').trim();
-const list=products.filter(p=>(mcat==='الكل'||p.cat===mcat)&&(!q||p.t.includes(q)||p.cat.includes(q)));
+const list=marketData().filter(p=>(mcat==='الكل'||p.cat===mcat)&&
+ (!q||p.t.includes(q)||p.cat.includes(q)||(p.loc||'').includes(q)||(p.seller||'').includes(q)));
 document.getElementById('mgrid').innerHTML=list.length?list.map(p=>`
-<button class="mitem" onclick="openProduct('${p.id}')"><img loading="lazy" src="${p.img}" alt="">
+<button class="mitem" onclick="openProduct('${p.id}')">${p.img?`<img loading="lazy" src="${p.img}" alt="">`
+ :`<div style="height:150px;display:grid;place-items:center;font-size:52px;background:#eaf2fe">🛍️</div>`}
 <div class="mb"><div class="price">${p.price?p.price.toLocaleString('ar-EG')+' ج.م':'اسأل عن السعر'}</div>
-<div class="ttl">${esc(p.t)}</div><div class="loc">📍 ${esc(p.loc)}</div></div></button>`).join('')
-:'<div class="empty" style="grid-column:1/-1">مفيش منتجات مطابقة 🛍️</div>'}
-function openProduct(id){const p=products.find(x=>x.id===id);if(!p)return;
+<div class="ttl">${esc(p.t)}</div><div class="loc">📍 ${esc(p.loc||'')}</div></div></button>`).join('')
+:(isReal()&&!realProducts.length
+ ?`<div style="grid-column:1/-1">${emptyHTML('🛍️','الماركت لسه فاضي',
+   'مفيش منتجات حقيقية معروضة لسه. كن أول واحد يعرض منتج للبيع، أو ادعُ أصحابك يعرضوا منتجاتهم.',
+   '➕ أضف منتجًا للبيع','openSell()','✉️ ادعُ صديقًا','copyInvite()')}</div>`
+ :'<div class="empty" style="grid-column:1/-1">مفيش منتجات مطابقة لبحثك 🛍️</div>')}
+function openProduct(id){const p=marketData().find(x=>String(x.id)===String(id));if(!p)return;
+const mine=isReal()&&p.sellerUid===(window.TW&&TW.uid);
 document.getElementById('productbody').innerHTML=`
 <div class="secrow"><h2 class="sec" style="font-size:20px">${esc(p.t)}</h2>
 <button style="font-size:24px" onclick="closeModal('productmodal')">✕</button></div>
-<img src="${p.img}" style="width:100%;height:250px;border-radius:14px;margin:12px 0" alt="">
+${p.img?`<img src="${p.img}" style="width:100%;height:250px;border-radius:14px;margin:12px 0" alt="">`:''}
 <div style="font-size:24px;font-weight:900">${p.price?p.price.toLocaleString('ar-EG')+' ج.م':'اسأل عن السعر'}</div>
-<p style="color:#65676b;line-height:1.8;margin:6px 0">التصنيف: ${esc(p.cat)}<br>المكان: 📍 ${esc(p.loc)}<br>
-البائع: <b>${esc(p.seller)}</b>${verifiedNames.has(p.seller)?'<span class="vbadge">✓</span>':''}</p>
-<button class="bigbtn" onclick="closeModal('productmodal');openChat('${esc(p.seller)}')">💬 مراسلة البائع</button>`;
+<p style="color:#65676b;line-height:1.8;margin:6px 0">التصنيف: ${esc(p.cat)}<br>المكان: 📍 ${esc(p.loc||'غير محدد')}<br>
+البائع: <b>${esc(p.seller)}</b>${p.sellerVerified?'<span class="vbadge">✓</span>':''}</p>
+${mine?`<button class="bigbtn" style="background:#e41e3f" onclick="deleteMyProduct('${p.id}')">🗑️ احذف منتجي</button>`
+:isReal()?`<button class="bigbtn" onclick="closeModal('productmodal');TW.openRealChat('${p.sellerUid}')">💬 مراسلة البائع</button>`
+:`<button class="bigbtn" onclick="closeModal('productmodal');openChat('${esc(p.seller)}')">💬 مراسلة البائع</button>`}`;
 document.getElementById('productmodal').classList.add('on')}
+function deleteMyProduct(id){closeModal('productmodal');
+ if(window.TW&&TW.deleteProduct)TW.deleteProduct(id)}
+function pickSellImage(){pickImage(d=>{sellPhoto=d;
+ uploadPreview('sellupload',d,'🖼️ غيّر صورة المنتج')},{maxDim:1024,maxChars:650000})}
 function openSell(){
 document.getElementById('sellcats').innerHTML=mcatsList.slice(1).map(c=>
 `<button class="${c===sellCat?'on':''}" onclick="sellCat='${c}';openSell()">${c}</button>`).join('');
-document.getElementById('sellthumbs').innerHTML=
-['market.jpg','horse.jpg','boats.jpg','nile.jpg','dawn.jpg','ultrasound.jpg','city.jpg','insemination.jpg']
-.map(f=>`<img loading="lazy" src="${A+f}" class="${f===sellImg?'on':''}" onclick="sellImg='${f}';openSell()" alt="">`).join('');
+if(isReal()){document.getElementById('sellupload').style.display='block';
+ document.getElementById('sellthumbs').innerHTML='';
+ uploadPreview('sellupload',sellPhoto,sellPhoto?'🖼️ غيّر صورة المنتج':'🖼️ ارفع صورة المنتج من جهازك');
+ if(mycity&&!document.getElementById('sellcity').value)document.getElementById('sellcity').value=mycity}
+else{document.getElementById('sellupload').style.display='none';
+ document.getElementById('sellthumbs').innerHTML=
+ ['market.jpg','horse.jpg','boats.jpg','nile.jpg','dawn.jpg','ultrasound.jpg','city.jpg','insemination.jpg']
+ .map(f=>`<img loading="lazy" src="${A+f}" class="${f===sellImg?'on':''}" onclick="sellImg='${f}';openSell()" alt="">`).join('')}
 document.getElementById('sellmodal').classList.add('on')}
 function publishProduct(){const t=document.getElementById('selltitle').value.trim();
 const price=parseInt(document.getElementById('sellprice').value.replace(/[^\d]/g,''))||0;
+const city=document.getElementById('sellcity').value.trim();
 if(!t){toast('اكتب اسم المنتج الأول');return}
-products.unshift({id:'m'+Date.now(),t,price,cat:sellCat,img:A+sellImg,loc:'الإسكندرية',seller:me});
+if(isReal()){if(!sellPhoto){toast('ارفع صورة المنتج من جهازك الأول 🖼️');return}
+ TW.publishProduct({t,price,cat:sellCat,img:sellPhoto,loc:city||mycity||''});
+ sellPhoto='';document.getElementById('selltitle').value='';
+ document.getElementById('sellprice').value='';closeModal('sellmodal');return}
+products.unshift({id:'m'+Date.now(),t,price,cat:sellCat,img:A+sellImg,loc:city||'الإسكندرية',seller:me});
 localStorage.setItem('wanas_products',JSON.stringify(products));
 document.getElementById('selltitle').value='';document.getElementById('sellprice').value='';
 closeModal('sellmodal');renderMarket();toast('اتنشر منتجك في الماركت 🛍️')}
 
 /* ذكريات وأعياد ميلاد ومناسبات */
 function renderMemories(){
+if(isReal()){
+ const mine=posts.filter(p=>p.authorUid===(window.TW&&TW.uid)&&p.createdMs&&
+  Date.now()-p.createdMs>30*864e5);
+ document.getElementById('memlist').innerHTML=mine.length?mine.map(m=>`
+ <div class="memhero">${m.img?`<img loading="lazy" src="${m.img}" alt="">`:''}
+ <div class="mt"><small>${esc(m.time)}</small><br><b>${esc(m.text||'منشورك')}</b></div></div>`).join('')
+ :emptyHTML('📸','لسه مفيش ذكريات','ذكرياتك هتظهر هنا لما يعدي وقت على منشوراتك على ونَس. انشر النهاردة عشان تلاقي ذكرى بعدين.',
+   '✏️ انشر منشورًا',"show('home');openComposer()");
+ document.getElementById('birthlist').innerHTML=
+  emptyHTML('🎂','مفيش أعياد ميلاد قريبة','أعياد ميلاد أصحابك هتظهر هنا لما تتوفر بياناتها.');
+ document.getElementById('eventlist').innerHTML=
+  emptyHTML('📅','مفيش مناسبات قريبة','المناسبات هتظهر هنا لما تتوفر على ونَس.');
+ return}
 const mems=[{img:A+'boats.jpg',t:'مراكب النيل وقت الشروق',w:'في مثل هذا اليوم منذ سنة'},
 {img:A+'horse.jpg',t:'يوم مع الخيول العربية',w:'في مثل هذا اليوم منذ سنتين'},
 {img:A+'city.jpg',t:'غروب على ضفة النيل',w:'في مثل هذا اليوم منذ 3 سنوات'}];
@@ -1121,7 +1628,8 @@ document.getElementById('eventlist').innerHTML=evs.map(e=>`
 <div class="evrow"><div class="evdate"><b>${e.d}</b><span>${e.m}</span></div>
 <div style="flex:1"><b>${e.t}</b><div style="color:#65676b">${e.s}</div></div>
 <button class="smallbtn del" onclick="this.textContent='مهتم ✓';toast('اتسجل اهتمامك بالمناسبة 📅')">مهتم</button></div>`).join('')}
-function shareMemory(t){posts.unshift({id:Date.now(),name:me,time:'الآن',privacy:'public',
+function shareMemory(t){if(isReal())return;
+posts.unshift({id:Date.now(),name:me,time:'الآن',privacy:'public',
 text:'من ذكرياتي 📸 '+t,img:A+'boats.jpg',likes:0,react:null,shares:0,saved:false,comments:[]});
 save();renderFeed();show('home');toast('اتشاركت الذكرى على صفحتك 📸')}
 
@@ -1153,12 +1661,14 @@ if(b.textContent.includes('📹'))b.onclick=()=>startCall('فيديو')})})();
 /* حضور وآخر ظهور */
 const _openChatIdx=openChatIdx;
 openChatIdx=function(i){_openChatIdx(i);
+if(isReal())return;
 const pr=presence[chats[i].n]||['نشط الآن',1];
 const st=document.querySelector('.chathead div div');
 if(st){st.innerHTML='<span class="presdot'+(pr[1]?'':' off')+'"></span>'+pr[0];
 st.style.color=pr[1]?'#31a24c':'#65676b'}};
 const _renderChats=renderChats;
 renderChats=function(){_renderChats();
+if(isReal())return;
 document.querySelectorAll('#chatlist .chatrow').forEach((row,i)=>{
 const c=chats[i];if(!c)return;const pr=presence[c.n]||['نشط الآن',1];
 const last=row.querySelector('.last');
@@ -1167,45 +1677,38 @@ const on=row.querySelector('.online');
 if(on&&!pr[1])on.classList.remove('online')})};
 
 /* إشعارات لحظية وعدّادات */
-function pushNotif(n,t,go){notifs.unshift({n,t,w:'الآن',unread:1,go});renderNotifs();
+function pushNotif(n,t,go){
+if(!isReal()){notifs.unshift({n,t,w:'الآن',unread:1,go});renderNotifs()}
 toast('🔔 '+t.replace(/<[^>]+>/g,''))}
-let knownReal=0;
-setInterval(()=>{if(window.TW&&TW.online){
-const n=TW.realIds.size;
-if(knownReal&&n>knownReal)pushNotif(me,'وصل <b>منشور جديد</b> على ونَس.','home');
-knownReal=Math.max(knownReal,n);
-if(TW.saveProfile)TW.saveProfile(me,mybio,mycover)}},45000);
 
 /* لوحة إدارة */
 function renderAdmin(){
-const realUsers=(window.TW&&TW.users)?TW.users:[];
-const demoUsers=Object.keys(people).map(n=>({name:n}));
-const users=realUsers.length?realUsers.map(u=>({name:u.name||'مستخدم',real:1})):demoUsers;
-const all=allPosts();
+if(!(isReal()&&window.TW&&TW.isAdmin)){
+ document.getElementById('adminstats').innerHTML='';
+ document.getElementById('adminusers').innerHTML=
+  emptyHTML('🛡️','لوحة الإدارة للمدير فقط','القسم ده خاص بإدارة ونَس ومش متاح لحسابك.');
+ document.getElementById('adminposts').innerHTML='';return}
+const users=TW.allUsers||[];
+const all=posts;
 document.getElementById('adminstats').innerHTML=
-`<div class="astat"><b>${users.length}</b><span>مستخدم</span></div>
+`<div class="astat"><b>${users.length}</b><span>مستخدم مسجل</span></div>
 <div class="astat"><b>${all.length}</b><span>منشور</span></div>
-<div class="astat"><b>${products.length}</b><span>منتج في الماركت</span></div>
-<div class="astat"><b>${banned.length}</b><span>محظور</span></div>`;
-document.getElementById('adminusers').innerHTML=users.map(u=>`
-<div class="adrow"><img class="av" width="50" height="50" src="${avOf(u.name)}" alt="">
-<div class="info"><b>${esc(u.name)}</b>${verifiedNames.has(u.name)?'<span class="vbadge">✓</span>':''}
-<small>${banned.includes(u.name)?'محظور 🚫':(presence[u.name]?presence[u.name][0]:'عضو في ونَس')}</small></div>
-<button class="smallbtn ${banned.includes(u.name)?'confirm':'danger'}"
-onclick="adminBan('${esc(u.name)}')">${banned.includes(u.name)?'رفع الحظر':'حظر'}</button></div>`).join('');
-document.getElementById('adminposts').innerHTML=all.slice(0,12).map(p=>`
-<div class="adrow"><img class="av" width="50" height="50" src="${avOf(p.name)}" alt="">
-<div class="info"><b>${esc(p.name)}</b><small>${esc(p.text.slice(0,70))}${p.text.length>70?'...':''}</small></div>
-<button class="smallbtn danger" onclick="adminDeletePost('${p.id}')">حذف</button></div>`).join('')}
-function adminBan(name){const i=banned.indexOf(name);
-if(i>=0)banned.splice(i,1);else banned.push(name);
-localStorage.setItem('wanas_banned',JSON.stringify(banned));
-renderAdmin();renderFeed();
-toast(i>=0?'اترفع الحظر عن '+name:'اتحظر '+name+' 🚫')}
-function adminDeletePost(id){hiddenPosts.push(String(id));
-localStorage.setItem('wanas_hidden',JSON.stringify(hiddenPosts));
-const i=posts.findIndex(x=>String(x.id)===String(id));if(i>=0)posts.splice(i,1);save();
-renderAdmin();renderFeed();toast('اتحذف المحتوى من الإدارة 🗑️')}
+<div class="astat"><b>${realProducts.length}</b><span>منتج في الماركت</span></div>
+<div class="astat"><b>${users.filter(u=>u.banned).length}</b><span>محظور</span></div>`;
+document.getElementById('adminusers').innerHTML=users.length?users.map(u=>`
+<div class="adrow"><img class="av" width="50" height="50" src="${avOf(u.name,u.photo)}" alt="">
+<div class="info"><b>${esc(u.name||'مستخدم')}</b>${u.verified?'<span class="vbadge">✓</span>':''}
+<small>${u.banned?'محظور 🚫':esc(userSub(u)||'عضو في ونَس')}</small></div>
+${u.uid!==TW.uid?`<button class="smallbtn ${u.banned?'confirm':'danger'}"
+onclick="adminBan('${u.uid}')">${u.banned?'رفع الحظر':'حظر'}</button>`:''}</div>`).join('')
+:emptyHTML('👥','مفيش مستخدمين لسه','المسجلون هيظهروا هنا.');
+document.getElementById('adminposts').innerHTML=all.length?all.slice(0,20).map(p=>`
+<div class="adrow"><img class="av" width="50" height="50" src="${avOf(p.name,p.photo)}" alt="">
+<div class="info"><b>${esc(p.name)}</b><small>${esc((p.text||'').slice(0,70))}</small></div>
+<button class="smallbtn danger" onclick="adminDeletePost('${p.id}')">حذف</button></div>`).join('')
+:emptyHTML('📝','مفيش منشورات لسه','أحدث المنشورات هتظهر هنا.')}
+function adminBan(uid){if(window.TW&&TW.adminBan)TW.adminBan(uid)}
+function adminDeletePost(id){if(window.TW&&TW.deletePost)TW.deletePost(id)}
 
 /* قائمة: ماركت وذكريات وإدارة */
 (function(){const menu=document.getElementById('s-menu');
@@ -1216,7 +1719,9 @@ b.innerHTML=`<span class="mi" style="background:${bg}">${ic}</span>${tx}<span cl
 menu.insertBefore(b,logout)};
 mk('🛍️','#f0287a','ماركت بليس','market');
 mk('📸','#7b3fe4','الذكريات والمناسبات','memories');
-mk('🛡️','#242526','لوحة الإدارة','admin')})();
+mk('🛡️','#242526','لوحة الإدارة','admin');
+const _adm=[...menu.querySelectorAll('.menuitem')].find(b=>b.textContent.includes('لوحة الإدارة'));
+if(_adm){_adm.id='adminmenu';_adm.style.display='none'}})();
 const _show=show;
 show=function(s){_show(s);
 if(s==='market')renderMarket();
@@ -1247,7 +1752,7 @@ const $id=id=>document.getElementById(id);
  cv.insertBefore(rv,cv.firstChild);cv.appendChild(lv);
  const inc=document.createElement('div');inc.id='incomingCall';
  inc.style.cssText='position:fixed;inset:0;z-index:300;display:none;place-items:center;background:#061830;color:#fff;text-align:center';
- inc.innerHTML=`<div><img id="incAv" style="width:120px;height:120px;border-radius:50%;object-fit:cover;border:4px solid #fff8" src="assets/ali.jpg">
+ inc.innerHTML=`<div><img id="incAv" style="width:120px;height:120px;border-radius:50%;object-fit:cover;border:4px solid #fff8" alt="">
  <h3 id="incName" style="font-size:27px;margin:14px 0 4px"></h3><div id="incKind" style="opacity:.9"></div>
  <div style="display:flex;gap:34px;justify-content:center;margin-top:34px">
  <div><button onclick="rejectIncoming()" style="width:68px;height:68px;border-radius:50%;background:#e41e3f;color:#fff;font-size:30px">📞</button><div>رفض</div></div>
@@ -1259,7 +1764,7 @@ const $id=id=>document.getElementById(id);
  live.innerHTML=`
  <video id="liveVideo" autoplay playsInline style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#111"></video>
  <div style="position:absolute;top:0;right:0;left:0;padding:16px;display:flex;align-items:center;gap:10px;background:linear-gradient(#000a,transparent);z-index:2">
-  <img id="liveAv" style="width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid #fff" src="assets/mahmoud.jpg">
+  <img id="liveAv" style="width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid #fff" alt="">
   <div style="flex:1;min-width:0"><b id="liveHost" style="font-size:18px"></b><div id="liveTitle" style="opacity:.9;font-size:14px"></div></div>
   <span style="background:#e41e3f;padding:5px 12px;border-radius:8px;font-weight:900">🔴 مباشر</span>
   <span id="liveViewers" style="background:#0008;padding:5px 10px;border-radius:8px;font-weight:800">👁 0</span>
@@ -1286,9 +1791,9 @@ const $id=id=>document.getElementById(id);
  document.querySelectorAll('button').forEach(x=>{
   if(x.textContent.includes('فيديو مباشر'))x.onclick=()=>startLive();});
 })();
-function callUI(name,kind,stat){
- $id('callname').textContent=name;$id('callav').src=avOf(name);
- $id('callbg').src=avOf(name);$id('callstat').textContent=stat;
+function callUI(name,kind,stat,photo){
+ $id('callname').textContent=name;$id('callav').src=avOf(name,photo);
+ $id('callbg').src=avOf(name,photo);$id('callstat').textContent=stat;
  $id('callview').classList.add('on');}
 function callTimerStart(){clearInterval(callTimer);callSecs=0;
  callTimer=setInterval(()=>{callSecs++;
@@ -1323,13 +1828,13 @@ startCall=async function(kind){
   toast('المكالمات الحقيقية بين مستخدمين مسجلين: سجّل دخولك وافتح محادثة صديق مسجل 📞');return}
  callKind=kind;callRole='caller';
  const name=TW.peerName||$id('chatname').textContent;
- callUI(name,kind,'مكالمة '+kind+' · جارٍ الاتصال بـ'+name+'...');
+ callUI(name,kind,'مكالمة '+kind+' · جارٍ الاتصال بـ'+name+'...',TW.peerPhoto);
  try{
   localStream=await getMedia(kind);
   if(kind==='فيديو'){const lv=$id('localVideo');lv.srcObject=localStream;lv.style.display='block'}
   const A=TW.api;
   const ref=await A.addDoc(A.collection(A.db,'calls'),{
-   caller:TW.uid,callerName:me,callee:TW.peerUid,calleeName:name,
+   caller:TW.uid,callerName:me,callerPhoto:cleanPhoto(myphoto),callee:TW.peerUid,calleeName:name,
    kind,status:'ringing',createdAt:A.serverTimestamp()});
   callDocId=ref.id;
   await setupPC(callDocId,'callerCandidates','calleeCandidates');
@@ -1347,7 +1852,7 @@ startCall=async function(kind){
 async function acceptIncoming(){
  if(!incomingCall)return;const c=incomingCall;incomingCall=null;
  $id('incomingCall').style.display='none';callKind=c.kind;callRole='callee';callDocId=c.id;
- callUI(c.callerName,c.kind,'مكالمة '+c.kind+' · بنوصل...');
+ callUI(c.callerName,c.kind,'مكالمة '+c.kind+' · بنوصل...',c.callerPhoto);
  try{
   localStream=await getMedia(c.kind);
   if(c.kind==='فيديو'){const lv=$id('localVideo');lv.srcObject=localStream;lv.style.display='block'}
@@ -1396,12 +1901,12 @@ async function startLive(){
  const A=TW.api;liveIsHost=true;
  try{
   const ref=await A.addDoc(A.collection(A.db,'lives'),{
-   hostUid:TW.uid,hostName:me,title:title||'بث مباشر',status:'live',
+   hostUid:TW.uid,hostName:me,hostPhoto:cleanPhoto(myphoto),title:title||'بث مباشر',status:'live',
    viewers:0,reactions:0,createdAt:A.serverTimestamp()});
   liveId=ref.id;
  }catch(e){liveStream.getTracks().forEach(t=>t.stop());liveStream=null;
   toast('ما بدأش البث، راجع نشر قواعد Firestore');return}
- openLiveUI(me,title||'بث مباشر',true);
+ openLiveUI(me,title||'بث مباشر',true,cleanPhoto(myphoto));
  const v=$id('liveVideo');v.srcObject=liveStream;v.muted=true;
  watchLive(liveId);
  /* كل مشاهد جديد: اعمل له اتصال WebRTC وابعث العرض */
@@ -1423,9 +1928,9 @@ async function startLive(){
      p.addIceCandidate(new RTCIceCandidate(c.doc.data())).catch(()=>{})})}));
   })}));
  toast('بدأ البث المباشر 🔴 أصحابك هيشوفوه في الرئيسية')}
-function openLiveUI(host,title,isHost){
+function openLiveUI(host,title,isHost,photo){
  $id('liveHost').textContent=host;$id('liveTitle').textContent=title;
- $id('liveAv').src=avOf(host);$id('liveComments').innerHTML='';
+ $id('liveAv').src=avOf(host,photo);$id('liveComments').innerHTML='';
  $id('liveEndBtn').style.display=isHost?'block':'none';
  $id('liveview').style.display='block';}
 function watchLive(id){
@@ -1441,10 +1946,10 @@ function watchLive(id){
    return `<div style="background:#0007;border-radius:14px;padding:7px 12px;width:fit-content;max-width:100%">
    <b>${esc(c.authorName)}</b> ${esc(c.text)}</div>`}).join('')},
   e=>console.warn('live comments',e)));}
-async function joinLive(id,host,title){
+async function joinLive(id,host,title,photo){
  if(!(window.TW&&TW.online)){toast('سجّل دخولك عشان تتفرج على البث 🔴');return}
  const A=TW.api;liveId=id;liveIsHost=false;
- openLiveUI(host,title,false);
+ openLiveUI(host,title,false,photo);
  const v=$id('liveVideo');v.muted=false;
  try{
   await A.setDoc(A.doc(A.db,'lives',id,'viewers',TW.uid),
@@ -1502,9 +2007,14 @@ window.__wanasOnline=function(TW){
     if(!firstNotif&&!n.read)
      pushNotif(n.fromName||'ونَس',esc(n.text||'عندك إشعار جديد'),n.go||'notifs');}});
   firstNotif=false;
-  const real=items.map(n=>({n:n.fromName||'ونَس',t:esc(n.text||''),w:'الآن',
+  const rel=ts=>{if(!ts||!ts.toDate)return'الآن';const s=(Date.now()-ts.toDate())/1000;
+   if(s<60)return'الآن';if(s<3600)return'منذ '+Math.floor(s/60)+' دقيقة';
+   if(s<86400)return'منذ '+Math.floor(s/3600)+' ساعة';
+   return'منذ '+Math.floor(s/86400)+' يوم'};
+  notifs=items.map(n=>({n:n.fromName||'ونَس',photo:cleanPhoto(n.fromPhoto),
+   t:esc(n.text||''),w:rel(n.createdAt),
    unread:n.read?0:1,go:n.go||'notifs',nid:n.id}));
-  notifs=real.concat(notifs.filter(x=>!x.nid));renderNotifs();
+  renderNotifs();
  },e=>console.warn('notifications',e));
  const _openNotif=openNotif;
  openNotif=function(i){const n=notifs[i];
@@ -1520,7 +2030,7 @@ window.__wanasOnline=function(TW){
     incomingCall={id:ch.doc.id,...d};
     $id('incName').textContent=d.callerName;
     $id('incKind').textContent='مكالمة '+d.kind+' واردة على ونَس 📞';
-    $id('incAv').src=avOf(d.callerName);
+    $id('incAv').src=avOf(d.callerName,d.callerPhoto);
     $id('incomingCall').style.display='grid';
     try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch(e){}}
    if(ch.type==='removed'&&incomingCall&&incomingCall.id===ch.doc.id){
@@ -1533,8 +2043,8 @@ window.__wanasOnline=function(TW){
   const card=$id('livecard');
   if(card){card.style.display=lives.length?'block':'none';
    $id('livelist').innerHTML=lives.map(l=>`
-   <button class="chatrow" onclick="joinLive('${l.id}','${esc(l.hostName)}','${esc(l.title||'بث مباشر')}')">
-   <span class="online"><img class="av" width="58" height="58" src="${avOf(l.hostName)}"></span>
+   <button class="chatrow" onclick="joinLive('${l.id}','${esc(l.hostName)}','${esc(l.title||'بث مباشر')}','${cleanPhoto(l.hostPhoto)}')">
+   <span class="online"><img class="av" width="58" height="58" src="${avOf(l.hostName,l.hostPhoto)}"></span>
    <span><b style="font-size:17px">${esc(l.hostName)} <span style="background:#e41e3f;color:#fff;padding:2px 8px;border-radius:6px;font-size:12px">🔴 مباشر</span></b>
    <div class="last">${esc(l.title||'بث مباشر')} · 👁 ${l.viewers||0}</div></span></button>`).join('')}
  },e=>console.warn('lives',e));
