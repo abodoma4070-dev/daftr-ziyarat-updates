@@ -260,14 +260,14 @@ body.dark #setup input[type=text],body.dark #setup textarea{background:#3a3b3c;c
 <div class="logo"><span style="color:#fff;font-weight:900;font-size:30px;line-height:1">و</span></div>
 <div class="brand">ونَس</div>
 <button class="search" onclick="show('search')">🔍 ابحث</button>
-<button class="icbtn" onclick="show('chats')">💬<span class="badge" id="chatbadge" style="display:none">0</span></button>
+<button class="icbtn" aria-label="المحادثات" onclick="show('chats')">💬<span class="badge" id="chatbadge" style="display:none">0</span></button>
 </div>
 <div class="tabs" id="tabs">
-<button class="tab on" data-s="home" onclick="show('home')">🏠</button>
-<button class="tab" data-s="friends" onclick="show('friends')">👥<span class="badge" id="friendbadge" style="display:none">0</span></button>
-<button class="tab" data-s="video" onclick="show('video')">▶️</button>
-<button class="tab" data-s="notifs" onclick="show('notifs')">🔔<span class="badge" id="notifbadge" style="display:none">0</span></button>
-<button class="tab" data-s="menu" onclick="show('menu')">☰</button>
+<button class="tab on" aria-label="الرئيسية" data-s="home" onclick="show('home')">🏠</button>
+<button class="tab" aria-label="الأصدقاء" data-s="friends" onclick="show('friends')">👥<span class="badge" id="friendbadge" style="display:none">0</span></button>
+<button class="tab" aria-label="الريلز" data-s="video" onclick="show('video')">▶️</button>
+<button class="tab" aria-label="الإشعارات" data-s="notifs" onclick="show('notifs')">🔔<span class="badge" id="notifbadge" style="display:none">0</span></button>
+<button class="tab" aria-label="القائمة" data-s="menu" onclick="show('menu')">☰</button>
 </div>
 </div>
 
@@ -315,7 +315,7 @@ body.dark #setup input[type=text],body.dark #setup textarea{background:#3a3b3c;c
 <button class="menuitem" onclick="show('saved')"><span class="mi" style="background:#e41e7a">🔖</span>العناصر المحفوظة<span class="chev">‹</span></button>
 <button class="menuitem" onclick="show('video')"><span class="mi" style="background:#1877f2">▶️</span>الريلز والفيديوهات<span class="chev">‹</span></button>
 <button class="menuitem" onclick="show('settings')"><span class="mi" style="background:#3a3b3c">⚙️</span>الإعدادات والخصوصية<span class="chev">‹</span></button>
-<button class="menuitem" onclick="toast('المساعدة والدعم قريبًا')"><span class="mi" style="background:#42b883">؟</span>المساعدة والدعم<span class="chev">‹</span></button>
+<button class="menuitem" onclick="toast('المساعدة والدعم قريبًا')"><span class="mi" style="background:#42b883"><svg class="wic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.4A2.6 2.6 0 1 1 13.4 11.7c-.8.3-1.4.9-1.4 2"/><circle cx="12" cy="17" r=".9" fill="currentColor" stroke="none"/></svg></span>المساعدة والدعم<span class="chev">‹</span></button>
 <button class="menuitem" onclick="doLogout()"><span class="mi" style="background:#e41e3f">⎋</span><span style="color:#e41e3f">تسجيل الخروج</span></button>
 </section>
 
@@ -970,7 +970,7 @@ $('msgin').value='';pushMsg({me:1,t:v},v);replyLater()}
 function sendPhoto(){
  if(isReal()){if(!(window.TW&&TW.chatId)){toast('افتح محادثة صديق مسجل الأول 💬');return}
   pickImage(d=>TW.sendChatImage(d),{maxDim:1024,maxChars:650000});return}
- pushMsg({me:1,img:A+'boats.jpg'},'📷 صورة');replyLater()}
+ pushMsg({me:1,img:A+'boats.jpg'},'صورة');replyLater()}
 function sendVoice(){
  if(isReal()){toast('الرسائل الصوتية لسه مش متاحة، ابعت نص أو صورة أو كلّمه مكالمة 🎤');return}
  pushMsg({me:1,voice:'0:12'},'🎤 رسالة صوتية');replyLater()}
@@ -1367,7 +1367,7 @@ TW.sendChat=async text=>{try{
 TW.sendChatImage=async img=>{try{
  await addDoc(collection(db,'chats',TW.chatId,'messages'),
  {from:user.uid,fromName:me,img,createdAt:serverTimestamp()});
- await updateDoc(doc(db,'chats',TW.chatId),{last:'📷 صورة',updatedAt:serverTimestamp()});
+ await updateDoc(doc(db,'chats',TW.chatId),{last:'صورة',updatedAt:serverTimestamp()});
  if(TW.peerUid)TW.notify(TW.peerUid,'message','📷 '+me+' بعتلك صورة','chats')}
  catch(e){toast('ما اتبعتتش الصورة')}};
 const _close=window.closeChat;
@@ -1575,8 +1575,8 @@ save();renderFeed();toast('اتحذف المنشور 🗑️')}
 function syncPrivSel(){const s=document.getElementById('privsel');if(s)s.value=composerPrivacy}
 (function(){const small=document.querySelector('#composer .sheet small');
 if(small)small.outerHTML=`<select class="privsel" id="privsel" onchange="composerPrivacy=this.value">
-<option value="public">🌍 عام</option><option value="friends">👥 الأصدقاء</option>
-<option value="only">🔒 أنا فقط</option></select>`})();
+<option value="public">عام</option><option value="friends">الأصدقاء</option>
+<option value="only">أنا فقط</option></select>`})();
 const _publish=publish;
 publish=function(){
 if(editingId!==null){const p=findPost(editingId);const txt=document.getElementById('posttext').value.trim();
@@ -1734,10 +1734,10 @@ function endCall(){clearInterval(callTimer);
 document.getElementById('callview').classList.remove('on');
 const m=String(Math.floor(callSecs/60)).padStart(2,'0'),s=String(callSecs%60).padStart(2,'0');
 toast(callSecs?'انتهت المكالمة · '+m+':'+s:'اتلغت المكالمة');
-if(curChat!==null)pushMsg({me:1,t:'📞 مكالمة '+callKind+' · '+m+':'+s},'📞 مكالمة '+callKind)}
+if(curChat!==null)pushMsg({me:1,t:'مكالمة '+callKind+' · '+m+':'+s},'مكالمة '+callKind)}
 (function(){document.querySelectorAll('.chathead .icbtn').forEach(b=>{
-if(b.textContent.includes('📞'))b.onclick=()=>startCall('صوتية');
-if(b.textContent.includes('📹'))b.onclick=()=>startCall('فيديو')})})();
+if((b.getAttribute('onclick')||'').includes('صوتية')||b.dataset.ic==='phone')b.onclick=()=>startCall('صوتية');
+if((b.getAttribute('onclick')||'').includes('فيديو')||b.dataset.ic==='videocam')b.onclick=()=>startCall('فيديو')})})();
 
 /* حضور وآخر ظهور */
 const _openChatIdx=openChatIdx;
@@ -1961,7 +1961,7 @@ endCall=async function(){
   cleanupCall();$id('callview').classList.remove('on');
   try{await TW.api.updateDoc(TW.api.doc(TW.api.db,'calls',id),{status:'ended'})}catch(e){}
   toast(callSecs?'انتهت المكالمة · '+m+':'+s:'اتلغت المكالمة');
-  if(TW.chatId&&TW.sendChat)TW.sendChat('📞 مكالمة '+callKind+' · '+m+':'+s);
+  if(TW.chatId&&TW.sendChat)TW.sendChat('مكالمة '+callKind+' · '+m+':'+s);
   return}
  _demoEndCall()};
 callToggle=function(btn,label){
@@ -2771,7 +2771,7 @@ function phase4Online(TW){
     {from:TW.uid,fromName:me,voiceData:data,voiceDur:dur,
      voiceMime:mime||'',createdAt:A.serverTimestamp()});
    await A.updateDoc(A.doc(A.db,'chats',TW.chatId),
-    {last:'🎤 رسالة صوتية '+fmtDur(dur),updatedAt:A.serverTimestamp()});
+    {last:'رسالة صوتية '+fmtDur(dur),updatedAt:A.serverTimestamp()});
    if(TW.peerUid)TW.notify(TW.peerUid,'message',
     '🎤 '+me+' بعتلك رسالة صوتية','chats');
   }catch(e){console.warn(e);
@@ -3120,7 +3120,7 @@ renderChats=function(){
   if(blockedSet.has(uid)){row.style.display='none';return}
   if(mutedSet.has(uid)){
    const b=row.querySelector('b');
-   if(b&&!b.textContent.includes('🔕'))b.textContent+=' 🔕'}})};
+   if(b&&!b.querySelector('.wic[data-ic="belloff"]'))b.innerHTML+=' 🔕'}})};
 const _renderNotifs5=renderNotifs;
 renderNotifs=function(){
  if(!isReal()||!blockedSet.size){_renderNotifs5();return}
@@ -3379,7 +3379,7 @@ renderSettings=function(){
    :'<div class="empty">مفيش محادثات مكتومة. الكتم من زر 🔕 جوه المحادثة.</div>'}
  box.insertAdjacentHTML('beforeend',h)};
 window.testNotif5=function(){
- if(showSystemNotif('ونَس 🔔','ده إشعار تجريبي، إشعارات ونَس شغالة ✓','notifs'))
+ if(showSystemNotif('ونَس','ده إشعار تجريبي، إشعارات ونَس شغالة ✓','notifs'))
   toast('اتبعت إشعار تجريبي 🔔');
  else toast('الإشعارات مش مفعّلة على الجهاز ده 🔔')};
 
@@ -3477,7 +3477,7 @@ function watchCalls5(){
     if(blockedSet.has(c.caller)){declineBlockedCall(ch.doc.id);return}
     if(!c.offer)return;
     if(!blockedSet.has(c.caller)) /* كتم المحادثة لا يكتم رنين المكالمة */
-     showSystemNotif('📞 '+(c.callerName||'مكالمة واردة'),
+     showSystemNotif((c.callerName||'مكالمة واردة'),
       'مكالمة '+(c.kind||'صوتية')+' واردة على ونَس',
       'notifs','wanas-call-'+ch.doc.id)})},
   e=>console.warn('calls5 listener',e))}
@@ -4466,4 +4466,200 @@ body.dark .aichip{background:var(--surface)!important}
 #app .discsearch input{background:var(--surface);border-radius:999px;box-shadow:var(--shadow)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
+<!-- icons: أيقونات SVG احترافية موحدة بدل الإيموجي (21 ديسمبر 2026) -->
+<style id="wanas-icons">
+.wic{width:1.18em;height:1.18em;vertical-align:-.24em;flex:none;display:inline-block}
+.wic[data-ic="heart"]{color:#e41e3f}
+.wic[data-ic="thumbs"]{color:#1e6ff2}
+.wic[data-ic="laugh"]{color:#f5a623}
+.wic[data-ic="dot-red"]{color:#e41e3f;width:.72em;height:.72em}
+.wic[data-ic="dot-green"]{color:#31a24c;width:.72em;height:.72em}
+.tab{color:#667085}
+body.dark .tab{color:#9aa7b8}
+.tab.on{color:var(--blue,#1e6ff2)}
+.tab .wic{width:26px;height:26px;vertical-align:middle}
+.icbtn .wic{width:22px;height:22px;vertical-align:middle}
+.search .wic{width:18px;height:18px;color:var(--blue,#1e6ff2)}
+.menuitem .mi,.opt .mi{color:#fff;display:grid;place-items:center}
+.menuitem .mi .wic,.opt .mi .wic{width:22px;height:22px;vertical-align:middle;color:#fff}
+h2.sec .wic{width:22px;height:22px;color:var(--blue,#1e6ff2)}
+.actions3 .wic{width:20px;height:20px;color:var(--blue,#1e6ff2)}
+.pbtns .wic{width:19px;height:19px}
+.reactbar .wic{width:21px;height:21px;vertical-align:middle}
+.counts .wic{width:15px;height:15px;vertical-align:-.18em}
+.emptybox .eic{display:grid;place-items:center;width:84px;height:84px;margin:0 auto 14px;border-radius:50%;background:var(--blue-soft,#eaf2fe)}
+body.dark .emptybox .eic{background:#1d2c44}
+.emptybox .eic .wic{width:42px;height:42px;color:var(--blue,#1e6ff2);vertical-align:middle}
+.uploadbox .wic{width:22px;height:22px;color:var(--blue,#1e6ff2)}
+.bigbtn .wic,.ebtn .wic,.confirm .wic,.del .wic,.smallbtn .wic{width:19px;height:19px}
+.cb2 .wic{width:26px;height:26px;vertical-align:middle}
+.reel .wic{color:#fff}
+.reel .wic[data-ic="heart"]{color:#ff4d6d}
+.storyview .wic{color:#fff}
+.storyview .wic[data-ic="heart"]{color:#ff4d6d}
+.toast .wic{color:#7db4ff}
+.vbadge .wic{width:.85em;height:.85em;vertical-align:-.12em;color:#fff}
+#demobanner .wic{color:#b3261e}
+.aichip .wic{width:17px;height:17px;color:#7b3fe4}
+.joinbtn .wic{width:15px;height:15px}
+.loc .wic,.ptime .wic{width:14px;height:14px;color:#98a2b3}
+</style>
+<script>
+(function(){
+"use strict";
+var P={
+home:'<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/>',
+users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><path d="M16 5.2a3.5 3.5 0 0 1 0 6.6M17.5 15.3c2 .6 3.5 2.1 4 4.7"/>',
+user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.2-6 8-6s7 2 8 6"/>',
+clapper:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 9.5h18M7.5 5 10 9.5M12.5 5 15 9.5"/><path d="M10.5 12.2v3.6l3.2-1.8z" fill="currentColor" stroke="none"/>',
+play:'<path d="M8 5v14l11-7z" fill="currentColor" stroke="none"/>',
+pause:'<rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor" stroke="none"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor" stroke="none"/>',
+bell:'<path d="M6 16v-5a6 6 0 1 1 12 0v5l1.5 3h-15z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/>',
+belloff:'<path d="M6 16v-5a6 6 0 0 1 9.5-4.9M18 11v5l1.5 3h-15z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/><path d="M4 4l16 16"/>',
+menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',
+search:'<circle cx="11" cy="11" r="7"/><path d="M20.5 20.5 16.7 16.7"/>',
+message:'<path d="M21 11.5a8.5 8.5 0 0 1-12.4 7.5L3 21l2-5.6A8.5 8.5 0 1 1 21 11.5z"/>',
+phone:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>',
+videocam:'<rect x="2" y="6" width="13" height="12" rx="2.5"/><path d="M15 10.5 22 7v10l-7-3.5"/>',
+camera:'<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/>',
+image:'<rect x="3" y="5" width="18" height="14" rx="2.5"/><circle cx="8.5" cy="10" r="1.6"/><path d="M21 15.5 16 10.5 5 19.5"/>',
+mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+heart:'<path d="M12 20.5S3.5 15.5 3.5 9.3A4.8 4.8 0 0 1 12 6a4.8 4.8 0 0 1 8.5 3.3c0 6.2-8.5 11.2-8.5 11.2z" fill="currentColor" stroke="none"/>',
+thumbs:'<path d="M7 21V10"/><path d="M7 10l4.2-7c1.7 0 2.9 1.2 2.7 3l-.6 3H20a2 2 0 0 1 2 2.4l-1.2 7A2 2 0 0 1 18.8 20H7"/><path d="M3 10h4v11H3z"/>',
+laugh:'<circle cx="12" cy="12" r="9"/><path d="M8.3 14.3a5.2 5.2 0 0 0 7.4 0"/><circle cx="9" cy="9.8" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="9.8" r="1" fill="currentColor" stroke="none"/>',
+smile:'<circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a5 5 0 0 0 7 0"/><circle cx="9" cy="10" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="10" r="1" fill="currentColor" stroke="none"/>',
+share:'<path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7"/>',
+send:'<path d="M22 2 11 13"/><path d="M22 2l-7 20-4-9-9-4z"/>',
+bookmark:'<path d="M6 3h12v18l-6-4.5L6 21z"/>',
+flag:'<path d="M5 21V4"/><path d="M5 4h11l-2.2 4L16 12H5"/>',
+trash:'<path d="M4 7h16M9.5 7V4h5v3M6.5 7l1 13.5h9l1-13.5M10 11v6M14 11v6"/>',
+edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4.2 1.2L4 16z"/>',
+x:'<path d="M6 6l12 12M18 6 6 18"/>',
+check:'<path d="M4 12.5l5 5L20 6.5"/>',
+checkcircle:'<circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/>',
+plus:'<path d="M12 5v14M5 12h14"/>',
+volume:'<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9.5a3.8 3.8 0 0 1 0 5M18.5 7a7.5 7.5 0 0 1 0 10"/>',
+volumeoff:'<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5"/>',
+eye:'<path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+lock:'<rect x="5" y="11" width="14" height="9.5" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+key:'<circle cx="8" cy="15.5" r="4.5"/><path d="M11.3 12.2 20 3.5M16 7.5l3 3M13.4 10.1l2.1 2.1"/>',
+shield:'<path d="M12 3l7 2.8V11c0 4.6-3 8.2-7 10-4-1.8-7-5.4-7-10V5.8z"/><path d="M9 11.8l2.2 2.2L15.5 9.7"/>',
+compass:'<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
+bag:'<path d="M5 8h14l-1.2 12.5H6.2z"/><path d="M9 10.5V6a3 3 0 0 1 6 0v4.5"/>',
+gear:'<circle cx="12" cy="12" r="3.2"/><circle cx="12" cy="12" r="6.6"/><path d="M12 2.6v2.8M12 18.6v2.8M2.6 12h2.8M18.6 12h2.8M5.3 5.3l2 2M16.7 16.7l2 2M18.7 5.3l-2 2M7.3 16.7l-2 2"/>',
+moon:'<path d="M20 13.5A8.5 8.5 0 1 1 10.5 4a7 7 0 0 0 9.5 9.5z"/>',
+sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5 5l1.8 1.8M17.2 17.2 19 19M19 5l-1.8 1.8M6.8 17.2 5 19"/>',
+pin:'<path d="M12 21s-7-5.6-7-11a7 7 0 0 1 14 0c0 5.4-7 11-7 11z"/><circle cx="12" cy="10" r="2.6"/>',
+calendar:'<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+mail:'<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 7 12 13l8.5-6"/>',
+phone2:'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
+crown:'<path d="M3.5 8.5 8 12l4-6.5L16 12l4.5-3.5L19 19H5z"/>',
+flame:'<path d="M12 3s5.5 4.6 5.5 9.8a5.5 5.5 0 0 1-11 0c0-2.1 1-3.8 1-3.8s.6 1.6 2.1 2.1C9.7 8.2 10.4 5.4 12 3z"/>',
+sparkles:'<path d="M11 4l1.6 4.6L17.2 10l-4.6 1.6L11 16.2l-1.6-4.6L4.8 10l4.6-1.4z"/><path d="M18.5 14.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>',
+bot:'<rect x="4" y="8.5" width="16" height="11" rx="3"/><path d="M12 8.5V5"/><circle cx="12" cy="4" r="1.3"/><circle cx="9" cy="13.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="15" cy="13.5" r="1.1" fill="currentColor" stroke="none"/><path d="M9.5 16.8h5"/>',
+globe:'<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14.5 14.5 0 0 1 0 18M12 3a14.5 14.5 0 0 0 0 18"/>',
+alert:'<path d="M12 3.5 22 20H2z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.2" r=".9" fill="currentColor" stroke="none"/>',
+ban:'<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',
+file:'<path d="M6 2.5h7.5L19 8v13.5H6z"/><path d="M13.5 2.5V8H19M9 13h6M9 16.8h6"/>',
+clipboard:'<rect x="6" y="4.5" width="12" height="17" rx="2"/><rect x="9" y="2.5" width="6" height="4" rx="1.2"/><path d="M9.5 12h5M9.5 15.8h5"/>',
+logout:'<path d="M9 21H6.5A2.5 2.5 0 0 1 4 18.5v-13A2.5 2.5 0 0 1 6.5 3H9"/><path d="M16 16.5 20.5 12 16 7.5M20.5 12H9.5"/>',
+cake:'<path d="M4 21h16M5.5 21v-5.5h13V21"/><path d="M5.5 15.5a2.2 2.2 0 0 0 4.3 0 2.2 2.2 0 0 0 4.4 0 2.2 2.2 0 0 0 4.3 0"/><path d="M9 12V9.5M15 12V9.5"/><circle cx="9" cy="7.5" r="1" fill="currentColor" stroke="none"/><circle cx="15" cy="7.5" r="1" fill="currentColor" stroke="none"/>',
+leaf:'<path d="M5 19.5C5 10.5 10 5 20 4c0 10-5.5 15.5-14 15.5"/><path d="M5 19.5c2.8-6 6.8-9.4 11-11.5"/>',
+coffee:'<path d="M4 9.5h13V15a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 10.5h1.8a3 3 0 0 1 0 6H17M7.5 3v2.8M11.5 3v2.8"/>',
+star:'<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/>',
+more:'<circle cx="5" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.7" fill="currentColor" stroke="none"/>',
+arrow:'<path d="M4 12h15M13.5 6l6 6-6 6"/>',
+ext:'<path d="M7 17 17 7M9.5 7H17v7.5"/>',
+help:'<circle cx="12" cy="12" r="9"/><path d="M9.6 9.4A2.6 2.6 0 1 1 13.4 11.7c-.8.3-1.4.9-1.4 2"/><circle cx="12" cy="17" r=".9" fill="currentColor" stroke="none"/>',
+'dot-red':'<circle cx="12" cy="12" r="7" fill="currentColor" stroke="none"/>',
+'dot-green':'<circle cx="12" cy="12" r="7" fill="currentColor" stroke="none"/>'
+};
+var LABEL={home:'الرئيسية',users:'الأصدقاء',user:'الملف الشخصي',clapper:'الريلز',play:'تشغيل',pause:'إيقاف',bell:'الإشعارات',belloff:'كتم الإشعارات',menu:'القائمة',search:'بحث',message:'المحادثات',phone:'مكالمة صوتية',videocam:'مكالمة فيديو',camera:'كاميرا',image:'صورة',mic:'رسالة صوتية',heart:'أحببته',thumbs:'أعجبني',laugh:'أضحكني',smile:'شعور',share:'مشاركة',send:'إرسال',bookmark:'المحفوظة',flag:'إبلاغ',trash:'حذف',edit:'تعديل',x:'إغلاق',check:'تم',plus:'إضافة',volume:'الصوت',volumeoff:'كتم الصوت',eye:'الخصوصية',lock:'مقفل',key:'المفتاح',shield:'الإدارة',compass:'اكتشف',bag:'الماركت',gear:'الإعدادات',moon:'الوضع الليلي',sun:'الوضع النهاري',pin:'المكان',calendar:'مناسبات',clock:'الوقت',mail:'البريد',phone2:'الجهاز',crown:'الصاحب',flame:'رائج',sparkles:'ونيس',bot:'ونيس',globe:'عام',alert:'تنبيه',ban:'حظر',file:'منشور',clipboard:'نسخ',logout:'تسجيل الخروج',cake:'عيد ميلاد',leaf:'طبيعة',coffee:'قهوة',star:'مميز',more:'خيارات',arrow:'رجوع',ext:'مشاركة',help:'مساعدة'};
+var EM={
+'🏠':'home','👥':'users','👨‍👩‍👧':'users','👨':'user','👩':'user','👧':'user',
+'🎬':'clapper','▶️':'play','▶':'play','⏸️':'pause','⏸':'pause',
+'🔔':'bell','🔕':'belloff','☰':'menu','🔍':'search','💬':'message',
+'📞':'phone','📹':'videocam','🎥':'videocam','📷':'camera','📸':'camera',
+'🖼️':'image','🖼':'image','🎤':'mic','❤️':'heart','❤':'heart','👍':'thumbs',
+'😂':'laugh','😊':'smile','😀':'smile','😍':'heart','😮':'smile','😢':'smile',
+'🙏':'heart','👏':'sparkles','💪':'flame','👋':'smile',
+'➤':'send','🔖':'bookmark','🚩':'flag','🗑️':'trash','🗑':'trash',
+'✏️':'edit','✏':'edit','✍️':'edit','✍':'edit','✕':'x','✓':'check','✅':'checkcircle',
+'➕':'plus','🔊':'volume','🔇':'volumeoff','👁️':'eye','👁':'eye','🔒':'lock',
+'🔑':'key','🛡️':'shield','🛡':'shield','🧭':'compass','🛍️':'bag','🛍':'bag',
+'⚙️':'gear','⚙':'gear','🌙':'moon','☀️':'sun','☀':'sun','📍':'pin',
+'📅':'calendar','⏳':'clock','✉️':'mail','✉':'mail','📧':'mail','📱':'phone2',
+'👑':'crown','🔥':'flame','✨':'sparkles','🤖':'bot','🌍':'globe','🌐':'globe',
+'⚠️':'alert','⚠':'alert','🚫':'ban','📝':'file','📋':'clipboard','⎋':'logout',
+'🎂':'cake','🌿':'leaf','🌱':'leaf','☕':'coffee','🎉':'sparkles','🚀':'sparkles',
+'🐎':'star','🐄':'star','⛵':'star','🏛️':'star','🏛':'star','🌅':'sun',
+'🔴':'dot-red','🟢':'dot-green','•••':'more','↗':'ext','→':'arrow','⬆️':'share','⬆':'share'
+};
+var keys=Object.keys(EM).sort(function(a,b){return b.length-a.length});
+var escRe=function(s){return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')};
+var RE=new RegExp(keys.map(escRe).join('|'),'g');
+var SKIP='script,style,textarea,input,select,option,#emojipick,.ptext,.cb,.bub,.aimsg,.ttl,.pname,.wic';
+function svg(name){
+  var s=document.createElementNS('http://www.w3.org/2000/svg','svg');
+  s.setAttribute('viewBox','0 0 24 24');s.setAttribute('class','wic');
+  s.setAttribute('data-ic',name);s.setAttribute('aria-hidden','true');
+  s.setAttribute('fill','none');s.setAttribute('stroke','currentColor');
+  s.setAttribute('stroke-width','2');s.setAttribute('stroke-linecap','round');
+  s.setAttribute('stroke-linejoin','round');s.innerHTML=P[name]||P.star;
+  return s;
+}
+function iconizeText(node){
+  var t=node.nodeValue;if(!t||!RE.test(t))return;RE.lastIndex=0;
+  var frag=document.createDocumentFragment(),last=0,m,firstIcon=null;
+  while((m=RE.exec(t))){
+    if(m.index>last)frag.appendChild(document.createTextNode(t.slice(last,m.index)));
+    var name=EM[m[0]];frag.appendChild(svg(name));
+    if(!firstIcon)firstIcon=name;
+    last=m.index+m[0].length;
+  }
+  if(last<t.length)frag.appendChild(document.createTextNode(t.slice(last)));
+  var parent=node.parentNode;if(!parent)return;
+  parent.replaceChild(frag,node);
+  var btn=parent.closest?parent.closest('button'):null;
+  if(btn&&firstIcon&&!btn.getAttribute('aria-label')&&!btn.textContent.trim())
+    btn.setAttribute('aria-label',btn.title||LABEL[firstIcon]||'زر');
+}
+function scan(root){
+  if(!root)return;
+  if(root.nodeType===3){
+    if(root.parentElement&&!root.parentElement.closest(SKIP))iconizeText(root);
+    return;
+  }
+  if(root.nodeType!==1)return;
+  if(root.closest&&root.closest(SKIP))return;
+  var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:function(n){
+    return (n.parentElement&&!n.parentElement.closest(SKIP))?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT;
+  }});
+  var nodes=[],n;while((n=w.nextNode()))nodes.push(n);
+  nodes.forEach(iconizeText);
+}
+var busy=false,queued=[];
+function flush(){
+  if(busy)return;busy=true;
+  var list=queued;queued=[];
+  list.forEach(scan);
+  busy=false;
+  if(queued.length)requestAnimationFrame(flush);
+}
+scan(document.body);
+document.querySelectorAll('button[title]').forEach(function(b){
+  if(!b.getAttribute('aria-label')&&!b.textContent.trim())b.setAttribute('aria-label',b.title);
+});
+var mo=new MutationObserver(function(muts){
+  muts.forEach(function(mu){
+    if(mu.type==='characterData')queued.push(mu.target);
+    else mu.addedNodes.forEach(function(n){queued.push(n)});
+  });
+  if(queued.length)requestAnimationFrame(flush);
+});
+mo.observe(document.body,{childList:true,subtree:true,characterData:true});
+window.WanasIcons={scan:scan,svg:svg};
+})();
+</script>
 </body></html>
