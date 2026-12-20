@@ -188,11 +188,12 @@ h2.sec{font-size:22px;font-weight:900}
 <div id="login">
 <div class="logo"><span style="color:#fff;font-weight:900;font-size:54px;line-height:1">و</span></div>
 <h1>ونَس</h1><p>نتواصل .. نتشارك .. نكون أقرب</p>
-<input id="lname" placeholder="اسمك (لحساب جديد)">
-<input id="lemail" type="email" placeholder="البريد الإلكتروني" dir="ltr" style="text-align:left">
-<input id="lpass" type="password" placeholder="كلمة السر">
-<button class="bigbtn" onclick="fbLogin()">تسجيل الدخول</button>
-<button class="bigbtn" style="background:#42b883;margin-top:10px" onclick="fbSignup()">إنشاء حساب جديد</button>
+<input id="lname" placeholder="اسمك (لإنشاء حساب جديد فقط)">
+<input id="lemail" type="email" placeholder="البريد الإلكتروني" dir="ltr" style="text-align:left" autocomplete="email">
+<input id="lpass" type="password" placeholder="كلمة السر (6 حروف على الأقل)" autocomplete="current-password">
+<p style="margin:4px 0 8px;font-size:14.5px;line-height:1.7">عندك حساب على ونَس؟ اضغط «تسجيل الدخول».<br>أول مرة؟ اكتب اسمك واضغط «إنشاء حساب جديد».</p>
+<button class="bigbtn" id="loginbtn" onclick="fbLogin()">تسجيل الدخول</button>
+<button class="bigbtn" id="signupbtn" style="background:#42b883;margin-top:10px" onclick="fbSignup()">إنشاء حساب جديد</button>
 <button style="margin-top:16px;color:#1877f2;font-weight:900;font-size:16px" onclick="doLogin()">الدخول بالوضع التجريبي المحلي</button>
 <p style="margin-top:10px;font-size:14px" id="loginmsg">حساب حقيقي بالبريد، أو جرّب محليًا باسمك</p>
 </div>
@@ -359,6 +360,8 @@ h2.sec{font-size:22px;font-weight:900}
 <div class="toast" id="toast"></div>
 
 <script>
+window.fbLogin=window.fbSignup=()=>{const el=document.getElementById('loginmsg');
+if(el)el.textContent='الاتصال بالخادم لسه بيجهز، استنى ثواني وحاول تاني'};
 const A='assets/';
 let me=localStorage.getItem('tawasalna_name')||'';
 let mybio=localStorage.getItem('tawasalna_bio')||'طبيب بيطري · مدير صيدليات ابودومة · أحب الخيول والمزارع';
@@ -649,11 +652,14 @@ if(me)enter();
 </script><script type="module">
 let initializeApp,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged,updateProfile,getAuth;
 let getFirestore,doc,setDoc,getDoc,collection,addDoc,query,orderBy,limit,onSnapshot,serverTimestamp,updateDoc,increment,arrayUnion,where,getDocs;
-try{
-({initializeApp}=await import('https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js'));
-({getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged,updateProfile}=await import('https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js'));
-({getFirestore,doc,setDoc,getDoc,collection,addDoc,query,orderBy,limit,onSnapshot,serverTimestamp,updateDoc,increment,arrayUnion,where,getDocs}=await import('https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js'));
-}catch(e){console.warn('Firebase load',e);document.getElementById('loginmsg').textContent='الاتصال بالخادم غير متاح دلوقتي، جرّب الوضع التجريبي المحلي'}
+const FB_BASES=['https://www.gstatic.com/firebasejs/10.14.1/','https://cdn.jsdelivr.net/npm/firebase@10.14.1/'];
+let fbLoaded=false;
+for(const base of FB_BASES){try{
+({initializeApp}=await import(base+'firebase-app.js'));
+({getAuth,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut,onAuthStateChanged,updateProfile}=await import(base+'firebase-auth.js'));
+({getFirestore,doc,setDoc,getDoc,collection,addDoc,query,orderBy,limit,onSnapshot,serverTimestamp,updateDoc,increment,arrayUnion,where,getDocs}=await import(base+'firebase-firestore.js'));
+fbLoaded=true;break}catch(e){console.warn('Firebase load',base,e)}}
+if(!fbLoaded)document.getElementById('loginmsg').textContent='الاتصال بالخادم غير متاح دلوقتي، تأكد من النت أو جرّب الوضع التجريبي المحلي';
 const cfg={apiKey:'AIzaSyAO8fLF95Y564siQxn-WRLi1spnMcJKJy8',authDomain:'tawasolna-social.firebaseapp.com',
 projectId:'tawasolna-social',storageBucket:'tawasolna-social.firebasestorage.app',
 messagingSenderId:'810953270004',appId:'1:810953270004:web:6dede32ed85eb61c9474a1'};
@@ -663,21 +669,58 @@ isReal:id=>TW.realIds.has(String(id))};
 window.TW=TW;
 try{app=initializeApp(cfg);auth=getAuth(app);db=getFirestore(app)}catch(e){console.warn('Firebase init',e)}
 const msg=t=>{const el=document.getElementById('loginmsg');if(el)el.textContent=t};
-const errAr=e=>({'auth/invalid-email':'البريد غير صحيح','auth/weak-password':'كلمة السر ضعيفة، 6 حروف على الأقل',
-'auth/email-already-in-use':'البريد مسجل قبل كده، سجّل دخول','auth/invalid-credential':'البريد أو كلمة السر غلط',
-'auth/network-request-failed':'مفيش اتصال، جرّب الوضع التجريبي'}[e.code]||('حصلت مشكلة: '+e.code));
+const ERR_AR={
+'auth/invalid-email':'البريد الإلكتروني مكتوب غلط، راجعه وحاول تاني',
+'auth/missing-email':'اكتب البريد الإلكتروني الأول',
+'auth/missing-password':'اكتب كلمة السر الأول',
+'auth/weak-password':'كلمة السر ضعيفة، خليها 6 حروف أو أرقام على الأقل',
+'auth/email-already-in-use':'البريد ده مسجل قبل كده، اضغط «تسجيل الدخول» بدل إنشاء حساب',
+'auth/invalid-credential':'البريد أو كلمة السر غلط. لو دي أول مرة، اضغط «إنشاء حساب جديد»',
+'auth/invalid-login-credentials':'البريد أو كلمة السر غلط. لو دي أول مرة، اضغط «إنشاء حساب جديد»',
+'auth/user-not-found':'مفيش حساب بالبريد ده، اضغط «إنشاء حساب جديد» الأول',
+'auth/wrong-password':'كلمة السر غلط، راجعها وحاول تاني',
+'auth/user-disabled':'الحساب ده موقوف، كلّم إدارة ونَس',
+'auth/too-many-requests':'محاولات كتير ورا بعض، استنى شوية وحاول تاني',
+'auth/network-request-failed':'مفيش اتصال بالإنترنت، وصّل النت وحاول تاني أو جرّب الوضع التجريبي',
+'auth/unauthorized-domain':'الدخول من الرابط ده غير مصرح به لسه، افتح ونَس من رابطه الرسمي',
+'auth/operation-not-allowed':'الدخول بالبريد غير مفعّل على الخادم لسه',
+'auth/internal-error':'حصلت مشكلة مؤقتة في الخادم، حاول تاني بعد شوية',
+'auth/api-key-not-valid':'إعدادات الاتصال بالخادم فيها مشكلة، بلّغ إدارة ونَس',
+'auth/invalid-api-key':'إعدادات الاتصال بالخادم فيها مشكلة، بلّغ إدارة ونَس',
+'auth/app-not-authorized':'التطبيق غير مصرح له بالدخول من هنا، افتح ونَس من رابطه الرسمي',
+'permission-denied':'الحساب اتعمل، لكن حفظ بياناته اترفض من الخادم. جرّب تسجيل الدخول',
+'firestore/permission-denied':'الحساب اتعمل، لكن حفظ بياناته اترفض من الخادم. جرّب تسجيل الدخول',
+'unavailable':'الخادم غير متاح دلوقتي، حاول تاني بعد شوية'};
+const errAr=e=>{
+ const code=(e&&typeof e.code==='string')?e.code:'';
+ if(ERR_AR[code])return ERR_AR[code];
+ if(e instanceof TypeError)return'الاتصال بالخادم ما كملش، تأكد من النت وافتح ونَس من رابطه الرسمي وحاول تاني';
+ return'حصلت مشكلة غير متوقعة، حاول تاني بعد شوية'+(code?' ('+code+')':'')};
+const authReady=()=>!!(auth&&createUserWithEmailAndPassword&&signInWithEmailAndPassword);
+const notReady=()=>msg('الاتصال بالخادم لسه بيجهز أو غير متاح، استنى ثواني وتأكد من النت وحاول تاني، أو جرّب الوضع التجريبي المحلي');
+const busy=b=>{['loginbtn','signupbtn'].forEach(id=>{const el=document.getElementById(id);
+ if(el){el.disabled=b;el.style.opacity=b?.65:1}})};
 window.fbSignup=async()=>{const name=document.getElementById('lname').value.trim(),
 email=document.getElementById('lemail').value.trim(),pass=document.getElementById('lpass').value;
-if(!name||!email||!pass){msg('اكتب الاسم والبريد وكلمة السر');return}
+if(!name){msg('اكتب اسمك الأول عشان نعمل حسابك');return}
+if(!email||!pass){msg('اكتب البريد وكلمة السر');return}
+if(pass.length<6){msg(ERR_AR['auth/weak-password']);return}
+if(!authReady()){notReady();return}
+busy(true);
 try{msg('بنعمل حسابك...');const c=await createUserWithEmailAndPassword(auth,email,pass);
-await updateProfile(c.user,{displayName:name});
-await setDoc(doc(db,'users',c.user.uid),{name,email,bio:'',cover:'boats.jpg',photo:'assets/mahmoud.jpg',createdAt:serverTimestamp()});
-}catch(e){msg(errAr(e))}};
+ msg('اتعمل حسابك يا '+name+'، أهلًا بيك في ونَس 🎉');
+ try{await updateProfile(c.user,{displayName:name})}catch(e){console.warn('profile name',e)}
+ try{await setDoc(doc(db,'users',c.user.uid),{name,email,bio:'',cover:'boats.jpg',photo:'assets/mahmoud.jpg',createdAt:serverTimestamp()})}
+ catch(e){console.warn('profile doc',e)}
+}catch(e){console.warn('signup',e);msg(errAr(e))}finally{busy(false)}};
 window.fbLogin=async()=>{const email=document.getElementById('lemail').value.trim(),
 pass=document.getElementById('lpass').value;
 if(!email||!pass){msg('اكتب البريد وكلمة السر');return}
-try{msg('بنسجّل دخولك...');await signInWithEmailAndPassword(auth,email,pass)}
-catch(e){msg(errAr(e))}};
+if(!authReady()){notReady();return}
+busy(true);
+try{msg('بنسجّل دخولك...');await signInWithEmailAndPassword(auth,email,pass);
+ msg('أهلًا بيك في ونَس 🎉')}
+catch(e){console.warn('login',e);msg(errAr(e))}finally{busy(false)}};
 TW.logout=async()=>{try{await signOut(auth)}catch(e){}localStorage.removeItem('tawasalna_name');location.reload()};
 function relTime(ts){if(!ts||!ts.toDate)return'الآن';const s=(Date.now()-ts.toDate())/1000;
 if(s<60)return'الآن';if(s<3600)return'منذ '+Math.floor(s/60)+' دقيقة';
