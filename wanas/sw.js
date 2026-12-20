@@ -2,7 +2,7 @@
    التخزين: هيكل التطبيق فقط، الشبكة أولًا للتنقّل حتى لا تعلق نسخة قديمة،
    ونسخة مخزنة احتياطيًا دون اتصال. إشعارات والتطبيق مقفول تحتاج خادم
    إرسال (functions/) غير مفعّل بعد؛ معالج push جاهز هنا ليوم تفعيله. */
-const CACHE = 'wanas-shell-v6';
+const CACHE = 'wanas-shell-v7';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE)
@@ -47,7 +47,7 @@ self.addEventListener('push', e => {
     body: data.body || '', dir: 'rtl', lang: 'ar',
     icon: './icon.svg', badge: './icon.svg',
     tag: data.tag || ('wanas-' + Date.now()),
-    data: { go: data.go || 'notifs' }
+    data: { go: /^(home|friends|video|notifs|chats|groups|pages|discover|chat:[A-Za-z0-9_-]+)$/.test(data.go||'') ? data.go : 'notifs' }
   }));
 });
 self.addEventListener('notificationclick', e => {
