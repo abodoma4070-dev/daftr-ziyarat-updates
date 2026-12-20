@@ -4295,6 +4295,522 @@ window.__wanees7={geminiCall7,aiError7,renderWanees,
 })();
 
 </script>
+<!-- phase8 --><script>
+/* ===== ونَس مرحلة 8: «في أفضل» — ونيس صوتي وصور واقتراحات ذكية وبحث صوتي وترجمة شات =====
+   بصدق: الصوت من متصفح الجهاز نفسه (تعرف كلام + نطق عربي إن توفرا)،
+   الصورة بـGemini عند ربط مفتاح المستخدم فقط، وبدونه بطاقة تصميم محلية
+   من الوصف لا صورة مولّدة. الاقتراحات من نشاط حقيقي فقط، لا بيانات وهمية. */
+(function(){
+'use strict';
+const esc8=s=>esc(String(s==null?'':s));
+const key8=()=>(window.__wanees7&&__wanees7.key)||'';
+let voiceReply=localStorage.getItem('wanas_wanees_voice')==='1';
+let chatAutoTr=localStorage.getItem('wanas_chat_autotr')==='1';
+const trCache=new Map();
+
+const st=document.createElement('style');
+st.textContent=
+'.micbtn{width:48px;height:48px;flex:none;border-radius:50%;border:1.5px solid #1877f2;background:#fff;color:#1877f2;font-size:21px;display:grid;place-items:center}'+
+'body.dark .micbtn{background:#242526}'+
+'.micbtn.rec{background:#e41e3f;border-color:#e41e3f;color:#fff;animation:aipulse 1s infinite}'+
+'.sugcard{padding:14px}'+
+'.sugrow{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid #e4e6eb}'+
+'body.dark .sugrow{border-color:#3a3b3c}'+
+'.sugrow img{width:48px;height:48px;border-radius:50%;object-fit:cover;flex:none}'+
+'.sugrow .info{flex:1;min-width:0}.sugrow .nm{font-weight:900;font-size:16px}'+
+'.sugwhy{display:inline-block;background:#e7f3ff;color:#0a5dc2;font-weight:800;font-size:12.5px;border-radius:14px;padding:2px 10px;margin-top:3px}'+
+'body.dark .sugwhy{background:#173a5e;color:#8ec5ff}'+
+'.bub .tr8{display:block;margin-top:6px;padding-top:6px;border-top:1px dashed #0003;font-size:14.5px;opacity:.92}'+
+'.bub .trbtn{display:block;margin-top:5px;background:none;border:none;color:inherit;opacity:.75;font-weight:800;font-size:12.5px;padding:0}'+
+'#img8prev{width:100%;border-radius:14px;display:none;margin-top:10px}'+
+'.voicebar8{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}'+
+'.chatbar .icbtn{width:38px;height:38px;flex:none}'+'#msgin{min-width:0;flex:1}';
+document.head.appendChild(st);
+
+/* ===== التعرف على الكلام (صوت المستخدم) ===== */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec8=null;
+function dictate(input,onDone,btn){
+ if(!SR){toast('التعرف على الصوت مش متاح في المتصفح ده 🎤 اكتب بدلها، أو جرّب كروم');return}
+ if(rec8){try{rec8.stop()}catch(e){}return}
+ const r=new SR();rec8=r;
+ r.lang='ar-EG';r.interimResults=true;r.continuous=false;
+ if(btn)btn.classList.add('rec');
+ toast('بسمعك 🎤 اتكلم دلوقتي...');
+ r.onresult=e=>{
+  let txt='';for(const res of e.results)txt+=res[0].transcript;
+  if(input){input.value=txt;input.dispatchEvent(new Event('input',{bubbles:true}))}
+  if(e.results[e.results.length-1].isFinal&&onDone)onDone(txt.trim());
+ };
+ r.onerror=e=>{toast(e.error==='not-allowed'
+  ?'اسمح بالميكروفون من إعدادات المتصفح عشان تتكلم 🎤'
+  :'ما سمعتش كويس، جرّب تاني 🎤')};
+ r.onend=()=>{rec8=null;if(btn)btn.classList.remove('rec')};
+ try{r.start()}catch(e){rec8=null;if(btn)btn.classList.remove('rec');
+  toast('الميكروفون مش جاهز دلوقتي 🎤')}
+}
+
+/* ===== نطق ونيس بالعربي ===== */
+function speak8(text){
+ if(!('speechSynthesis' in window))return false;
+ const clean=String(text||'').replace(/[🤖👋⚡📋🌿👇#*_`]/g,'').slice(0,600);
+ if(!clean.trim())return false;
+ speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance(clean);
+ u.lang='ar-EG';u.rate=1;
+ const v=speechSynthesis.getVoices().find(x=>/^ar/i.test(x.lang));
+ if(v)u.voice=v;
+ speechSynthesis.speak(u);return true;
+}
+window.waneesSpeak8=function(btn){
+ const box=btn.closest('.aimsg');if(!box)return;
+ const t=box.childNodes[0]?box.childNodes[0].textContent:box.textContent;
+ if(!speak8(t))toast('النطق مش متاح في المتصفح ده 🔊');
+};
+window.waneesVoiceToggle=function(){
+ voiceReply=!voiceReply;
+ localStorage.setItem('wanas_wanees_voice',voiceReply?'1':'0');
+ if(!voiceReply&&'speechSynthesis' in window)speechSynthesis.cancel();
+ toast(voiceReply?'ونيس هيرد عليك بالصوت 🔊':'ونيس هيرد كتابة بس ✍️');
+ injectWanees8(true);
+};
+/* نطق تلقائي لردود ونيس الجديدة عند تفعيل الصوت */
+let spokenCount=0;
+function watchAiMsgs(){
+ const box=document.getElementById('aimsgs');if(!box||box._w8)return;
+ box._w8=true;
+ new MutationObserver(()=>{
+  const replies=box.querySelectorAll('.aimsg.ai');
+  replies.forEach((d,i)=>{
+   if(!d.querySelector('.spk8')){
+    const b=document.createElement('button');
+    b.className='spk8';b.textContent='🔊 اسمع الرد';
+    b.style.cssText='display:block;margin-top:8px;background:none;border:none;color:#1877f2;font-weight:800;font-size:13.5px;padding:0';
+    b.onclick=()=>waneesSpeak8(b);d.appendChild(b);
+   }
+  });
+  if(voiceReply&&replies.length>spokenCount){
+   const last=replies[replies.length-1];
+   if(last&&!last.querySelector('.aityping'))
+    speak8(last.childNodes[0]?last.childNodes[0].textContent:'');
+  }
+  spokenCount=replies.length;
+ }).observe(box,{childList:true});
+}
+
+/* ===== صورة منشور: Gemini عند ربط المفتاح، وبطاقة محلية بدونه ===== */
+function compress8(dataUrl){
+ return new Promise(res=>{
+  const img=new Image();
+  img.onload=()=>{
+   const scale=Math.min(1,1024/Math.max(img.naturalWidth,img.naturalHeight));
+   const cv=document.createElement('canvas');
+   cv.width=Math.round(img.naturalWidth*scale);
+   cv.height=Math.round(img.naturalHeight*scale);
+   cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+   let q=.85,out=cv.toDataURL('image/jpeg',q);
+   while(out.length>700000&&q>.35){q-=.12;out=cv.toDataURL('image/jpeg',q)}
+   res(out)};
+  img.onerror=()=>res(dataUrl);
+  img.src=dataUrl;
+ });
+}
+async function geminiImage8(desc){
+ const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-image:generateContent',{
+  method:'POST',
+  headers:{'Content-Type':'application/json','x-goog-api-key':key8()},
+  body:JSON.stringify({
+   contents:[{parts:[{text:'Generate a warm, realistic social media post image, square format, no text, no watermark: '+desc}]}],
+   generationConfig:{responseModalities:['IMAGE','TEXT']}
+  })});
+ let data=null;try{data=await r.json()}catch(e){}
+ if(!r.ok)throw new Error(r.status+' '+((data&&data.error&&data.error.message)||'image'));
+ const parts=(data.candidates&&data.candidates[0]&&data.candidates[0].content
+  &&data.candidates[0].content.parts)||[];
+ const imgPart=parts.find(p=>p.inlineData&&p.inlineData.data);
+ if(!imgPart)throw new Error('no image');
+ return 'data:'+(imgPart.inlineData.mimeType||'image/png')+';base64,'+imgPart.inlineData.data;
+}
+function localCard8(desc){
+ const cv=document.createElement('canvas');cv.width=1080;cv.height=1080;
+ const x=cv.getContext('2d');
+ const g=x.createLinearGradient(0,0,1080,1080);
+ g.addColorStop(0,'#1877f2');g.addColorStop(.6,'#0a5dc2');g.addColorStop(1,'#7b3fe4');
+ x.fillStyle=g;x.fillRect(0,0,1080,1080);
+ x.fillStyle='rgba(255,255,255,.14)';
+ [[160,180,150],[930,240,110],[850,900,180],[180,930,90]].forEach(c=>{
+  x.beginPath();x.arc(c[0],c[1],c[2],0,7);x.fill()});
+ x.fillStyle='#fff';x.textAlign='center';
+ x.font='900 64px Tahoma,Arial';
+ x.fillText('ونَس',540,150);
+ x.font='800 54px Tahoma,Arial';
+ const words=desc.split(/\s+/);let lines=[],line='';
+ words.forEach(w=>{if((line+' '+w).length>26){lines.push(line);line=w}else line=line?line+' '+w:w});
+ if(line)lines.push(line);
+ lines=lines.slice(0,7);
+ lines.forEach((l,i)=>x.fillText(l,540,420+i*92));
+ x.font='700 36px Tahoma,Arial';x.fillStyle='rgba(255,255,255,.85)';
+ x.fillText('نتواصل .. نتشارك .. نكون أقرب',540,990);
+ return cv.toDataURL('image/jpeg',.88);
+}
+let img8Data='',img8Desc='';
+window.waneesImage8=function(){
+ let m=document.getElementById('img8modal');
+ if(!m){
+  m=document.createElement('div');m.className='modal';m.id='img8modal';
+  m.innerHTML='<div class="sheet"><div class="secrow"><h2 class="sec">🎨 صورة منشور من وصف</h2>'+
+   '<button style="font-size:24px" onclick="closeModal(\'img8modal\')">✕</button></div>'+
+   '<p style="line-height:1.85;color:#65676b" id="img8note"></p>'+
+   '<textarea id="img8desc" maxlength="500" placeholder="اوصف الصورة... مثال: حصان عربي في مزرعة خضراء وقت الغروب" '+
+   'style="width:100%;min-height:90px;border:1.5px solid #ccd0d5;border-radius:12px;padding:12px;font-size:16px;margin-top:10px;background:#fff;color:#050505"></textarea>'+
+   '<div style="display:flex;gap:8px;margin-top:10px">'+
+   '<button class="micbtn" id="img8mic" aria-label="اوصف بالصوت">🎤</button>'+
+   '<button class="bigbtn" id="img8go" style="flex:1" onclick="waneesImageGo8()">اعمل الصورة 🎨</button></div>'+
+   '<img id="img8prev" alt="صورة المنشور">'+
+   '<button class="bigbtn" id="img8use" style="display:none;margin-top:12px;background:#42b883" onclick="waneesImageUse8()">استخدمها في منشور ✓</button>'+
+   '<button class="bigbtn" id="img8dl" style="display:none;margin-top:10px;background:#3a3b3c" onclick="waneesImageDl8()">نزّل الصورة ⬇️</button>'+
+   '</div>';
+  document.body.appendChild(m);
+  document.getElementById('img8mic').onclick=function(){
+   dictate(document.getElementById('img8desc'),null,this)};
+ }
+ document.getElementById('img8note').textContent=key8()
+  ?'مفتاح Gemini مربوط، ونيس هيولّد صورة حقيقية من وصفك.'
+  :'من غير مفتاح، ونيس هيجهز لك بطاقة منشور مصممة محليًا من وصفك. لصورة مولّدة اربط Gemini اختياريًا من شاشة ونيس.';
+ m.classList.add('on');
+ setTimeout(()=>document.getElementById('img8desc').focus(),120);
+};
+window.waneesImageGo8=async function(){
+ const desc=document.getElementById('img8desc').value.trim();
+ if(!desc){toast('اوصف الصورة الأول 🎨');return}
+ const btn=document.getElementById('img8go');
+ btn.disabled=true;btn.textContent=key8()?'ونيس بيرسم صورتك… 🎨':'بنصمم بطاقتك… 🎨';
+ try{
+  img8Desc=desc;
+  img8Data=key8()?await compress8(await geminiImage8(desc)):localCard8(desc);
+  const prev=document.getElementById('img8prev');
+  prev.src=img8Data;prev.style.display='block';
+  document.getElementById('img8use').style.display='block';
+  document.getElementById('img8dl').style.display='block';
+  toast(key8()?'الصورة جاهزة 🎨':'بطاقة المنشور جاهزة 🎨');
+ }catch(e){
+  console.warn('wanees image',e);
+  toast('ما قدرناش نولّد الصورة دلوقتي، جرّب وصف تاني أو راجع مفتاحك 🎨');
+ }
+ btn.disabled=false;btn.textContent='اعمل صورة تانية 🎨';
+};
+window.waneesImageUse8=function(){
+ if(!img8Data)return;
+ closeModal('img8modal');
+ openComposer(true);
+ pickImg=img8Data;
+ uploadPreview('postupload',img8Data,'🖼️ غيّر الصورة');
+ const t=document.getElementById('posttext');
+ if(t&&!t.value.trim())t.value=img8Desc;
+ toast('الصورة اتحطت في منشورك، راجعه وانشر ✓');
+};
+window.waneesImageDl8=function(){
+ if(!img8Data)return;
+ const a=document.createElement('a');
+ a.href=img8Data;a.download='wanas-post.jpg';a.click();
+};
+
+/* ===== اقتراحات ذكية من نشاط حقيقي ===== */
+const STOP8=new Set(['في','من','إلى','على','عن','أن','إن','ما','لا','هو','هي','ده','دي','مع','كل','بعد','قبل','عند','لما','كده','أوي','جدا','جدًا','the','and','for','with','this','that']);
+function tokens8(t){
+ return String(t||'').toLowerCase().replace(/[^\p{L}\p{N}\s]/gu,' ')
+  .split(/\s+/).filter(w=>w.length>2&&!STOP8.has(w));
+}
+function interests8(){
+ const w=new Map();
+ const add=(t,weight)=>tokens8(t).forEach(x=>w.set(x,(w.get(x)||0)+weight));
+ add(mybio,3);add(mycity,3);
+ const uid=window.TW&&TW.uid;
+ (typeof posts!=='undefined'?posts:[]).forEach(p=>{
+  if(isReal()?(p.authorUid===uid):(p.name===me))add(p.text,2);
+  else if(p.react||p.saved)add(p.text,2);
+  else if((p.comments||[]).some(c=>isReal()?(c.authorUid===uid):(c.n===me)))add(p.text,1);
+ });
+ if(isReal()){
+  (discGroups||[]).filter(g=>(g.members||[]).includes(uid))
+   .forEach(g=>add(g.name+' '+(g.desc||''),2));
+  (discPages||[]).filter(g=>(g.followers||[]).includes(uid))
+   .forEach(g=>add(g.name+' '+(g.desc||''),2));
+ }else{
+  groups.filter(g=>g.joined).forEach(g=>add(g.n,2));
+  pages.filter(g=>g.joined).forEach(g=>add(g.n,2));
+ }
+ return w;
+}
+function score8(text,w){
+ let s=0;const hits=[];
+ tokens8(text).forEach(x=>{if(w.has(x)){s+=w.get(x);if(!hits.includes(x))hits.push(x)}});
+ return {s,hits};
+}
+function suggestions8(){
+ const w=interests8();
+ const out={people:[],groups:[],posts:[]};
+ if(isReal()&&window.TW){
+  const friends=TW.friends||new Set();
+  const blocked=window.__wanasBlocked?__wanasBlocked():new Set();
+  out.people=(TW.users||[]).filter(u=>!u.banned&&!blocked.has(u.uid)&&!friends.has(u.uid))
+   .map(u=>{
+    const sc=score8((u.bio||'')+' '+(u.city||''),w);
+    let why=sc.hits.length?'اهتمام مشترك: '+sc.hits.slice(0,2).join('، '):'';
+    if(mycity&&u.city===mycity){sc.s+=4;why=why||'نفس مدينتك: '+mycity}
+    const mutual=(u.following||[]).filter(x=>friends.has(x)).length;
+    if(mutual){sc.s+=mutual*2;why=why||mutual+' من أصحابك بيتابعوه'}
+    return {u,s:sc.s,why:why||'مسجل جديد على ونَس'};
+   }).filter(x=>x.s>0).sort((a,b)=>b.s-a.s).slice(0,5);
+  out.groups=(discGroups||[]).filter(g=>!(g.members||[]).includes(TW.uid)&&!blocked.has(g.ownerUid))
+   .map(g=>{const sc=score8(g.name+' '+(g.desc||''),w);
+    return {g,s:sc.s,why:sc.hits.length?'قريبة من اهتماماتك: '+sc.hits.slice(0,2).join('، '):''}})
+   .filter(x=>x.s>0).sort((a,b)=>b.s-a.s).slice(0,4);
+  out.posts=posts.filter(p=>p.authorUid!==TW.uid&&!blocked.has(p.authorUid)&&
+    (!p.privacy||p.privacy==='public'||(p.privacy==='friends'&&friends.has(p.authorUid))))
+   .map(p=>{const sc=score8(p.text,w);
+    return {p,s:sc.s,why:sc.hits.length?'على اهتمامك: '+sc.hits.slice(0,2).join('، '):''}})
+   .filter(x=>x.s>0).sort((a,b)=>b.s-a.s).slice(0,4);
+ }else if(isDemo()){
+  const known=new Set([me,...suggest.map(x=>x.n)]);
+  out.people=Object.keys(people).filter(n=>n!==me)
+   .map(n=>{const mine=posts.filter(p=>p.name===n);
+    const sc=score8(mine.map(p=>p.text).join(' '),w);
+    return {u:{name:n,photo:people[n]},s:sc.s,
+     why:sc.hits.length?'اهتمام مشترك: '+sc.hits.slice(0,2).join('، '):''}})
+   .filter(x=>x.s>0).sort((a,b)=>b.s-a.s).slice(0,5);
+  out.groups=groups.filter(g=>!g.joined)
+   .map(g=>{const sc=score8(g.n+' '+g.posts.map(p=>p.text).join(' '),w);
+    return {g:{id:g.id,name:g.n,img:g.img,desc:g.sub},s:sc.s,
+     why:sc.hits.length?'قريبة من اهتماماتك: '+sc.hits.slice(0,2).join('، '):''}})
+   .filter(x=>x.s>0).sort((a,b)=>b.s-a.s).slice(0,4);
+  out.posts=allPosts().filter(p=>p.name!==me)
+   .map(p=>{const sc=score8(p.text,w);
+    return {p,s:sc.s,why:sc.hits.length?'على اهتمامك: '+sc.hits.slice(0,2).join('، '):''}})
+   .filter(x=>x.s>0).sort((a,b)=>b.s-a.s).slice(0,4);
+ }
+ return out;
+}
+function sugHTML8(){
+ const s=suggestions8();
+ if(!s.people.length&&!s.groups.length&&!s.posts.length)return '';
+ let h='<div class="card sugcard"><div class="secrow">'+
+  '<h2 class="sec" style="font-size:19px">✨ اقتراحات ونيس ليك</h2>'+
+  '<span class="aipill">من نشاطك الحقيقي</span></div>';
+ s.people.forEach(x=>{
+  const u=x.u;
+  h+='<div class="sugrow"><img src="'+safeSrc(avOf(u.name,u.photo))+'" alt="">'+
+   '<div class="info"><div class="nm">'+esc8(u.name||'مستخدم')+'</div>'+
+   '<span class="sugwhy">'+esc8(x.why)+'</span></div>'+
+   (isReal()&&u.uid
+    ?'<button class="joinbtn" onclick="TW.sendReq(\''+jsq(u.uid)+'\')">إضافة صديق</button>'
+    :'<button class="joinbtn" onclick="openChat(\''+jsq(u.name)+'\')">مراسلة</button>')+
+   '</div>';
+ });
+ s.groups.forEach(x=>{
+  const g=x.g;
+  h+='<div class="sugrow"><img src="'+safeSrc(g.img||letterAvatar(g.name))+'" alt="">'+
+   '<div class="info"><div class="nm">'+esc8(g.name)+'</div>'+
+   '<span class="sugwhy">'+esc8(x.why)+'</span></div>'+
+   '<button class="joinbtn" onclick="openDetail(\'groups\',\''+jsq(g.id)+'\')">شوفها</button></div>';
+ });
+ s.posts.forEach(x=>{
+  h+='<div class="sugrow"><img src="'+safeSrc(avOf(x.p.name,x.p.photo))+'" alt="">'+
+   '<div class="info"><div class="nm">'+esc8(x.p.name)+'</div>'+
+   '<div style="color:#65676b;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+
+   esc8((x.p.text||'').slice(0,70))+'</div>'+
+   '<span class="sugwhy">'+esc8(x.why)+'</span></div></div>';
+ });
+ return h+'</div>';
+}
+function injectSug8(){
+ const feed=document.getElementById('feed');
+ if(feed&&feed.parentElement){
+  let host=document.getElementById('sug8home');
+  if(!host){host=document.createElement('div');host.id='sug8home';
+   feed.parentElement.insertBefore(host,feed)}
+  const html=sugHTML8();
+  if(host._h!==html){host._h=html;host.innerHTML=html}
+ }
+ const disc=document.getElementById('discbody');
+ if(disc&&disc.firstChild){
+  let host=document.getElementById('sug8disc');
+  if(!host||host.parentElement!==disc){
+   host=document.createElement('div');host.id='sug8disc';
+   disc.insertBefore(host,disc.firstChild);
+  }
+  const html=sugHTML8();
+  if(host._h!==html){host._h=html;host.innerHTML=html}
+ }
+}
+
+/* ===== ترجمة الشات الفورية ===== */
+const DICT8={'hello':'مرحبًا','hi':'أهلًا','thanks':'شكرًا','thank you':'شكرًا لك',
+ 'good morning':'صباح الخير','good evening':'مساء الخير','how are you':'عامل إيه؟',
+ 'see you tomorrow':'أشوفك بكرة','ok':'تمام','yes':'أيوه','no':'لأ',
+ 'price':'السعر','delivery':'التوصيل','order':'الطلب','farm':'المزرعة',
+ 'cow':'البقرة','horse':'الحصان','doctor':'الدكتور','medicine':'الدواء',
+ 'مرحبًا':'hello','أهلًا':'hello','شكرًا':'thanks','صباح الخير':'good morning',
+ 'مساء الخير':'good evening','عامل إيه':'how are you','تمام':'ok',
+ 'السعر':'the price','التوصيل':'delivery','المزرعة':'the farm','بكرة':'tomorrow',
+ 'tomorrow':'بكرة','today':'النهاردة','good':'كويس','morning':'صباح',
+ 'evening':'مساء','see':'أشوف','you':'إنت','welcome':'أهلًا وسهلًا',
+ 'please':'من فضلك','sorry':'آسف','love':'حب','friend':'صديق',
+ 'النهاردة':'today','صديق':'friend','من فضلك':'please','آسف':'sorry'};
+async function translate8(text){
+ const t=text.trim();if(!t)return '';
+ if(trCache.has(t))return trCache.get(t);
+ let out='';
+ if(key8()){
+  try{
+   const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',{
+    method:'POST',
+    headers:{'Content-Type':'application/json','x-goog-api-key':key8()},
+    body:JSON.stringify({contents:[{parts:[{text:
+     'Translate this chat message: if Arabic translate to English, otherwise translate to Arabic. Reply with the translation only:\n\n'+t.slice(0,1000)}]}],
+     generationConfig:{temperature:.2,maxOutputTokens:300,thinkingConfig:{thinkingBudget:0}}})});
+   const data=await r.json();
+   out=((data.candidates&&data.candidates[0]&&data.candidates[0].content
+    &&data.candidates[0].content.parts)||[]).map(p=>p.text||'').join('').trim();
+  }catch(e){console.warn('chat translate',e)}
+ }
+ if(!out){
+  const low=t.toLowerCase().replace(/[؟?!.,،]/g,'').trim();
+  if(DICT8[low])out=DICT8[low];
+  else{
+   let rest=' '+low+' ',hitP=0;const parts=[];
+   Object.keys(DICT8).filter(k=>k.includes(' ')).sort((a,b)=>b.length-a.length)
+    .forEach(k=>{if(rest.includes(' '+k+' ')){hitP++;
+     rest=rest.split(' '+k+' ').join(' \u0001'+parts.length+'\u0001 ');
+     parts.push(DICT8[k])}});
+   if(hitP){
+    out=rest.trim().split(/\s+/).map(w=>{
+     const m=w.match(/^\u0001(\d+)\u0001$/);
+     if(m)return parts[+m[1]];
+     return DICT8[w]||w}).join(' ')+' (ترجمة بسيطة)';
+   }
+  }
+  if(!out){
+   let hit=0;
+   out=t.split(/\s+/).map(w=>{
+    const k=w.toLowerCase().replace(/[؟?!.,،]/g,'');
+    if(DICT8[k]){hit++;return DICT8[k]}return w}).join(' ');
+   if(!hit)out='';
+   else out+=' (ترجمة بسيطة)';
+  }
+ }
+ if(out)trCache.set(t,out);
+ return out;
+}
+async function translateBubble8(bub){
+ if(!bub||bub.querySelector('.tr8')||bub.querySelector('img'))return;
+ const text=bub.childNodes[0]?bub.childNodes[0].textContent.trim():'';
+ if(!text)return;
+ const out=await translate8(text);
+ if(!out||out===text)return;
+ const d=document.createElement('span');d.className='tr8';
+ d.textContent='🌍 '+out;bub.appendChild(d);
+}
+window.chatTranslateToggle8=function(){
+ chatAutoTr=!chatAutoTr;
+ localStorage.setItem('wanas_chat_autotr',chatAutoTr?'1':'0');
+ toast(chatAutoTr?'الترجمة الفورية شغالة في الشات 🌍':'الترجمة الفورية اتقفلت');
+ injectChat8(true);
+ if(chatAutoTr)document.querySelectorAll('#msgs .bub.them').forEach(translateBubble8);
+};
+function watchMsgs8(){
+ const box=document.getElementById('msgs');if(!box||box._w8)return;
+ box._w8=true;
+ new MutationObserver(()=>{
+  box.querySelectorAll('.bub').forEach(bub=>{
+   if(bub.querySelector('img')||bub.classList.contains('voice'))return;
+   if(!bub.querySelector('.trbtn')){
+    const b=document.createElement('button');
+    b.className='trbtn';b.textContent='🌍 ترجم';
+    b.onclick=()=>translateBubble8(bub);bub.appendChild(b);
+   }
+   if(chatAutoTr&&bub.classList.contains('them'))translateBubble8(bub);
+  });
+ }).observe(box,{childList:true});
+}
+
+/* ===== حقن الأدوات في الشاشات ===== */
+function injectWanees8(force){
+ const body=document.getElementById('waneesbody');if(!body)return;
+ const input=document.getElementById('aiin');
+ if(input&&!document.getElementById('aimic8')){
+  const mic=document.createElement('button');
+  mic.className='micbtn';mic.id='aimic8';mic.textContent='🎤';
+  mic.title='اتكلم مع ونيس';mic.setAttribute('aria-label','اتكلم مع ونيس');
+  mic.onclick=function(){dictate(input,txt=>{if(txt)waneesSend()},mic)};
+  input.parentElement.insertBefore(mic,input);
+ }
+ const card=body.querySelector('.card');
+ if(card&&(!document.getElementById('voicebar8')||force)){
+  let bar=document.getElementById('voicebar8');
+  if(!bar){bar=document.createElement('div');bar.id='voicebar8';bar.className='voicebar8';
+   card.appendChild(bar)}
+  bar.innerHTML=
+   '<button class="aichip" onclick="waneesVoiceToggle()">'+
+   (voiceReply?'🔊 رد ونيس بالصوت: شغال':'🔇 رد ونيس بالصوت: مقفول')+'</button>'+
+   '<button class="aichip" onclick="waneesImage8()">🎨 صورة منشور من وصف</button>';
+ }
+ watchAiMsgs();
+}
+function injectSearch8(){
+ [['q','searchmic8'],['discq','discmic8']].forEach(([id,mid])=>{
+  const input=document.getElementById(id);
+  if(!input||document.getElementById(mid))return;
+  const mic=document.createElement('button');
+  mic.className='micbtn';mic.id=mid;mic.textContent='🎤';
+  mic.title='بحث صوتي';mic.setAttribute('aria-label','بحث صوتي');
+  mic.style.cssText='width:44px;height:44px';
+  mic.onclick=function(){dictate(input,null,mic)};
+  input.parentElement.style.display='flex';
+  input.parentElement.style.gap='8px';
+  input.parentElement.style.alignItems='center';
+  input.style.flex='1';input.style.minWidth='0';
+  input.parentElement.appendChild(mic);
+ });
+}
+function injectChat8(force){
+ const head=document.querySelector('.chathead');
+ if(head&&(!document.getElementById('chattr8')||force)){
+  let b=document.getElementById('chattr8');
+  if(!b){b=document.createElement('button');b.id='chattr8';b.className='icbtn';
+   b.style.cssText='background:none;color:#1877f2;font-size:15px;font-weight:900;width:auto;padding:0 6px';
+   b.onclick=()=>chatTranslateToggle8();head.appendChild(b)}
+  b.textContent=chatAutoTr?'🌍 ترجمة ✓':'🌍 ترجمة';
+  b.title='ترجمة فورية لرسائل الطرف التاني';
+ }
+ const bar=document.querySelector('.chatbar'),msgin=document.getElementById('msgin');
+ if(bar&&msgin&&!document.getElementById('chatmic8')){
+  /* زر الميكروفون الموجود يبقى كتابة بالصوت بدل رسالة صوتية غير متاحة */
+  const mic=[...bar.querySelectorAll('button')]
+   .find(b=>(b.getAttribute('onclick')||'').includes('sendVoice'));
+  if(mic){mic.id='chatmic8';mic.removeAttribute('onclick');
+   mic.title='اكتب رسالتك بصوتك';
+   mic.setAttribute('aria-label','اكتب رسالتك بصوتك');
+   mic.onclick=function(){dictate(msgin,null,mic)}}
+ }
+ watchMsgs8();
+}
+function injectAll8(){
+ try{injectWanees8()}catch(e){console.warn('phase8 wanees',e)}
+ try{injectSearch8()}catch(e){console.warn('phase8 search',e)}
+ try{injectChat8()}catch(e){console.warn('phase8 chat',e)}
+ try{injectSug8()}catch(e){console.warn('phase8 sug',e)}
+}
+const _show8=show;
+show=function(s){_show8(s);setTimeout(injectAll8,60)};
+injectAll8();
+setInterval(injectAll8,4000);
+/* للاختبار البرمجي فقط */
+window.__wanas8={suggestions8,interests8,localCard8,translate8,dictate,speak8,
+ get voiceReply(){return voiceReply}};
+})();
+
+</script>
 <!-- redesign: عصري نضيف وبسيط (21 ديسمبر 2026) — طبقة بصرية فقط -->
 <style id="wanas-redesign">
 :root{
