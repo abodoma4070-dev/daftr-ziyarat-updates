@@ -1092,7 +1092,7 @@ async snap=>{
   const author=userByUid(x.authorUid);
   let comments=[];try{const cs=await getDocs(query(collection(db,'posts',d.id,'comments'),orderBy('createdAt','asc'),limit(50)));
   comments=cs.docs.map(c=>{const cd=c.data();const ca=userByUid(cd.authorUid);
-   return{n:cd.authorName||(ca&&ca.name)||'مستخدم',t:cd.text,
+   return{id:c.id,authorUid:cd.authorUid,n:cd.authorName||(ca&&ca.name)||'مستخدم',t:cd.text,
     photo:cleanPhoto((ca&&ca.photo)||cd.authorPhoto)}})}catch(e){}
   const img=(x.img&&!String(x.img).startsWith('assets/'))?x.img:null;
   real.push({id:d.id,authorUid:x.authorUid,name:x.authorName||(author&&author.name)||'مستخدم',
@@ -2005,7 +2005,7 @@ window.__wanasOnline=function(TW){
    if(!seenNotif.has(n.id)){
     seenNotif.add(n.id);
     if(!firstNotif&&!n.read)
-     pushNotif(n.fromName||'ونَس',esc(n.text||'عندك إشعار جديد'),n.go||'notifs');}});
+     pushNotif(n.fromName||'ونَس',esc(n.text||'عندك إشعار جديد'),n.go||'notifs',n.from);}});
   firstNotif=false;
   const rel=ts=>{if(!ts||!ts.toDate)return'الآن';const s=(Date.now()-ts.toDate())/1000;
    if(s<60)return'الآن';if(s<3600)return'منذ '+Math.floor(s/60)+' دقيقة';
@@ -2013,7 +2013,7 @@ window.__wanasOnline=function(TW){
    return'منذ '+Math.floor(s/86400)+' يوم'};
   notifs=items.map(n=>({n:n.fromName||'ونَس',photo:cleanPhoto(n.fromPhoto),
    t:esc(n.text||''),w:rel(n.createdAt),
-   unread:n.read?0:1,go:n.go||'notifs',nid:n.id}));
+   unread:n.read?0:1,go:n.go||'notifs',nid:n.id,from:n.from,type:n.type}));
   renderNotifs();
  },e=>console.warn('notifications',e));
  const _openNotif=openNotif;
@@ -2141,7 +2141,7 @@ const rel4=ts=>{if(!ts||!ts.toDate)return'الآن';const s=(Date.now()-ts.toDat
  if(s<86400)return'منذ '+Math.floor(s/3600)+' ساعة';return'منذ '+Math.floor(s/86400)+' يوم'};
 const fmtDur=s=>{s=Math.max(0,Math.round(s||0));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 let confirmCb=null;
-window.askConfirm=(title,text,cb)=>{$('confirmtitle').textContent=title;
+window.askConfirm=(title,text,cb,yes)=>{$('confirmtitle').textContent=title;$('confirmyes').textContent=yes||'أيوه، احذف';
  $('confirmtext').textContent=text;confirmCb=cb;$('confirmmodal').classList.add('on')};
 $('confirmyes').onclick=()=>{closeModal('confirmmodal');if(confirmCb)confirmCb()};
 
@@ -2307,7 +2307,7 @@ openDetail=function(kind,id){
       A.orderBy('createdAt','asc'),A.limit(50)));
      comments=cs.docs.map(c=>{const cd=c.data();
       const ca=(TW.allUsers||[]).find(u=>u.uid===cd.authorUid);
-      return{n:cd.authorName||(ca&&ca.name)||'مستخدم',t:cd.text,
+      return{id:c.id,authorUid:cd.authorUid,n:cd.authorName||(ca&&ca.name)||'مستخدم',t:cd.text,
        photo:cleanPhoto((ca&&ca.photo)||cd.authorPhoto)}})}catch(e){}
     const author=(TW.allUsers||[]).find(u=>u.uid===x.authorUid);
     out.push({id:d.id,authorUid:x.authorUid,
@@ -2743,6 +2743,751 @@ renderSearch=function(){
   b.id='reelupbtn';b.className='reelup';b.textContent='🎬 انشر ريل';
   b.onclick=()=>openReelUpload();vid.appendChild(b)}
 })();
+})();
+
+</script>
+<script>
+/* ===== ونَس مرحلة 5: إشعارات نظام + اكتشاف حقيقي + بلاغات وحظر وكتم =====
+   الحقيقي على Firestore فقط، والتجريبي منفصل وموسوم ولا يلوث الحقيقي.
+   حد الإشعارات بصدق: تعمل والموقع/التطبيق مفتوح أو في الخلفية القريبة.
+   والتطبيق مقفول تمامًا تحتاج خادم إرسال (FCM) غير مفعّل، ولا مفاتيح سرية في العميل. */
+(function(){
+const style=document.createElement('style');
+style.textContent=`
+.discsearch{display:flex;gap:8px;background:#fff;padding:11px 12px;box-shadow:0 1px 4px #0001;position:sticky;top:0;z-index:5}
+body.dark .discsearch{background:#242526}
+.discsearch input{flex:1;background:#f0f2f5;border:0;border-radius:20px;padding:12px 16px;font-size:16px;min-width:0}
+body.dark .discsearch input{background:#3a3b3c;color:#e4e6eb}
+.notifcard{background:#fff;margin-top:8px;padding:16px 14px;box-shadow:0 1px 2px #0001}
+body.dark .notifcard{background:#242526}
+.notifcard p{color:#65676b;line-height:1.9;font-size:14.5px;margin:6px 0 12px}
+body.dark .notifcard p{color:#b0b3b8}
+.reportreason{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.reportreason button{background:#f0f2f5;border-radius:18px;padding:9px 15px;font-weight:800}
+body.dark .reportreason button{background:#3a3b3c;color:#e4e6eb}
+.reportreason button.on{background:#fde8ec;color:#e41e3f;box-shadow:inset 0 0 0 1.5px #e41e3f}
+.minimenu{margin-inline-start:auto;font-size:19px;color:#65676b;padding:4px 8px;flex:none}
+.repstatus{font-size:12.5px;font-weight:900;padding:3px 10px;border-radius:11px;background:#fff3cd;color:#7a5b00}
+.repstatus.done{background:#e6f4ea;color:#1e7e34}
+body.dark .repstatus{background:#4a3d12;color:#ffe08a}
+body.dark .repstatus.done{background:#173d24;color:#7ee2a0}
+#notifprompt{display:none;background:#eaf2fe;border-bottom:2px solid #1877f2;padding:13px 14px;
+align-items:center;gap:11px;font-weight:800;line-height:1.7}
+body.dark #notifprompt{background:#263951}
+#notifprompt .grow{flex:1}
+#notifprompt button{font-weight:900;padding:10px 15px;border-radius:9px;flex:none}`;
+document.head.appendChild(style);
+
+/* شاشة اكتشاف + نافذة بلاغ + شريط طلب إذن مهذب */
+const disc=document.createElement('section');
+disc.className='screen';disc.id='s-discover';
+disc.innerHTML=`<div class="card"><div class="secrow"><h2 class="sec">اكتشف 🧭</h2></div>
+<p style="color:#65676b;margin-top:4px;line-height:1.8">ناس ومنشورات وريلز ومجموعات وصفحات حقيقية على ونَس</p></div>
+<div class="discsearch"><input id="discq" placeholder="ابحث في كل ونَس: ناس، منشورات، مجموعات..."
+ oninput="renderDiscover()"></div>
+<div id="discbody"></div>`;
+const mainEl=document.getElementById('main');
+mainEl.appendChild(disc);
+const tabsEl=document.getElementById('tabs');
+if(tabsEl&&!tabsEl.querySelector('[data-s="discover"]')){
+ const t=document.createElement('button');t.className='tab';t.dataset.s='discover';
+ t.textContent='🧭';t.title='اكتشف';t.onclick=()=>show('discover');
+ tabsEl.insertBefore(t,tabsEl.children[2]||null)}
+const menuEl=document.getElementById('s-menu');
+if(menuEl){const logout=[...menuEl.querySelectorAll('.menuitem')].pop();
+ const b=document.createElement('button');b.className='menuitem';b.onclick=()=>show('discover');
+ b.innerHTML='<span class="mi" style="background:#f5a623">🧭</span>اكتشف<span class="chev">‹</span>';
+ menuEl.insertBefore(b,logout)}
+const promptBar=document.createElement('div');promptBar.id='notifprompt';
+promptBar.innerHTML=`<span style="font-size:26px">🔔</span>
+<span class="grow">فعّل إشعارات ونَس عشان توصلك الرسائل والمكالمات أول بأول
+والموقع أو التطبيق مفتوح أو في الخلفية.</span>
+<button class="confirm" onclick="enableNotifs()">تفعيل</button>
+<button class="del" onclick="dismissNotifPrompt()">بعدين</button>`;
+const topEl=document.querySelector('.top');
+if(topEl&&topEl.parentNode)topEl.parentNode.insertBefore(promptBar,topEl.nextSibling);
+const wrap=document.createElement('div');
+wrap.innerHTML=`
+<div class="modal" id="reportmodal"><div class="sheet">
+<div class="secrow"><h2 class="sec" id="reporttitle">إبلاغ 🚩</h2>
+<button style="font-size:24px" onclick="closeModal('reportmodal')">✕</button></div>
+<p style="color:#65676b;line-height:1.85;margin-top:8px">بلاغك هيوصل لإدارة ونَس وتراجعه.
+اختار السبب، واكتب تفاصيل لو حابب.</p>
+<div class="reportreason" id="reportreasons"></div>
+<label>تفاصيل إضافية (اختياري)</label>
+<input type="text" id="reportnote" placeholder="اكتب تفاصيل تساعد الإدارة">
+<button class="bigbtn" id="reportbtn" style="background:#e41e3f" onclick="submitReport()">إرسال البلاغ</button>
+</div></div>
+<div class="modal" id="usermenumodal"><div class="sheet" id="usermenubody"></div></div>`;
+document.body.appendChild(wrap);
+
+/* ===== حالة المرحلة الخامسة ===== */
+let blockedSet=new Set(),mutedSet=new Set();
+let discGroups=[],discPages=[],discReels=[],adminReports=[];
+let reportTarget=null,reportReason='محتوى مسيء';
+let phase5Started=false,swReg=null;
+const A5=()=>window.TW&&TW.api;
+const esc5=s=>esc(String(s==null?'':s));
+const q5=s=>esc5(s).replace(/'/g,"\\'").replace(/"/g,'&quot;');
+const stripTags=s=>String(s||'').replace(/<[^>]+>/g,'');
+window.__wanasBlocked=()=>blockedSet;
+window.__wanasMuted=()=>mutedSet;
+
+/* ===== تنقّل من الإشعار للمكان الصح ===== */
+window.__wanasGo=function(go){
+ try{
+  if(!go)return;
+  if(go.indexOf('chat:')===0){const uid=go.slice(5);
+   if(window.TW&&TW.online&&TW.openRealChat){show('chats');TW.openRealChat(uid);return}
+   show('chats');return}
+  if(go==='video'||go==='friends'||go==='groups'||go==='pages'||
+     go==='notifs'||go==='chats'||go==='home'||go==='discover')show(go);
+  else show('notifs');
+ }catch(e){console.warn('wanasGo',e)}};
+(function(){const m=location.hash.match(/go=([^&]+)/);
+ if(m)setTimeout(()=>window.__wanasGo(decodeURIComponent(m[1])),900)})();
+if('serviceWorker' in navigator){
+ navigator.serviceWorker.addEventListener('message',e=>{
+  if(e.data&&e.data.go)window.__wanasGo(e.data.go)});
+ if(location.protocol==='https:'&&!/Android/i.test(navigator.userAgent))
+  navigator.serviceWorker.register('sw.js').then(r=>{swReg=r})
+   .catch(e=>console.warn('sw register',e));}
+
+/* ===== إشعارات النظام ===== */
+function notifSupported(){return !!(window.WanasNative&&WanasNative.notify)||
+ ('Notification' in window)}
+function notifPermission(){
+ if(window.WanasNative&&WanasNative.notifPermission){
+  try{return WanasNative.notifPermission()}catch(e){}}
+ return ('Notification' in window)?Notification.permission:'unsupported'}
+window.enableNotifs=async function(){
+ dismissNotifPrompt(true);
+ if(window.WanasNative&&WanasNative.requestNotifPermission){
+  try{WanasNative.requestNotifPermission()}catch(e){}
+  toast('لو ظهر طلب إذن الإشعارات وافق عليه 🔔');
+  setTimeout(renderSettings,900);return}
+ if(!('Notification' in window)){
+  toast('الإشعارات مش مدعومة على المتصفح ده، جرّب تطبيق أندرويد 🔔');return}
+ try{const p=await Notification.requestPermission();
+  toast(p==='granted'?'اتفعّلت إشعارات ونَس 🔔'
+   :'الإشعارات مقفولة من المتصفح، فعّلها من إعدادات الموقع 🔔');
+ }catch(e){toast('ما قدرناش نفعّل الإشعارات دلوقتي')}
+ renderSettings()};
+window.dismissNotifPrompt=function(keep){
+ const b=document.getElementById('notifprompt');
+ if(b)b.style.display='none';
+ try{localStorage.setItem('wanas_notif_asked','1')}catch(e){}};
+function maybeNotifPrompt(){
+ if(!isReal())return;
+ try{if(localStorage.getItem('wanas_notif_asked'))return}catch(e){}
+ if(notifPermission()!=='default')return;
+ const b=document.getElementById('notifprompt');
+ if(b)b.style.display='flex'}
+function showSystemNotif(title,body,go,tag){
+ title=title||'ونَس';body=stripTags(body||'');
+ if(window.WanasNative&&WanasNative.notify){
+  try{WanasNative.notify(title,body,go||'notifs');return true}catch(e){}}
+ if(!('Notification' in window)||Notification.permission!=='granted')return false;
+ const opts={body,tag:tag||('wanas-'+Date.now()),dir:'rtl',lang:'ar',
+  data:{go:go||'notifs'}};
+ try{
+  if(swReg&&swReg.showNotification){swReg.showNotification(title,opts);return true}
+  const n=new Notification(title,opts);
+  n.onclick=()=>{try{window.focus()}catch(e){}
+   window.__wanasGo(go||'notifs');n.close()};
+  return true;
+ }catch(e){console.warn('system notif',e);return false}}
+window.__wanasSystemNotif=showSystemNotif;
+/* لا إشعار نظام وأنت فاتح المحادثة نفسها أو الشاشة ظاهرة والمحادثة مفتوحة */
+function shouldSystemNotify(fromUid,go){
+ if(fromUid&&blockedSet.has(fromUid))return false;
+ if(fromUid&&mutedSet.has(fromUid))return false;
+ if(document.visibilityState==='visible'&&window.TW&&TW.chatId&&
+    fromUid&&TW.peerUid===fromUid)return false;
+ return true}
+
+/* ===== تفضيلات خاصة: حظر + كتم (users/{uid}/private/prefs) ===== */
+async function savePrefs(){
+ const A=A5();if(!A||!TW.online)return;
+ try{await A.setDoc(A.doc(A.db,'users',TW.uid,'private','prefs'),
+  {blockedUsers:[...blockedSet],mutedChats:[...mutedSet],
+   updatedAt:A.serverTimestamp()},{merge:true})}
+ catch(e){console.warn('save prefs',e);
+  toast('ما اتحفظتش، راجع نشر قواعد Firestore الجديدة')}}
+function rerenderAll5(){
+ try{renderFeed()}catch(e){}
+ try{renderFriends()}catch(e){}
+ try{renderChats()}catch(e){}
+ try{renderNotifs()}catch(e){}
+ try{renderStories()}catch(e){}
+ try{renderGroupsPages()}catch(e){}
+ try{renderReels()}catch(e){}
+ try{renderMarket()}catch(e){}
+ try{renderSettings()}catch(e){}
+ try{renderDiscover()}catch(e){}}
+window.blockUser=function(uid,name){
+ if(!uid||uid===(window.TW&&TW.uid))return;
+ if(!isReal()){toast('الحظر للحسابات الحقيقية، سجّل دخولك الأول 🚫');return}
+ const doIt=async()=>{
+  blockedSet.add(uid);await savePrefs();
+  if(window.TW&&TW.peerUid===uid&&window.closeChat)closeChat();
+  rerenderAll5();
+  toast('حظرت '+(name||'المستخدم')+' 🚫 محتواه مش هيظهر لك ومش هيقدر يراسلك أو يتصل بيك')};
+ if(window.askConfirm)askConfirm('حظر '+(name||'المستخدم')+'؟',
+  'محتواه هيختفي عنك، ومش هيقدر يبعتلك رسائل أو مكالمات أو طلبات صداقة. تقدر تلغي الحظر من الإعدادات.',doIt,'أيوه، احظر');
+ else doIt()};
+window.unblockUser=async function(uid,name){
+ blockedSet.delete(uid);await savePrefs();rerenderAll5();
+ toast('اترفع الحظر عن '+(name||'المستخدم')+' ✓')};
+window.toggleMutePeer=async function(uid,name){
+ if(!uid)return;
+ const on=mutedSet.has(uid);
+ if(on)mutedSet.delete(uid);else mutedSet.add(uid);
+ await savePrefs();updateChatTools();renderChats();renderSettings();
+ toast(on?'اتلغى كتم إشعارات '+(name||'المحادثة')+' 🔔'
+         :'اتكتمت إشعارات '+(name||'المحادثة')+' 🔕 الرسائل هتوصل من غير تنبيه')};
+window.openUserMenu=function(uid,name){
+ if(!uid)return;
+ const opt=(ic,tx,fn)=>`<button class="opt" onclick="${fn}"><span class="mi">${ic}</span>${tx}</button>`;
+ document.getElementById('usermenubody').innerHTML=
+ `<div class="secrow"><h2 class="sec" style="font-size:20px">${esc5(name||'مستخدم')}</h2>
+ <button style="font-size:24px" onclick="closeModal('usermenumodal')">✕</button></div>`+
+ opt('💬','مراسلة',`closeModal('usermenumodal');TW.openRealChat('${uid}')`)+
+ opt(mutedSet.has(uid)?'🔔':'🔕',
+     mutedSet.has(uid)?'إلغاء كتم الإشعارات':'كتم إشعارات المحادثة',
+     `closeModal('usermenumodal');toggleMutePeer('${uid}','${q5(name||'')}')`)+
+ opt('🚩','إبلاغ عن المستخدم',
+     `closeModal('usermenumodal');openReport('user','${uid}','${uid}','${q5(name||'')}')`)+
+ (blockedSet.has(uid)
+  ?opt('✅','إلغاء الحظر',`closeModal('usermenumodal');unblockUser('${uid}','${q5(name||'')}')`)
+  :opt('🚫','حظر المستخدم',`closeModal('usermenumodal');blockUser('${uid}','${q5(name||'')}')`));
+ document.getElementById('usermenumodal').classList.add('on')};
+
+/* ===== بلاغات ===== */
+const REPORT_REASONS=['محتوى مسيء','إزعاج وسبام','احتيال أو نصب','انتحال شخصية','أخرى'];
+const REPORT_TITLES={post:'إبلاغ عن منشور 🚩',comment:'إبلاغ عن تعليق 🚩',
+ reel:'إبلاغ عن ريل 🚩',user:'إبلاغ عن مستخدم 🚩',message:'إبلاغ عن رسالة 🚩',
+ grouppost:'إبلاغ عن منشور 🚩',pagepost:'إبلاغ عن منشور 🚩'};
+window.openReport=function(type,targetId,targetUid,snippet,path){
+ if(!isReal()){toast('البلاغات للحسابات الحقيقية، سجّل دخولك الأول 🚩');return}
+ reportTarget={type,targetId:String(targetId||''),targetUid:targetUid||'',
+  snippet:String(snippet||'').slice(0,300),
+  path:Array.isArray(path)?path:null};
+ reportReason=REPORT_REASONS[0];
+ document.getElementById('reporttitle').textContent=
+  REPORT_TITLES[type]||'إبلاغ 🚩';
+ document.getElementById('reportnote').value='';
+ renderReportReasons();
+ document.getElementById('reportmodal').classList.add('on')};
+function renderReportReasons(){
+ document.getElementById('reportreasons').innerHTML=
+  REPORT_REASONS.map(r=>`<button class="${r===reportReason?'on':''}"
+   onclick="pickReportReason('${r}')">${r}</button>`).join('')}
+window.pickReportReason=function(r){reportReason=r;renderReportReasons()};
+window.submitReport=async function(){
+ if(!reportTarget)return;
+ const A=A5();if(!A||!TW.online){toast('سجّل دخولك بحساب حقيقي الأول');return}
+ const btn=document.getElementById('reportbtn');
+ btn.disabled=true;btn.textContent='بنبعت البلاغ...';
+ try{
+  await A.addDoc(A.collection(A.db,'reports'),{
+   reporterUid:TW.uid,reporterName:me,
+   targetType:reportTarget.type,targetId:reportTarget.targetId,
+   targetUid:reportTarget.targetUid,targetText:reportTarget.snippet,
+   path:reportTarget.path,reason:reportReason,
+   note:document.getElementById('reportnote').value.trim().slice(0,500),
+   status:'open',createdAt:A.serverTimestamp()});
+  closeModal('reportmodal');
+  toast('وصل بلاغك لإدارة ونَس، شكرًا إنك بتساعدنا نخلي ونَس مكان آمن 🚩');
+ }catch(e){console.warn('report',e);
+  toast('ما اتبعتش البلاغ، راجع نشر قواعد Firestore الجديدة')}
+ btn.disabled=false;btn.textContent='إرسال البلاغ'};
+
+/* ===== إخفاء محتوى المحظورين من الواجهة ===== */
+const _renderFeed5=renderFeed;
+renderFeed=function(){
+ if(!isReal()||!blockedSet.size){_renderFeed5();return}
+ const keep=posts;
+ posts=keep.filter(p=>!blockedSet.has(p.authorUid));
+ _renderFeed5();posts=keep};
+const _renderFriends5=renderFriends;
+renderFriends=function(){
+ _renderFriends5();
+ if(!isReal())return;
+ /* زر قائمة لكل شخص مقترح/طالب صداقة + إخفاء المحظور */
+ document.querySelectorAll('#suggest .req,#requests .req').forEach(card=>{
+  const btn=card.querySelector('[onclick*="TW.sendReq"],[onclick*="TW.openRealChat"],[onclick*="TW.acceptReq"]');
+  let uid=null;
+  card.querySelectorAll('[onclick]').forEach(b=>{
+   const m=(b.getAttribute('onclick')||'').match(/TW\.(?:sendReq|openRealChat)\('([^']+)'\)/);
+   if(m)uid=m[1]});
+  if(!uid)return;
+  if(blockedSet.has(uid)){card.style.display='none';return}
+  if(card.querySelector('.minimenu'))return;
+  const name=(card.querySelector('.nm')||{}).textContent||'مستخدم';
+  const mb=document.createElement('button');mb.className='minimenu';
+  mb.textContent='•••';mb.title='بلاغ أو حظر أو كتم';
+  mb.onclick=()=>openUserMenu(uid,name.trim());
+  card.appendChild(mb)})};
+const _renderChats5=renderChats;
+renderChats=function(){
+ _renderChats5();
+ if(!isReal())return;
+ document.querySelectorAll('#chatlist .chatrow').forEach(row=>{
+  const m=(row.getAttribute('onclick')||'').match(/TW\.openRealChat\('([^']+)'\)/);
+  if(!m)return;const uid=m[1];
+  if(blockedSet.has(uid)){row.style.display='none';return}
+  if(mutedSet.has(uid)){
+   const b=row.querySelector('b');
+   if(b&&!b.textContent.includes('🔕'))b.textContent+=' 🔕'}})};
+const _renderNotifs5=renderNotifs;
+renderNotifs=function(){
+ if(!isReal()||!blockedSet.size){_renderNotifs5();return}
+ const keep=notifs;
+ notifs=keep.filter(n=>!blockedSet.has(n.from));
+ _renderNotifs5();notifs=keep};
+const _renderStories5=renderStories;
+renderStories=function(){
+ if(!isReal()||!blockedSet.size){_renderStories5();return}
+ const keep=stories;
+ stories=keep.filter(s=>!blockedSet.has(s.authorUid));
+ _renderStories5();stories=keep};
+const _renderMarket5=renderMarket;
+renderMarket=function(){
+ if(!isReal()||!blockedSet.size||typeof realProducts==='undefined'){
+  _renderMarket5();return}
+ const keep=realProducts;
+ realProducts=keep.filter(p=>!blockedSet.has(p.sellerUid));
+ _renderMarket5();realProducts=keep};
+/* إخفاء مجموعات/صفحات/ريلز المحظورين من قوائمها (DOM) */
+function hideBlockedCards(){
+ if(!isReal()||!blockedSet.size)return;
+ const gOwner={};discGroups.forEach(g=>gOwner[g.id]=g.ownerUid);
+ const pOwner={};discPages.forEach(g=>pOwner[g.id]=g.ownerUid);
+ document.querySelectorAll('#grouplist .listcard,#pagelist .listcard')
+  .forEach(card=>{
+   const m=card.innerHTML.match(/openDetail\('(groups|pages)','([^']+)'\)/);
+   if(!m)return;
+   const owner=m[1]==='groups'?gOwner[m[2]]:pOwner[m[2]];
+   if(owner&&blockedSet.has(owner))card.style.display='none'});
+ const rAuthor={};discReels.forEach(r=>rAuthor[r.id]=r.authorUid);
+ document.querySelectorAll('#reels .reel').forEach(el=>{
+  const a=rAuthor[el.dataset.reel];
+  if(a&&blockedSet.has(a))el.style.display='none'})}
+const _renderGP5=renderGroupsPages;
+renderGroupsPages=function(){_renderGP5();hideBlockedCards()};
+const _renderReels5=renderReels;
+renderReels=function(){_renderReels5();hideBlockedCards();addReelReportBtns()};
+function addReelReportBtns(){
+ if(!isReal())return;
+ document.querySelectorAll('#reels .reel').forEach(el=>{
+  const act=el.querySelector('.ract');
+  if(!act||act.querySelector('.reelreport'))return;
+  const id=el.dataset.reel;
+  const r=discReels.find(x=>x.id===id);
+  if(r&&r.authorUid===TW.uid)return;
+  const d=document.createElement('div');d.className='reelreport';
+  d.innerHTML=`<button onclick="reportReelById('${id}')">🚩</button>بلاغ`;
+  act.appendChild(d)})}
+window.reportReelById=function(id){
+ const r=discReels.find(x=>x.id===id);
+ openReport('reel',id,r?r.authorUid:'',(r&&r.caption)||'ريل',['reels',id])};
+
+/* خيارات المنشور: بلاغ + حظر صاحب المنشور */
+const _postMenu5=postMenu;
+postMenu=function(id){
+ _postMenu5(id);
+ if(!isReal())return;
+ const p=findPost(id);
+ if(!p||!p.authorUid||p.authorUid===TW.uid)return;
+ const body=document.getElementById('postoptsbody');
+ if(!body||body.querySelector('.rep5'))return;
+ const opt=(ic,tx,fn)=>`<button class="opt rep5" onclick="${fn}"><span class="mi">${ic}</span>${tx}</button>`;
+ body.insertAdjacentHTML('beforeend',
+  opt('🚩','إبلاغ عن المنشور',
+   `closeModal('postopts');openReport('post','${id}','${p.authorUid}','${q5((p.text||'').slice(0,120))}',['posts','${id}'])`)+
+  opt('🚫','حظر '+esc5(p.name),
+   `closeModal('postopts');blockUser('${p.authorUid}','${q5(p.name)}')`))};
+/* بلاغ على التعليقات (منشورات رئيسية ومجموعات وصفحات) */
+const _postHTML5=postHTML;
+postHTML=function(p){
+ let h=_postHTML5(p);
+ if(!isReal()||!p.comments||!p.comments.length)return h;
+ p.comments.forEach(c=>{
+  if(!c.id||!c.authorUid||c.authorUid===TW.uid)return;
+  const needle='<b>'+esc(c.n)+'</b>'+esc(c.t)+'</div>';
+  if(h.includes(needle))
+   h=h.replace(needle,'<b>'+esc(c.n)+'</b>'+esc(c.t)+
+    ` <button class="minimenu" title="إبلاغ عن التعليق" onclick="openReport('comment','${c.id}','${c.authorUid}','${q5(String(c.t).slice(0,120))}',['posts','${p.id}','comments','${c.id}'])">🚩</button></div>`)});
+ return h};
+
+/* ===== أدوات الشات: كتم + بلاغ/حظر الطرف + بلاغ رسالة ===== */
+function updateChatTools(){
+ const head=document.querySelector('.chathead');
+ if(!head)return;
+ let tools=document.getElementById('chattools5');
+ if(!tools){
+  tools=document.createElement('span');tools.id='chattools5';
+  tools.style.cssText='display:flex;gap:2px';
+  tools.innerHTML=
+   `<button class="icbtn" id="chatmute5" style="background:none" title="كتم الإشعارات">🔕</button>
+    <button class="icbtn" id="chatmenu5" style="background:none" title="بلاغ أو حظر">•••</button>`;
+  head.appendChild(tools);
+  document.getElementById('chatmute5').onclick=()=>{
+   if(window.TW&&TW.peerUid)toggleMutePeer(TW.peerUid,TW.peerName)};
+  document.getElementById('chatmenu5').onclick=()=>{
+   if(window.TW&&TW.peerUid)openUserMenu(TW.peerUid,TW.peerName)}}
+ const mb=document.getElementById('chatmute5');
+ if(mb&&window.TW&&TW.peerUid)
+  mb.textContent=mutedSet.has(TW.peerUid)?'🔔':'🔕';
+ tools.style.display=(isReal()&&window.TW&&TW.peerUid)?'flex':'none'}
+/* بلاغ على رسالة: اضغط مطولًا/نقرتين على الفقاعة */
+document.addEventListener('dblclick',e=>{
+ const bub=e.target.closest&&e.target.closest('#msgs .bub.them');
+ if(!bub||!isReal()||!(window.TW&&TW.peerUid))return;
+ openReport('message',TW.chatId||'',TW.peerUid,
+  bub.textContent.trim().slice(0,200),null)});
+
+/* ===== اكتشاف حقيقي ===== */
+const trendScore=p=>(p.likes||0)+(p.comments?p.comments.length:0)*2+(p.shares||0)*3;
+function personCard(u){
+ const friends=(window.TW&&TW.friends)||new Set();
+ const pending=(window.TW&&TW.pendingOut)||new Set();
+ return `<div class="req"><img src="${avOf(u.name,u.photo)}" alt="">
+ <div class="info"><div class="nm">${esc5(u.name||'مستخدم')}</div>
+ <div class="mutual">${esc5(userSub(u))}</div>
+ <div class="rbtns">${friends.has(u.uid)
+  ?'<button class="del" disabled>صديقك ✓</button>'
+  :pending.has(u.uid)?'<button class="del" disabled>تم إرسال الطلب ✓</button>'
+  :`<button class="confirm" onclick="TW.sendReq('${u.uid}')">إضافة صديق</button>`}
+ <button class="del" onclick="TW.openRealChat('${u.uid}')">مراسلة</button></div></div>
+ <button class="minimenu" title="بلاغ أو حظر أو كتم"
+  onclick="openUserMenu('${u.uid}','${q5(u.name||'')}')">•••</button></div>`}
+function gpCard5(kind,g){
+ const joined=kind==='groups'
+  ?(g.members||[]).includes(TW.uid):(g.followers||[]).includes(TW.uid);
+ const n=kind==='groups'
+  ?(g.memberCount!=null?g.memberCount:(g.members||[]).length)
+  :(g.followerCount!=null?g.followerCount:(g.followers||[]).length);
+ return `<div class="listcard">
+ <img src="${g.img||letterAvatar(g.name)}" alt="" onclick="openDetail('${kind}','${g.id}')">
+ <div class="info" onclick="openDetail('${kind}','${g.id}')">
+ <div class="nm">${esc5(g.name)}</div>
+ <div class="sub">${kind==='groups'?'مجموعة عامة · '+n+' عضو':'صفحة · '+n+' متابِع'}${g.desc?' · '+esc5(g.desc):''}</div></div>
+ ${g.ownerUid===TW.uid?'<span class="joinbtn on">بتاعتك 👑</span>'
+  :`<button class="joinbtn ${joined?'on':''}" onclick="toggleJoin('${kind}','${g.id}')">
+   ${kind==='groups'?(joined?'عضو ✓':'انضمام'):(joined?'متابَع ✓':'متابعة')}</button>`}
+ </div>`}
+window.renderDiscover=function(){
+ const box=document.getElementById('discbody');if(!box)return;
+ const q=(document.getElementById('discq')||{}).value||'';
+ const query=q.trim();
+ if(!isReal()){
+  /* تجريبي: نفس البيانات الوهمية الموسومة بالشريط الأصفر، لا تختلط بالحقيقي */
+  let h='<div class="card"><h2 class="sec" style="font-size:19px">👥 أشخاص مقترحون (تجريبي)</h2></div>';
+  h+=suggest.filter(r=>!query||r.n.includes(query)).map((r,i)=>
+   `<div class="req"><img src="${avOf(r.n)}" alt=""><div class="info">
+    <div class="nm">${esc5(r.n)}</div><div class="mutual">${esc5(r.m)}</div>
+    <div class="rbtns"><button class="confirm" onclick="sugAct(${i},1)">إضافة صديق</button>
+    <button class="del" onclick="openChat('${esc5(r.n)}')">مراسلة</button></div></div></div>`).join('')
+   ||emptyHTML('👥','مفيش اقتراحات','جرّب بحث تاني.');
+  const tp=allPosts().filter(p=>!query||p.text.includes(query)||p.name.includes(query))
+   .slice().sort((a,b)=>trendScore(b)-trendScore(a)).slice(0,10);
+  h+='<div class="card"><h2 class="sec" style="font-size:19px">🔥 منشورات رائجة (تجريبي)</h2></div>';
+  h+=tp.length?tp.map(postHTML).join('')
+   :emptyHTML('🔥','مفيش منشورات','جرّب بحث تاني.');
+  h+='<div class="card"><h2 class="sec" style="font-size:19px">👨‍👩‍👧 مجموعات وصفحات (تجريبي)</h2></div>';
+  h+=listHTML(groups.filter(g=>!query||g.n.includes(query)),'groups');
+  h+=listHTML(pages.filter(g=>!query||g.n.includes(query)),'pages');
+  box.innerHTML=h;return}
+ const friends=(window.TW&&TW.friends)||new Set();
+ const people=((window.TW&&TW.users)||[])
+  .filter(u=>!u.banned&&!blockedSet.has(u.uid))
+  .filter(u=>!query||(u.name||'').includes(query)||(u.city||'').includes(query))
+  .sort((a,b)=>(friends.has(a.uid)?1:0)-(friends.has(b.uid)?1:0));
+ const suggPeople=query?people:people.filter(u=>!friends.has(u.uid));
+ const trendPosts=posts
+  .filter(p=>!blockedSet.has(p.authorUid))
+  .filter(p=>!p.privacy||p.privacy==='public'||p.authorUid===TW.uid||
+   (p.privacy==='friends'&&friends.has(p.authorUid)))
+  .filter(p=>!query||(p.text||'').includes(query)||(p.name||'').includes(query))
+  .slice().sort((a,b)=>trendScore(b)-trendScore(a)).slice(0,10);
+ const trendReels=discReels
+  .filter(r=>!blockedSet.has(r.authorUid))
+  .filter(r=>!query||(r.caption||'').includes(query)||
+   (r.authorName||'').includes(query))
+  .slice().sort((a,b)=>((b.likesCount||0)+(b.commentsCount||0)*2)-
+   ((a.likesCount||0)+(a.commentsCount||0)*2)).slice(0,10);
+ const suggGroups=discGroups
+  .filter(g=>!blockedSet.has(g.ownerUid))
+  .filter(g=>!query||g.name.includes(query)||(g.desc||'').includes(query))
+  .slice().sort((a,b)=>(b.memberCount||0)-(a.memberCount||0));
+ const suggPages=discPages
+  .filter(g=>!blockedSet.has(g.ownerUid))
+  .filter(g=>!query||g.name.includes(query)||(g.desc||'').includes(query))
+  .slice().sort((a,b)=>(b.followerCount||0)-(a.followerCount||0));
+ let h='';
+ h+='<div class="card"><h2 class="sec" style="font-size:19px">👥 '+
+  (query?'أشخاص':'أشخاص مقترحون')+'</h2></div>';
+ h+=suggPeople.length?suggPeople.slice(0,20).map(personCard).join('')
+  :emptyHTML('🌱',query?'مفيش أشخاص بالاسم ده':'لسه مفيش اقتراحات',
+   query?'جرّب اسم تاني، أو ادعُ صاحبك يسجل على ونَس.'
+        :'كل المسجلين بقوا أصحابك أو لسه مفيش مستخدمين تانيين. ادعُ أصحابك ينضموا.',
+   '✉️ ادعُ صديقًا بنسخ الرابط','copyInvite()');
+ h+='<div class="card"><h2 class="sec" style="font-size:19px">🔥 منشورات رائجة</h2></div>';
+ h+=trendPosts.length?trendPosts.map(postHTML).join('')
+  :emptyHTML('🔥','لسه مفيش منشورات رائجة',
+   'الرائج بيترتب بالتفاعل الحقيقي: إعجاب وتعليق ومشاركة. انشر أول منشور وادعُ أصحابك.',
+   '✏️ انشر منشورًا',"show('home');openComposer()");
+ h+='<div class="card"><h2 class="sec" style="font-size:19px">🎬 ريلز رائجة</h2></div>';
+ h+=trendReels.length?trendReels.map(r=>`<div class="listcard">
+  <div style="width:74px;height:74px;border-radius:13px;background:#000;color:#fff;display:grid;place-items:center;font-size:30px;flex:none"
+   onclick="show('video')">🎬</div>
+  <div class="info" onclick="show('video')">
+  <div class="nm">${esc5(r.authorName||'مستخدم')}</div>
+  <div class="sub">${esc5(r.caption||'ريل على ونَس')} · ❤️ ${r.likesCount||0} · 💬 ${r.commentsCount||0}</div></div>
+  <button class="joinbtn" onclick="show('video')">شاهد</button>
+  ${r.authorUid!==TW.uid?`<button class="minimenu" title="إبلاغ عن الريل"
+   onclick="reportReelById('${r.id}')">🚩</button>`:''}</div>`).join('')
+  :emptyHTML('🎬','لسه مفيش ريلز رائجة',
+   'انشر أول ريل على ونَس وخليه يتصدر الاكتشاف.',
+   '🎬 انشر ريل',"show('video');openReelUpload()");
+ h+='<div class="card"><h2 class="sec" style="font-size:19px">👨‍👩‍👧 مجموعات مقترحة</h2></div>';
+ h+=suggGroups.length?suggGroups.slice(0,15).map(g=>gpCard5('groups',g)).join('')
+  :emptyHTML('👨‍👩‍👧','لسه مفيش مجموعات','اعمل أول مجموعة وادعُ أصحابك ينضموا.',
+   '➕ إنشاء مجموعة',"openCreateGP('groups')");
+ h+='<div class="card"><h2 class="sec" style="font-size:19px">🚩 صفحات مقترحة</h2></div>';
+ h+=suggPages.length?suggPages.slice(0,15).map(g=>gpCard5('pages',g)).join('')
+  :emptyHTML('🚩','لسه مفيش صفحات','اعمل صفحة لشغلك أو نشاطك والناس تتابعها.',
+   '➕ إنشاء صفحة',"openCreateGP('pages')");
+ box.innerHTML=h};
+
+/* ===== إعدادات: إشعارات + محظورون + مكتومون ===== */
+const _renderSettings5=renderSettings;
+renderSettings=function(){
+ _renderSettings5();
+ const box=document.getElementById('settingslist');if(!box)return;
+ const perm=notifPermission();
+ const permTxt=perm==='granted'?'مفعّلة ✓'
+  :perm==='denied'?'مقفولة من المتصفح/التطبيق، فعّلها من إعداداته'
+  :perm==='unsupported'?'مش مدعومة على الجهاز ده'
+  :'لسه ما اتفعّلتش';
+ let h=`<div class="notifcard"><h2 class="sec" style="font-size:19px">🔔 إشعارات ونَس</h2>
+ <p>الحالة: <b>${permTxt}</b><br>
+ الإشعارات بتوصلك والموقع أو التطبيق مفتوح أو في الخلفية القريبة:
+ رسائل ومكالمات واردة وإشعارات جديدة، والضغط عليها بيفتح المكان الصح.
+ والتطبيق مقفول تمامًا الإشعارات محتاجة خادم إرسال (FCM) لسه مش مفعّل على ونَس،
+ فمش هنوعدك بيها دلوقتي.</p>
+ ${perm!=='granted'?'<button class="bigbtn" onclick="enableNotifs()">تفعيل الإشعارات 🔔</button>'
+  :'<button class="bigbtn" style="background:#42b883" onclick="testNotif5()">جرّب إشعارًا تجريبيًا</button>'}
+ </div>`;
+ if(isReal()){
+  const nameOf=uid=>{const u=(TW.allUsers||[]).find(x=>x.uid===uid);
+   return u?u.name:'مستخدم'};
+  h+='<div class="card"><h2 class="sec" style="font-size:19px">🚫 المحظورون ('+
+   blockedSet.size+')</h2></div>';
+  h+=blockedSet.size?[...blockedSet].map(uid=>`<div class="memberrow">
+   <b style="flex:1">${esc5(nameOf(uid))}</b>
+   <button class="smallbtn confirm" onclick="unblockUser('${uid}','${q5(nameOf(uid))}')">إلغاء الحظر</button></div>`).join('')
+   :'<div class="empty">مفيش حد محظور. الحظر من ••• على أي منشور أو شخص.</div>';
+  h+='<div class="card"><h2 class="sec" style="font-size:19px">🔕 محادثات مكتومة ('+
+   mutedSet.size+')</h2></div>';
+  h+=mutedSet.size?[...mutedSet].map(uid=>`<div class="memberrow">
+   <b style="flex:1">${esc5(nameOf(uid))}</b>
+   <button class="smallbtn confirm" onclick="toggleMutePeer('${uid}','${q5(nameOf(uid))}')">إلغاء الكتم</button></div>`).join('')
+   :'<div class="empty">مفيش محادثات مكتومة. الكتم من زر 🔕 جوه المحادثة.</div>'}
+ box.insertAdjacentHTML('beforeend',h)};
+window.testNotif5=function(){
+ if(showSystemNotif('ونَس 🔔','ده إشعار تجريبي، إشعارات ونَس شغالة ✓','notifs'))
+  toast('اتبعت إشعار تجريبي 🔔');
+ else toast('الإشعارات مش مفعّلة على الجهاز ده 🔔')};
+
+/* ===== لوحة إدارة: بلاغات ===== */
+const _renderAdmin5=renderAdmin;
+renderAdmin=function(){
+ _renderAdmin5();
+ if(!(isReal()&&window.TW&&TW.isAdmin))return;
+ const host=document.getElementById('s-admin');if(!host)return;
+ let sec=document.getElementById('adminreports');
+ if(!sec){sec=document.createElement('div');sec.id='adminreports';
+  host.appendChild(sec)}
+ const typeAr={post:'منشور',comment:'تعليق',reel:'ريل',user:'مستخدم',
+  message:'رسالة',grouppost:'منشور مجموعة',pagepost:'منشور صفحة'};
+ const open=adminReports.filter(r=>r.status!=='resolved');
+ sec.innerHTML='<div class="card"><h2 class="sec" style="font-size:19px">🚩 البلاغات ('+
+  open.length+' مفتوح)</h2></div>'+
+  (adminReports.length?adminReports.map(r=>`<div class="adrow">
+   <div class="info"><b>${typeAr[r.targetType]||r.targetType} · ${esc5(r.reason||'')}</b>
+   <span class="repstatus ${r.status==='resolved'?'done':''}">${r.status==='resolved'?'اتحل ✓':'مفتوح'}</span>
+   <small>من ${esc5(r.reporterName||'مستخدم')}${r.note?' · '+esc5(r.note):''}</small>
+   <small>«${esc5((r.targetText||'').slice(0,120))}»</small></div>
+   <div style="display:grid;gap:7px">
+   ${r.status!=='resolved'?`<button class="smallbtn confirm" onclick="resolveReport('${r.id}')">تعليم كمحلول ✓</button>`:''}
+   ${Array.isArray(r.path)&&r.path.length?`<button class="smallbtn danger" onclick="adminDeleteReported('${r.id}')">حذف المحتوى</button>`:''}
+   ${r.targetUid?`<button class="smallbtn danger" onclick="adminBan('${r.targetUid}')">حظر المستخدم</button>`:''}
+   </div></div>`).join('')
+  :emptyHTML('🚩','مفيش بلاغات','بلاغات المستخدمين هتظهر هنا لمراجعتها.'))};
+window.resolveReport=async function(id){
+ const A=A5();try{
+  await A.updateDoc(A.doc(A.db,'reports',id),
+   {status:'resolved',resolvedBy:TW.uid,resolvedAt:A.serverTimestamp()});
+  toast('اتعلم البلاغ كمحلول ✓');
+ }catch(e){toast('ما قدرناش نحدّث البلاغ، راجع القواعد')}};
+window.adminDeleteReported=function(id){
+ const r=adminReports.find(x=>x.id===id);
+ if(!r||!Array.isArray(r.path)||!r.path.length)return;
+ const doIt=async()=>{
+  const A=A5();
+  try{
+   /* ريل/منشور: احذف التعليقات والأجزاء الأول */
+   if(r.path.length===2&&(r.path[0]==='reels'||r.path[0]==='posts')){
+    for(const sub of(r.path[0]==='reels'?['chunks','comments']:['comments'])){
+     try{const s=await A.getDocs(A.collection(A.db,...r.path,sub));
+      for(const d of s.docs)await A.deleteDoc(d.ref)}catch(e){}}}
+   await A.deleteDoc(A.doc(A.db,...r.path));
+   await A.updateDoc(A.doc(A.db,'reports',id),
+    {status:'resolved',resolvedBy:TW.uid,resolvedAt:A.serverTimestamp()})
+    .catch(()=>{});
+   toast('اتحذف المحتوى المبلّغ واتقفل البلاغ 🗑️');
+  }catch(e){console.warn(e);toast('ما اتحذفش المحتوى، راجع القواعد')}};
+ if(window.askConfirm)askConfirm('حذف المحتوى المبلّغ؟',
+  'المحتوى هيتحذف نهائيًا من عند كل الناس والبلاغ هيتقفل.',doIt);
+ else doIt()};
+
+/* ===== منع مراسلة/اتصال/طلب صداقة مع محظور من الواجهة ===== */
+function guardTW5(){
+ if(!window.TW||TW.__p5guard)return;
+ TW.__p5guard=true;
+ const _open=TW.openRealChat;
+ TW.openRealChat=function(uid){
+  if(blockedSet.has(uid)){
+   toast('أنت حاظر المستخدم ده 🚫 ارفع الحظر من الإعدادات لو عايز تراسله');return}
+  const r=_open(uid);setTimeout(updateChatTools,60);return r};
+ const _sendReq=TW.sendReq;
+ if(_sendReq)TW.sendReq=function(uid){
+  if(blockedSet.has(uid)){toast('أنت حاظر المستخدم ده 🚫');return}
+  return _sendReq(uid)}};
+guardTW5();
+/* منع بدء مكالمة لمحظور */
+if(window.callPeer){
+ const _callPeer5=callPeer;
+ callPeer=function(uid,name,video){
+  if(isReal()&&blockedSet.has(uid)){
+   toast('أنت حاظر '+name+' 🚫 مش هتقدر تتصل بيه');return}
+  return _callPeer5(uid,name,video)}}
+/* رفض مكالمة محظور واردة + إشعار نظام بالمكالمة */
+async function declineBlockedCall(id){
+ const A=A5();if(!A)return;
+ try{await A.updateDoc(A.doc(A.db,'calls',id),
+  {status:'rejected',rejectedAt:A.serverTimestamp()})}catch(e){}}
+function watchCalls5(){
+ const A=A5();if(!A||!TW.online)return;
+ let base=null;
+ A.onSnapshot(A.query(A.collection(A.db,'calls'),
+   A.where('callee','==',TW.uid),A.where('status','==','ringing')),
+  s=>{
+   if(base===null){base=true;
+    s.docs.forEach(d=>{const c=d.data();
+     if(blockedSet.has(c.caller))declineBlockedCall(d.id)});
+    return}
+   s.docChanges().forEach(ch=>{
+    if(ch.type!=='added')return;
+    const c=ch.doc.data();
+    if(blockedSet.has(c.caller)){declineBlockedCall(ch.doc.id);return}
+    if(!c.offer)return;
+    if(!blockedSet.has(c.caller)) /* كتم المحادثة لا يكتم رنين المكالمة */
+     showSystemNotif('📞 '+(c.callerName||'مكالمة واردة'),
+      'مكالمة '+(c.kind||'صوتية')+' واردة على ونَس',
+      'notifs','wanas-call-'+ch.doc.id)})},
+  e=>console.warn('calls5 listener',e))}
+
+/* ===== مستمع إشعارات: إشعار نظام للجديد ===== */
+function watchNotifs5(){
+ const A=A5();if(!A||!TW.online)return;
+ let base=null;
+ A.onSnapshot(A.query(A.collection(A.db,'notifications'),
+   A.where('to','==',TW.uid),A.orderBy('createdAt','desc'),A.limit(40)),
+  s=>{
+   if(base===null){base=true;return}
+   s.docChanges().forEach(ch=>{
+    if(ch.type!=='added')return;
+    const n=ch.doc.data();
+    if(n.read||n.type==='call')return;
+    if(!shouldSystemNotify(n.from,n.go))return;
+    showSystemNotif(n.fromName||'ونَس',
+     n.text||'عندك إشعار جديد على ونَس',n.go||'notifs',
+     'wanas-notif-'+ch.doc.id)})},
+  e=>console.warn('notifs5 listener',e))}
+
+/* ===== بيانات الاكتشاف + التفضيلات + بلاغات الإدارة ===== */
+function watchDiscData(){
+ const A=A5();if(!A||!TW.online)return;
+ A.onSnapshot(A.query(A.collection(A.db,'groups'),
+   A.orderBy('memberCount','desc'),A.limit(60)),
+  s=>{discGroups=s.docs.map(d=>({id:d.id,...d.data()}));
+   renderDiscover();hideBlockedCards()},
+  e=>console.warn('disc groups',e));
+ A.onSnapshot(A.query(A.collection(A.db,'pages'),
+   A.orderBy('followerCount','desc'),A.limit(60)),
+  s=>{discPages=s.docs.map(d=>({id:d.id,...d.data()}));
+   renderDiscover();hideBlockedCards()},
+  e=>console.warn('disc pages',e));
+ A.onSnapshot(A.query(A.collection(A.db,'reels'),
+   A.orderBy('createdAt','desc'),A.limit(60)),
+  s=>{discReels=s.docs.map(d=>({id:d.id,...d.data()}));
+   renderDiscover();addReelReportBtns();hideBlockedCards()},
+  e=>console.warn('disc reels',e))}
+function watchPrefs(){
+ const A=A5();if(!A||!TW.online)return;
+ A.onSnapshot(A.doc(A.db,'users',TW.uid,'private','prefs'),
+  d=>{
+   const v=d.exists()?d.data():{};
+   const nb=new Set(Array.isArray(v.blockedUsers)?v.blockedUsers:[]);
+   const nm=new Set(Array.isArray(v.mutedChats)?v.mutedChats:[]);
+   const changed=nb.size!==blockedSet.size||nm.size!==mutedSet.size||
+    [...nb].some(x=>!blockedSet.has(x))||[...nm].some(x=>!mutedSet.has(x));
+   blockedSet=nb;mutedSet=nm;
+   if(changed)rerenderAll5();else updateChatTools()},
+  e=>console.warn('prefs listener',e))}
+function watchReports(){
+ const A=A5();if(!A||!TW.online||!TW.isAdmin)return;
+ A.onSnapshot(A.query(A.collection(A.db,'reports'),
+   A.orderBy('createdAt','desc'),A.limit(100)),
+  s=>{adminReports=s.docs.map(d=>({id:d.id,...d.data()}));
+   renderAdmin()},
+  e=>console.warn('reports listener',e))}
+
+function startPhase5(){
+ if(phase5Started||!(window.TW&&TW.online))return;
+ phase5Started=true;
+ guardTW5();
+ watchPrefs();watchDiscData();watchNotifs5();watchCalls5();
+ /* بلاغات الإدارة بعد معرفة isAdmin */
+ let tries=0;
+ const iv=setInterval(()=>{
+  if(window.TW&&TW.isAdmin){clearInterval(iv);watchReports()}
+  else if(++tries>20)clearInterval(iv)},700);
+ setTimeout(maybeNotifPrompt,2500);
+ setTimeout(()=>{rerenderAll5()},400)}
+const _onOnline5=window.TW?TW.onOnline:null;
+if(window.TW)TW.onOnline=function(){
+ if(_onOnline5)_onOnline5();
+ phase5Started=false;startPhase5()};
+if(window.TW&&TW.online)startPhase5();
+
+/* تنقّل: ارسم الاكتشاف عند فتحه + أدوات الشات */
+const _show5=show;
+show=function(s){
+ _show5(s);
+ if(s==='discover')renderDiscover();
+ if(s==='settings')renderSettings();
+ updateChatTools()};
+const _renderAll5=renderAll;
+renderAll=function(){
+ _renderAll5();
+ try{renderDiscover()}catch(e){}
+ updateChatTools()};
+renderDiscover();
 })();
 
 </script>
