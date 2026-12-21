@@ -5545,7 +5545,8 @@ st.textContent=
 '.aiactions10 button{border:1.5px solid #1877f2;color:#1877f2;background:transparent;'+
 'border-radius:16px;padding:6px 13px;font-weight:900;font-size:13.5px;cursor:pointer}'+
 '.aiactions10 button.cont10{background:#1877f2;color:#fff}'+
-'.toast{max-width:88vw;border-radius:16px;line-height:1.65;padding:12px 16px;font-size:15px}'+
+'.toast{max-width:88vw;border-radius:16px;line-height:1.65;padding:12px 16px;font-size:15px;'+
+'bottom:auto;top:calc(env(safe-area-inset-top,0px) + 12px);pointer-events:none;z-index:300}'+
 '.aicursor10{display:inline-block;width:8px;height:17px;background:#1877f2;vertical-align:-3px;'+
 'margin-inline-start:3px;animation:aipulse .8s infinite}';
 document.head.appendChild(st);
@@ -5801,6 +5802,83 @@ window.waneesContinue10=async function(){
  try{await reply10('',idx)}catch(e){console.warn('continue',e)}
  busy10=false;streamIdx10=-1;renderMsgs10(false)};
 window.waneesStop10=function(){stop10=true};
+
+
+/* ===== صورة منشور: توليد أو بطاقة مصممة تلقائيًا دون توقف ===== */
+function localCard10(desc){
+ const cv=document.createElement('canvas');cv.width=1080;cv.height=1080;
+ const x=cv.getContext('2d');
+ const g=x.createLinearGradient(0,0,1080,1080);
+ g.addColorStop(0,'#1877f2');g.addColorStop(.6,'#0a5dc2');g.addColorStop(1,'#7b3fe4');
+ x.fillStyle=g;x.fillRect(0,0,1080,1080);
+ x.fillStyle='rgba(255,255,255,.14)';
+ [[160,180,150],[930,240,110],[850,900,180],[180,930,90]].forEach(c=>{
+  x.beginPath();x.arc(c[0],c[1],c[2],0,7);x.fill()});
+ x.fillStyle='#fff';x.textAlign='center';
+ x.font='900 64px Tahoma,Arial';x.fillText('ونَس',540,150);
+ x.font='800 54px Tahoma,Arial';
+ const words=String(desc).split(/\s+/);let lines=[],line='';
+ words.forEach(w=>{if((line+' '+w).length>26){lines.push(line);line=w}
+  else line=line?line+' '+w:w});
+ if(line)lines.push(line);
+ lines.slice(0,7).forEach((l,i)=>x.fillText(l,540,420+i*92));
+ x.font='700 36px Tahoma,Arial';x.fillStyle='rgba(255,255,255,.85)';
+ x.fillText('نتواصل .. نتشارك .. نكون أقرب',540,990);
+ return cv.toDataURL('image/jpeg',.88)}
+async function geminiImage10(desc){
+ const models=['gemini-2.5-flash-image','gemini-2.0-flash-preview-image-generation'];
+ let lastErr=null;
+ for(const model of models){
+  try{
+   const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+
+    model+':generateContent',{method:'POST',
+    headers:{'Content-Type':'application/json','x-goog-api-key':key10()},
+    body:JSON.stringify({contents:[{parts:[{text:
+     'Generate a warm, realistic social media post image, square format, no text, no watermark: '+desc}]}],
+     generationConfig:{responseModalities:['IMAGE','TEXT']}})});
+   let data=null;try{data=await r.json()}catch(e){}
+   if(!r.ok)throw new Error(r.status+' '+((data&&data.error&&data.error.message)||'image'));
+   const parts=(data.candidates&&data.candidates[0]&&data.candidates[0].content
+    &&data.candidates[0].content.parts)||[];
+   const img=parts.find(p=>p.inlineData&&p.inlineData.data);
+   if(!img)throw new Error('no image');
+   return 'data:'+(img.inlineData.mimeType||'image/png')+';base64,'+img.inlineData.data;
+  }catch(e){lastErr=e;console.warn('image model',model,e)}
+ }
+ throw lastErr||new Error('image failed')}
+window.waneesImageGo8=async function(){
+ const descEl=document.getElementById('img8desc');
+ const desc=descEl?descEl.value.trim():'';
+ const note=document.getElementById('img8note');
+ if(!desc){if(note)note.textContent='اوصف الصورة الأول، مثال: حصان عربي في مزرعة خضراء وقت الغروب.';
+  if(descEl)descEl.focus();return}
+ const btn=document.getElementById('img8go');
+ if(btn){btn.disabled=true;btn.textContent=key10()?'ونيس بيرسم صورتك… 🎨':'بنصمم بطاقتك… 🎨'}
+ let data='',generated=false;
+ if(key10()){
+  try{data=await geminiImage10(desc);generated=true}
+  catch(e){console.warn('wanees image fallback',e);data=localCard10(desc)}
+ }else data=localCard10(desc);
+ /* نفس متغيرات مرحلة 8 عبر نافذة الاستخدام: نحفظ في عناصر المودال */
+ window.__img10Data=data;window.__img10Desc=desc;
+ const prev=document.getElementById('img8prev');
+ if(prev){prev.src=data;prev.style.display='block'}
+ const use=document.getElementById('img8use'),dl=document.getElementById('img8dl');
+ if(use){use.style.display='block';use.onclick=function(){
+  closeModal('img8modal');openComposer(true);
+  try{pickImg=data}catch(e){}
+  try{uploadPreview('postupload',data,'🖼️ غيّر الصورة')}catch(e){}
+  const t=document.getElementById('posttext');
+  if(t&&!t.value.trim())t.value=desc;
+  toast('الصورة اتحطت في منشورك، راجعه وانشر ✓')}}
+ if(dl){dl.style.display='block';dl.onclick=function(){
+  const a=document.createElement('a');a.href=data;
+  a.download='wanas-post.jpg';a.click()}}
+ if(note)note.textContent=generated
+  ?'الصورة المولّدة جاهزة 🎨 تقدر تستخدمها في منشور أو تنزّلها.'
+  :(key10()?'التوليد ما كملش المرة دي، فجهزت لك بطاقة مصممة من وصفك على طول 🎨 تقدر تستخدمها أو تجرّب وصف تاني.'
+          :'بطاقة المنشور المصممة جاهزة 🎨 تقدر تستخدمها في منشور أو تنزّلها.');
+ if(btn){btn.disabled=false;btn.textContent='اعمل صورة تانية 🎨'}};
 
 /* إعادة رسم أي رسائل رسمها الكود القديم (موجز/لغة) بالفقرات والأزرار */
 function syncWanees10(){
