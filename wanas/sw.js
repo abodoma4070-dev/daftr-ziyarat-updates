@@ -2,7 +2,7 @@
    التخزين: هيكل التطبيق فقط، الشبكة أولًا للتنقّل حتى لا تعلق نسخة قديمة،
    ونسخة مخزنة احتياطيًا دون اتصال. إشعارات والتطبيق مقفول تحتاج خادم
    إرسال (functions/) غير مفعّل بعد؛ معالج push جاهز هنا ليوم تفعيله. */
-const CACHE = 'wanas-shell-v9';
+const CACHE = 'wanas-shell-v10';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE)

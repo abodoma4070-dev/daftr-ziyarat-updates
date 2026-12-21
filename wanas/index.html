@@ -21,7 +21,13 @@ body{background:#cfd8e3;color:#050505}
 html,body{width:100%;overflow-x:hidden}
 #app{width:100%}
 @media(max-width:1023px){#app{max-width:none!important;box-shadow:none}.sheet,.storyview,.callview{max-width:none!important}}
-svg.wic{width:1.18em;height:1.18em;max-width:48px;max-height:48px;flex:none;display:inline-block;vertical-align:-.24em}
+svg.wic{width:1.18em;height:1.18em;max-width:56px!important;max-height:56px!important;flex:none;display:inline-block;vertical-align:-.24em}
+.stories .wic{width:34px!important;height:34px!important}
+.storyhint{flex:none;width:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;color:#65676b;font-weight:800;font-size:15px;line-height:1.6;padding:10px}
+.storyhint small{font-weight:600;font-size:13px}
+.emptybox .eic{width:84px!important;height:84px!important;flex:none}
+.emptybox .eic .wic{width:42px!important;height:42px!important}
+.empty .wic{width:22px!important;height:22px!important}
 #app{max-width:480px;margin:0 auto;background:#f0f2f5;min-height:100vh;position:relative;box-shadow:0 0 28px #0003;overflow:hidden}
 button{border:0;cursor:pointer;font:inherit;background:none;color:inherit}
 input,textarea,select{font:inherit;outline:0}
@@ -627,7 +633,7 @@ const create=isReal()
  ?`<button class="story create" onclick="createStory()"><img src="${safeSrc(myAvatar())}" alt=""><span class="plus">+</span><span class="sname">إنشاء قصة</span></button>`
  :`<button class="story create" onclick="toast('إنشاء قصة في الوضع التجريبي قريبًا')"><img src="${safeSrc(myAvatar())}" alt=""><span class="plus">+</span><span class="sname">إنشاء قصة</span></button>`;
 const hint=(isReal()&&!stories.length)
- ?`<div style="flex:none;width:170px;display:grid;place-items:center;text-align:center;color:#65676b;font-weight:800;line-height:1.8;padding:10px">لسه مفيش قصص 📸<br><small style="font-weight:600">قصص أصحابك هتظهر هنا لمدة 24 ساعة</small></div>`:'';
+ ?`<div class="storyhint"><span>📸</span><span>لسه مفيش قصص</span><small>قصص أصحابك هتظهر هنا لمدة 24 ساعة</small></div>`:'';
 $('stories').innerHTML=create+hint+stories.map((s,i)=>`<button class="story" onclick="openStory(${i})">
 <img src="${safeSrc(s.img)}" alt=""><span class="sring"><img src="${safeSrc(avOf(s.n,s.photo))}" alt=""></span>
 <span class="sname">${esc(s.n)}</span></button>`).join('')}
