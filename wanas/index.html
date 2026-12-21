@@ -3886,8 +3886,15 @@ fixReelTexts6();
 (function(){
 const A7=()=>window.TW&&TW.api;
 const esc7=s=>esc(String(s==null?'':s));
-const AI_MODEL='gemini-2.5-flash';
-const AI_URL='https://generativelanguage.googleapis.com/v1beta/models/'+AI_MODEL+':generateContent';
+const AI_MODELS=['gemini-2.5-flash','gemini-2.5-flash-lite','gemini-2.0-flash','gemini-2.0-flash-lite','gemini-flash-latest'];
+let aiModel=AI_MODELS[0];
+const aiUrl7=m=>'https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent';
+/* تنظيف اللصق: اقتباسات ومسافات وأسطر وكلمات زائدة حوالين المفتاح */
+function cleanKey7(s){
+ const k=String(s||'');
+ const m=k.match(/AIza[0-9A-Za-z_-]{20,}|AQ\.[0-9A-Za-z_.-]{20,}/);
+ if(m)return m[0].replace(/\.+$/,'');
+ return k.replace(/[\s\u200B-\u200D\uFEFF"'`\u201C\u201D\u2018\u2019\u00AB\u00BB]/g,'')}
 const AI_SYS='أنت «ونيس»، مساعد ذكاء اصطناعي ودود داخل برنامج التواصل الاجتماعي العربي «ونَس». '+
  'رد بالعربية البسيطة القريبة من العامية المصرية ما لم يطلب المستخدم لغة أخرى. كن مختصرًا ومفيدًا وعمليًا. '+
  'لا تدّعِ أنك إنسان. لو السؤال طبي أو بيطري أو قانوني، قدّم معلومات عامة وذكّر بمراجعة مختص عند الحاجة.';
@@ -3984,17 +3991,20 @@ function renderWanees(){
  'onkeydown="if(event.key===\'Enter\')waneesSend()">'+
  '<button class="icbtn" aria-label="إرسال" style="background:#7b3fe4;color:#fff;width:48px;height:48px;flex:none;border-radius:50%" onclick="waneesSend()">➤</button></div>'+
  (linked
-  ?'<p style="padding:0 16px 18px;color:#65676b;line-height:1.8;font-size:13.5px">مفتاحك مربوط '+esc7(keyMask7())+' وخاص بيك. كلامك بيروح لجوجل للمعالجة، فبلاش أسرار.</p>'
+  ?'<p style="padding:0 16px 18px;color:#65676b;line-height:1.8;font-size:13.5px">مفتاحك مربوط '+esc7(keyMask7())+' على نموذج '+esc7(aiModel)+' وخاص بيك. كلامك بيروح لجوجل للمعالجة، فبلاش أسرار.</p>'
   :'<div style="padding:0 12px 18px">'+
    '<button class="bigbtn" style="background:#7b3fe4" onclick="waneesToggleLink()">⚡ عايز ذكاء أقوى؟ اربط Gemini مجانًا (اختياري)</button>'+
    '<div id="ailinkpanel" style="display:none;margin-top:12px">'+
-   '<div class="aistep"><b>1</b><span>اضغط الزر الأزرق واعمل مفتاح مجاني بحساب جوجل بتاعك.</span></div>'+
+   '<div class="aistep"><b>1</b><span>اضغط الزر الأزرق، وسجّل بحساب جوجل، واضغط <bdi>Get API key</bdi> ثم <bdi>Create API key</bdi>.</span></div>'+
    '<a class="ailink" href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener">🔑 افتح صفحة عمل المفتاح المجاني</a>'+
-   '<div class="aistep"><b>2</b><span>انسخ المفتاح والصقه هنا، وهنختبره ونحفظه تلقائيًا.</span></div>'+
-   '<input type="password" id="aikeyin" autocomplete="off" placeholder="الصق المفتاح هنا" '+
+   '<div class="aistep"><b>2</b><span>انسخ المفتاح <b>بزر النسخ</b> كاملًا والصقه هنا، وهنختبره ونحفظه تلقائيًا.</span></div>'+
+   '<p style="line-height:1.85;color:#b3261e;font-weight:800;margin:8px 0">⚠️ مهم: المفتاح من صفحة AI Studio دي بس. مفتاح Firebase اللي في إعدادات المشروع شكله شبهه لكنه مش هيشتغل هنا وهيقولك غلط.</p>'+
+   '<input type="password" id="aikeyin" autocomplete="off" placeholder="الصق المفتاح هنا" oninput="waneesKeyLen()" '+
    'style="width:100%;box-sizing:border-box;border:1.5px solid #ccd0d5;border-radius:12px;padding:14px;font-size:16px;margin:6px 0 10px;background:#fff;color:#050505">'+
+   '<div id="aikeylen"></div>'+
    '<button class="bigbtn" id="aikeybtn" onclick="waneesSaveKey()">اربط واختبر ✓</button>'+
-   '<p style="line-height:1.85;color:#b3261e;font-weight:700;margin-top:12px">⚠️ ده مفتاحك الشخصي: ما تشاركهوش مع أي حد. بيتحفظ في مكانك الخاص وتقدر تحذفه في أي وقت.</p>'+
+   '<div id="aikeydiag"></div>'+
+   '<p style="line-height:1.85;color:#b3261e;font-weight:700;margin-top:12px">⚠️ ده مفتاحك الشخصي: ما تشاركهوش مع أي حد، ولا حتى أمل. بيتحفظ في مكانك الخاص وتقدر تحذفه في أي وقت.</p>'+
    '</div></div>');
  if(!aiMsgs.length){
   const d=document.createElement('div');d.className='aimsg ai';
@@ -4038,13 +4048,35 @@ window.waneesSuggest=function(s){const i=document.getElementById('aiin');
 async function saveKey7(key){
  const A=A7();if(!A||!TW.online)return false;
  await A.setDoc(A.doc(A.db,'users',TW.uid,'private','prefs'),
-  {geminiKey:key,updatedAt:A.serverTimestamp()},{merge:true});
+  {geminiKey:key,geminiModel:key?aiModel:'',updatedAt:A.serverTimestamp()},{merge:true});
  return true}
+function showKeyDiag7(text,ok){
+ let d=document.getElementById('aikeydiag');
+ if(!d){const btn=document.getElementById('aikeybtn');if(!btn)return;
+  d=document.createElement('div');d.id='aikeydiag';btn.after(d)}
+ d.textContent=text;
+ d.style.cssText='margin-top:12px;padding:12px 14px;border-radius:12px;line-height:1.85;font-weight:700;'+
+  'overflow-wrap:anywhere;white-space:pre-wrap;background:'+(ok?'#e7f6ec':'#fdecea')+
+  ';color:'+(ok?'#137333':'#b3261e');
+ if(d.scrollIntoView)try{d.scrollIntoView({behavior:'smooth',block:'nearest'})}catch(e){}}
+function keyHint7(key){
+ const parts=['طول المفتاح اللي لصقته: '+key.length+' حرف (من غير ما نظهره).'];
+ if(key.length<35)parts.push('⚠️ المفتاح اللي لصقته قصير عن مفتاح Gemini الكامل، شكله اتنسخ ناقص. انسخه كاملًا بزر النسخ في AI Studio والصقه تاني.');
+ if(key&&!/^(AIza|AQ\.)/.test(key))parts.push('بداية المفتاح مش الشكل المعتاد لمفاتيح AI Studio، اتأكد إنه مش مفتاح Firebase من إعدادات المشروع.');
+ return parts.join('\n')}
+window.waneesKeyLen=function(){
+ const inp=document.getElementById('aikeyin'),d=document.getElementById('aikeylen');
+ if(!inp||!d)return;
+ const key=cleanKey7(inp.value);
+ d.textContent=key?keyHint7(key):'';
+ d.style.cssText='margin:2px 0 10px;line-height:1.8;font-weight:700;white-space:pre-wrap;overflow-wrap:anywhere;color:'+(key.length<35?'#b3261e':'#137333')};
 window.waneesSaveKey=async function(){
  const inp=document.getElementById('aikeyin'),btn=document.getElementById('aikeybtn');
- const key=(inp?inp.value:'').trim();
- if(key.length<20||/\s/.test(key)){toast('المفتاح شكله مش مظبوط، الصقه كامل من غير مسافات 🔑');return}
+ const key=cleanKey7(inp?inp.value:'');
+ if(inp&&key)inp.value=key;
+ if(key.length<20){showKeyDiag7('⚠️ اللي لصقته مش شكله مفتاح Gemini كامل.\n'+keyHint7(key)+'\nالمفتاح بييجي من aistudio.google.com ← Get API key ← Create API key، وانسخه بزر النسخ كاملًا. مهم: مفتاح Firebase من إعدادات المشروع مش هيشتغل هنا.',false);return}
  if(btn){btn.disabled=true;btn.textContent='بنختبر الاتصال بجوجل…'}
+ showKeyDiag7('بنختبر المفتاح مع جوجل دلوقتي…',true);
  try{
   const reply=await geminiCall7(key,[{role:'user',parts:[{text:'رد بكلمة واحدة: تمام'}]}],60);
   if(!reply)throw new Error('empty');
@@ -4054,8 +4086,8 @@ window.waneesSaveKey=async function(){
    toast('الاتصال شغال وونيس جاهز، بس المفتاح ما اتحفظش على الخادم — راجع نشر قواعد Firestore الجديدة')}
   renderWanees();try{renderSettings()}catch(e){}
  }catch(e){
-  toast(aiError7(e));
-  if(btn){btn.disabled=false;btn.textContent='اختبر الاتصال واحفظ ✓'}}};
+  showKeyDiag7(aiDiag7(e)+'\n'+keyHint7(key),false);
+  if(btn){btn.disabled=false;btn.textContent='اربط واختبر ✓'}}};
 window.waneesDeleteKey=async function(){
  const doIt=async()=>{
   aiKey='';aiMsgs=[];
@@ -4070,50 +4102,73 @@ function watchKey7(){
  const A=A7();if(!A||!TW.online)return;
  A.onSnapshot(A.doc(A.db,'users',TW.uid,'private','prefs'),
   d=>{const v=d.exists()?d.data():{};
-   const k=typeof v.geminiKey==='string'?v.geminiKey:'';
+   const k=typeof v.geminiKey==='string'?cleanKey7(v.geminiKey):'';
+   if(typeof v.geminiModel==='string'&&/^gemini-[a-z0-9.-]+$/.test(v.geminiModel))aiModel=v.geminiModel;
    if(k!==aiKey){aiKey=k;aiKeyLoaded=true;renderWanees();
     try{renderSettings()}catch(e){}}},
   e=>console.warn('ai key listener',e))}
 
 /* ===== استدعاء Gemini بمفتاح المستخدم ===== */
-function aiError7(e){
- const s=String(e&&e.message||e||'');
+function aiErr7(status,msg,model){
+ const e=new Error(status+' '+msg);e.status=status;e.googleMsg=msg;e.model=model;return e}
+function isModelErr7(e){
+ const s=String((e&&e.googleMsg)||(e&&e.message)||'');
+ return (e&&e.status===404)||(/model/i.test(s)&&/not found|NOT_FOUND|not supported|not available|unknown|invalid/i.test(s))}
+/* تشخيص ثابت وواضح: سبب جوجل الحقيقي + HTTP + رسالته، بالعربي */
+function aiDiag7(e){
+ const s=String((e&&e.googleMsg)||(e&&e.message)||e||'');
+ const http=e&&e.status?(' (HTTP '+e.status+')'):'';
+ const g=s&&!/^network/i.test(s)?('\nرد جوجل: '+s.slice(0,220)):'';
  if(/API_KEY_INVALID|API key not valid|invalid api key/i.test(s))
-  return 'المفتاح غلط أو اتلغى 🔑 راجع مفتاحك من Google AI Studio والصقه تاني';
- if(/quota|RESOURCE_EXHAUSTED|429/i.test(s))
-  return 'حصة الاستخدام المجانية خلصت دلوقتي ⏳ استنى شوية وجرّب تاني، أو راجع حدود مفتاحك عند جوجل';
- if(/PERMISSION_DENIED|403/i.test(s))
-  return 'جوجل رفض المفتاح 🚫 ممكن يكون مقيّد أو محتاج تفعيل Gemini API لمشروعه';
- if(/not found|404|model/i.test(s)&&/model/i.test(s))
-  return 'النموذج مش متاح لمفتاحك دلوقتي، جرّب بعد شوية';
+  return '❌ جوجل قال إن المفتاح نفسه غير صالح'+http+'. الأرجح: ده مفتاح Firebase من إعدادات المشروع (مش هيشتغل)، أو المفتاح اتلغى/اتنسخ ناقص. الحل: اعمل مفتاح جديد من aistudio.google.com ← Get API key ← Create API key وانسخه بزر النسخ كاملًا.'+g;
+ if(/quota|RESOURCE_EXHAUSTED/i.test(s)||(e&&e.status===429))
+  return '⏳ حصة الاستخدام المجانية للمفتاح خلصت دلوقتي'+http+'. استنى شوية وجرّب تاني، أو اعمل مفتاح جديد من AI Studio.'+g;
+ if(/PERMISSION_DENIED/i.test(s)||(e&&e.status===403))
+  return '🚫 جوجل رفض المفتاح لسبب صلاحيات'+http+'. الأرجح: المفتاح مقيّد (قيود موقع/تطبيق) أو Gemini API مش مفعّلة لمشروعه. الحل: اعمل مفتاح جديد من AI Studio من غير قيود.'+g;
+ if(isModelErr7(e))
+  return '❌ النماذج المتاحة مش شغالة مع مفتاحك'+http+'، وجرّبنا بدائل تلقائيًا وما نفعش. اعمل مفتاح جديد من AI Studio وجرّب تاني.'+g;
  if(/SAFETY|blocked/i.test(s))
-  return 'جوجل حجب الرد لأسباب أمان، جرّب صياغة تانية';
- if(/Failed to fetch|NetworkError|network/i.test(s))
-  return 'مفيش اتصال بجوجل 🌐 راجع النت وجرّب تاني';
- return 'حصلت مشكلة في الاتصال بونيس، جرّب تاني بعد شوية'}
+  return 'جوجل حجب الرد لأسباب أمان، جرّب صياغة تانية.'+g;
+ if(/network|Failed to fetch|NetworkError/i.test(s))
+  return '🌐 مفيش اتصال بجوجل أصلًا. راجع النت وجرّب تاني.';
+ if(e&&e.status)
+  return '❌ جوجل رفض الطلب'+http+'. راجع إن المفتاح من AI Studio (مش Firebase) وانسخه كاملًا، ولو استمرت اعمل مفتاح جديد.'+g;
+ return 'حصلت مشكلة في الاتصال بونيس، جرّب تاني بعد شوية.'}
+function aiError7(e){return aiDiag7(e)}
 async function geminiCall7(key,contents,maxTokens){
- let r;
- try{
-  r=await fetch(AI_URL,{method:'POST',
-   headers:{'Content-Type':'application/json','x-goog-api-key':key},
-   body:JSON.stringify({
-    systemInstruction:{parts:[{text:AI_SYS}]},
-    contents:contents,
-    generationConfig:{temperature:0.7,maxOutputTokens:maxTokens||1024,
-     thinkingConfig:{thinkingBudget:0}}})});
- }catch(e){throw new Error('network: '+(e&&e.message||e))}
- let data=null;try{data=await r.json()}catch(e){}
- if(!r.ok){
-  const msg=(data&&data.error&&(data.error.message||data.error.status))||('HTTP '+r.status);
-  throw new Error(r.status+' '+msg)}
- if(data&&data.promptFeedback&&data.promptFeedback.blockReason)
-  throw new Error('SAFETY blocked');
- const cand=data&&data.candidates&&data.candidates[0];
- if(cand&&cand.finishReason==='SAFETY')throw new Error('SAFETY blocked');
- const parts=cand&&cand.content&&cand.content.parts||[];
- const text=parts.map(p=>p.text||'').join('').trim();
- if(!text)throw new Error('empty reply');
- return text}
+ const order=[aiModel].concat(AI_MODELS.filter(m=>m!==aiModel));
+ let lastErr=null;
+ for(let mi=0;mi<order.length;mi++){
+  const model=order[mi];
+  let r;
+  try{
+   r=await fetch(aiUrl7(model),{method:'POST',
+    headers:{'Content-Type':'application/json','x-goog-api-key':key},
+    body:JSON.stringify({
+     systemInstruction:{parts:[{text:AI_SYS}]},
+     contents:contents,
+     generationConfig:{temperature:0.7,maxOutputTokens:maxTokens||1024,
+      thinkingConfig:{thinkingBudget:0}}})});
+  }catch(e){throw new Error('network: '+(e&&e.message||e))}
+  let data=null;try{data=await r.json()}catch(e){}
+  if(!r.ok){
+   const msg=(data&&data.error&&(data.error.message||data.error.status))||('HTTP '+r.status);
+   const err=aiErr7(r.status,msg,model);
+   /* تدوير النماذج عند خطأ نموذج غير متاح فقط، لا عند مفتاح غلط/صلاحيات/حصة */
+   if(isModelErr7(err)&&mi<order.length-1){lastErr=err;continue}
+   throw err}
+  if(data&&data.promptFeedback&&data.promptFeedback.blockReason)
+   throw new Error('SAFETY blocked');
+  const cand=data&&data.candidates&&data.candidates[0];
+  if(cand&&cand.finishReason==='SAFETY')throw new Error('SAFETY blocked');
+  const parts=cand&&cand.content&&cand.content.parts||[];
+  const text=parts.map(p=>p.text||'').join('').trim();
+  if(!text)throw new Error('empty reply');
+  if(model!==aiModel){
+   aiModel=model;
+   if(aiKey&&key===aiKey)saveKey7(aiKey).catch(()=>{})}
+  return text}
+ throw lastErr||new Error('empty reply')}
 function rateOk7(){
  const now=Date.now();
  if(now-aiLastSend<2500){toast('استنى ثواني بين كل رسالة والتانية ⏳');return false}
@@ -4292,7 +4347,8 @@ if(window.TW)TW.onOnline=function(){
 inject7();
 if(window.TW&&TW.online)startPhase7();
 /* للاختبار البرمجي فقط */
-window.__wanees7={geminiCall7,aiError7,renderWanees,
+window.__wanees7={geminiCall7,aiError7,aiDiag7,cleanKey7,renderWanees,models:AI_MODELS,
+ get model(){return aiModel},set model(v){aiModel=v},
  get key(){return aiKey},set key(v){aiKey=v},
  get msgs(){return aiMsgs}};
 })();
@@ -4666,7 +4722,7 @@ async function translate8(text){
  let out='';
  if(key8()){
   try{
-   const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',{
+   const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+((window.__wanees7&&__wanees7.model)||'gemini-2.5-flash')+':generateContent',{
     method:'POST',
     headers:{'Content-Type':'application/json','x-goog-api-key':key8()},
     body:JSON.stringify({contents:[{parts:[{text:
@@ -5186,7 +5242,7 @@ async function gemini9(text){
   'مهامه المفتوحة: '+JSON.stringify(tasks.filter(x=>!x.done).slice(0,10))+' . '+
   'التاريخ والوقت الآن: '+new Date().toLocaleString('ar-EG');
  const ctx=msgs9().slice(-14).map(x=>({role:x.role,parts:[{text:x.text}]}));
- const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent',{
+ const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+((window.__wanees7&&__wanees7.model)||'gemini-2.5-flash')+':generateContent',{
   method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key9()},
   body:JSON.stringify({systemInstruction:{parts:[{text:sys}]},contents:ctx,
    generationConfig:{temperature:0.7,maxOutputTokens:1024,thinkingConfig:{thinkingBudget:0}}})});
