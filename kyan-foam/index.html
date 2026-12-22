@@ -52,6 +52,8 @@ td input,td select{width:100%;min-width:0;font:inherit;font-size:16px;font-weigh
 .savebar .btn{flex:1;min-width:150px;font-size:19px;padding:15px}
 .sumline{font-size:19px;font-weight:900;display:flex;gap:22px;flex-wrap:wrap;margin:10px 0}
 .del{background:none;border:0;color:#b3261e;font-size:16px;cursor:pointer;padding:2px 6px;font-weight:900}
+#lockScreen{display:none;position:fixed;inset:0;background:linear-gradient(180deg,var(--navy),var(--navy2));z-index:80;align-items:center;justify-content:center;padding:18px}
+#lockScreen .lockcard{background:#fff;border-radius:18px;padding:26px;width:100%;max-width:480px;text-align:center}
 .modalwrap{display:none;position:fixed;inset:0;background:rgba(8,25,40,.55);z-index:50;align-items:flex-start;justify-content:center;padding:8vh 14px 14px}
 .modalwrap.show{display:flex}
 .modal{background:#fff;border-radius:16px;padding:22px;width:100%;max-width:430px;max-height:84vh;overflow:auto}
@@ -90,6 +92,18 @@ td input,td select{width:100%;min-width:0;font:inherit;font-size:16px;font-weigh
 </aside>
 <main id="main"></main>
 </div>
+<div id="lockScreen"><div class="lockcard">
+ <div style="font-size:34px;font-weight:900;color:var(--navy)">كيان فوم</div>
+ <div style="color:#b97f10;font-size:18px;font-weight:900;margin-bottom:14px">إدارة الأستاذ كريم</div>
+ <p class="sub" id="lockStatus">البرنامج غير مفعّل</p>
+ <p class="sub">ابعت كود جهازك ده لصاحب البرنامج عشان يبعتلك كود التفعيل:</p>
+ <div class="bigbalance" dir="ltr" id="lockDeviceCode">XXXX-XXXX-XXXX-XXXX</div>
+ <div class="savebar"><button class="btn ghost" onclick="copyDeviceCode()">نسخ كود الجهاز</button>
+ <button class="btn" onclick="shareDeviceCode()">مشاركة كود الجهاز</button></div>
+ <div class="field" style="margin-top:14px;text-align:right"><label>كود التفعيل</label>
+ <textarea id="activationCode" rows="3" style="width:100%;font:inherit;font-weight:800;border:2px solid var(--line);border-radius:10px;padding:11px" placeholder="الصق كود التفعيل هنا"></textarea></div>
+ <div class="savebar"><button class="btn yellow" onclick="submitActivation()">تفعيل البرنامج</button></div>
+</div></div>
 <div class="modalwrap" id="modalwrap"><div class="modal" id="modal"></div></div>
 <div id="toast"></div>
 <script>
@@ -775,6 +789,10 @@ function renderProfit(m){
 /* ===== التحديثات والنسخة الاحتياطية ===== */
 function renderUpdates(m){
  m.innerHTML="<h1>التحديثات</h1>"+
+ '<div class="card"><h2>التفعيل</h2>'+
+ '<p class="sub">'+esc(licenseStatusText())+'<br>كود الجهاز: <b dir="ltr">'+esc(groupDeviceCode(DEVICE_CODE))+"</b></p>"+
+ '<div class="savebar"><button class="btn yellow" onclick="renewForm()">إدخال كود تفعيل / تجديد</button>'+
+ '<button class="btn ghost" onclick="copyDeviceCode()">نسخ كود الجهاز</button></div></div>'+
  '<div class="card"><h2>تحديث البرنامج</h2>'+
  '<p class="sub">التحديث بيتم من داخل التطبيق نفسه</p>'+
  '<div class="savebar"><button class="btn yellow" id="chk-update">فحص التحديثات</button></div></div>'+
@@ -897,6 +915,202 @@ function gmailBackupReminder(){
  document.getElementById("gmail-rem-send").onclick=function(){closeModal();page="updates";render();sendGmailBackup();};
 }
 
+
+/* ===== التفعيل والترخيص (نفس منطق برامج محمود، NH2) ===== */
+/*LICENSE-CRYPTO-START*/
+const LIC_PUB_X="88e7779db4cff1732bbd204f6882c71930f58f3f9864e17d458938de0aca289f";
+const LIC_PUB_Y="47e217f9022d78d468ddcc0df8d68511e4404a6c26f8342d87882019c84cb21a";
+const LIC_PLANS={trial48:"تجريبي 48 ساعة",m1:"شهر",m3:"3 شهور",m6:"6 شهور",m12:"سنة",life:"مفتوح (دائم)",grace:"فترة انتقالية"};
+function sha256Bytes(bytes){
+  const K=[0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  let h=[0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+  const bitLen=bytes.length*8;
+  const msg=Array.from(bytes);msg.push(0x80);
+  while(msg.length%64!==56)msg.push(0);
+  for(let i=7;i>=0;i--)msg.push(Math.floor(bitLen/Math.pow(2,i*8))%256);
+  const rotr=(x,n)=>((x>>>n)|(x<<(32-n)))>>>0;
+  const w=new Array(64);
+  for(let off=0;off<msg.length;off+=64){
+    for(let i=0;i<16;i++)w[i]=((msg[off+i*4]<<24)|(msg[off+i*4+1]<<16)|(msg[off+i*4+2]<<8)|msg[off+i*4+3])>>>0;
+    for(let i=16;i<64;i++){
+      const s0=(rotr(w[i-15],7)^rotr(w[i-15],18)^(w[i-15]>>>3))>>>0;
+      const s1=(rotr(w[i-2],17)^rotr(w[i-2],19)^(w[i-2]>>>10))>>>0;
+      w[i]=(w[i-16]+s0+w[i-7]+s1)>>>0;
+    }
+    let a=h[0],b=h[1],c=h[2],d=h[3],e=h[4],f=h[5],g=h[6],hh=h[7];
+    for(let i=0;i<64;i++){
+      const S1=(rotr(e,6)^rotr(e,11)^rotr(e,25))>>>0;
+      const ch=((e&f)^((~e)&g))>>>0;
+      const t1=(hh+S1+ch+K[i]+w[i])>>>0;
+      const S0=(rotr(a,2)^rotr(a,13)^rotr(a,22))>>>0;
+      const mj=((a&b)^(a&c)^(b&c))>>>0;
+      const t2=(S0+mj)>>>0;
+      hh=g;g=f;f=e;e=(d+t1)>>>0;d=c;c=b;b=a;a=(t1+t2)>>>0;
+    }
+    h=[(h[0]+a)>>>0,(h[1]+b)>>>0,(h[2]+c)>>>0,(h[3]+d)>>>0,(h[4]+e)>>>0,(h[5]+f)>>>0,(h[6]+g)>>>0,(h[7]+hh)>>>0];
+  }
+  const out=[];
+  h.forEach(x=>{out.push((x>>>24)&255,(x>>>16)&255,(x>>>8)&255,x&255);});
+  return out;
+}
+function asciiBytes(s){const o=[];for(let i=0;i<s.length;i++)o.push(s.charCodeAt(i)&255);return o;}
+function b64urlDecode(s){
+  s=String(s).replace(/-/g,"+").replace(/_/g,"/");
+  while(s.length%4)s+="=";
+  const bin=atob(s),o=[];
+  for(let i=0;i<bin.length;i++)o.push(bin.charCodeAt(i));
+  return o;
+}
+function bytesToUtf8(bytes){
+  if(typeof TextDecoder!=="undefined")return new TextDecoder("utf-8").decode(new Uint8Array(bytes));
+  let s="";bytes.forEach(b=>s+=String.fromCharCode(b));
+  return decodeURIComponent(escape(s));
+}
+const P256={
+  p:BigInt("0xffffffff00000001000000000000000000000000ffffffffffffffffffffffff"),
+  b:BigInt("0x5ac635d8aa3a93e7b3ebbd55769886bc651d06b0cc53b0f63bce3c3e27d2604b"),
+  gx:BigInt("0x6b17d1f2e12c4247f8bce6e563a440f277037d812deb33a0f4a13945d898c296"),
+  gy:BigInt("0x4fe342e2fe1a7f9b8ee7eb4a7c0f9e162bce33576b315ececbb6406837bf51f5"),
+  n:BigInt("0xffffffff00000000ffffffffffffffffbce6faada7179e84f3b9cac2fc632551")
+};
+function modN(x,m){const r=x%m;return r>=0n?r:r+m;}
+function powMod(base,exp,m){let r=1n;let b=modN(base,m);let e=exp;while(e>0n){if(e&1n)r=(r*b)%m;b=(b*b)%m;e>>=1n;}return r;}
+function pAdd(P,Q){
+  if(!P)return Q;if(!Q)return P;
+  const p=P256.p;
+  if(P.x===Q.x&&modN(P.y+Q.y,p)===0n)return null;
+  let lam;
+  if(P.x===Q.x&&P.y===Q.y){
+    lam=modN((3n*P.x*P.x-3n)*powMod(2n*P.y,p-2n,p),p);
+  }else{
+    lam=modN((Q.y-P.y)*powMod(Q.x-P.x,p-2n,p),p);
+  }
+  const x=modN(lam*lam-P.x-Q.x,p);
+  const y=modN(lam*(P.x-x)-P.y,p);
+  return{x:x,y:y};
+}
+function pMul(k,P){
+  let r=null,q=P,e=k;
+  while(e>0n){if(e&1n)r=pAdd(r,q);q=pAdd(q,q);e>>=1n;}
+  return r;
+}
+function bytesToBigInt(bytes){let x=0n;bytes.forEach(v=>{x=(x<<8n)|BigInt(v);});return x;}
+function ecdsaVerify(pubXHex,pubYHex,msgBytes,sigBytes){
+  try{
+    if(sigBytes.length!==64)return false;
+    const r=bytesToBigInt(sigBytes.slice(0,32)),s=bytesToBigInt(sigBytes.slice(32,64));
+    const n=P256.n;
+    if(r<1n||r>=n||s<1n||s>=n)return false;
+    const e=bytesToBigInt(sha256Bytes(msgBytes));
+    const w=powMod(s,n-2n,n);
+    const u1=modN(e*w,n),u2=modN(r*w,n);
+    const Q={x:BigInt("0x"+pubXHex),y:BigInt("0x"+pubYHex)};
+    const Pt=pAdd(pMul(u1,{x:P256.gx,y:P256.gy}),pMul(u2,Q));
+    if(!Pt)return false;
+    return modN(Pt.x,n)===r;
+  }catch(err){return false;}
+}
+function normalizeDeviceCode(s){return String(s||"").replace(/[^0-9A-Fa-f]/g,"").toUpperCase();}
+function groupDeviceCode(s){const d=normalizeDeviceCode(s);return d.replace(/(.{4})(?=.)/g,"$1-");}
+function parseLicenseCode(code){
+  const clean=String(code||"").replace(/\s+/g,"");
+  const m=clean.match(/^NH2\.([A-Za-z0-9_-]+)\.([A-Za-z0-9_-]+)$/);
+  if(!m)return{error:"صيغة الكود غير صحيحة. انسخ الكود كاملًا كما وصلك."};
+  let payload;
+  try{payload=JSON.parse(bytesToUtf8(b64urlDecode(m[1])));}
+  catch(e){return{error:"الكود تالف أو ناقص. انسخه كاملًا وحاول تاني."};}
+  if(!payload||payload.v!==1||payload.app!=="kyan-foam"||!LIC_PLANS[payload.plan]||payload.plan==="grace"||
+     normalizeDeviceCode(payload.dev).length!==16||typeof payload.iat!=="number"||!payload.nonce){
+    return{error:"الكود ده مش كود تفعيل صالح لبرنامج كيان فوم. كل برنامج له أكواده الخاصة."};
+  }
+  let sig;
+  try{sig=b64urlDecode(m[2]);}catch(e){return{error:"الكود تالف أو ناقص."};}
+  const ok=ecdsaVerify(LIC_PUB_X,LIC_PUB_Y,asciiBytes("NH2."+m[1]),sig);
+  if(!ok)return{error:"الكود غير صحيح أو تم تعديله. تأكد من نسخه كاملًا."};
+  return{payload:payload,code:clean};
+}
+function addPlanDuration(baseMs,plan){
+  if(plan==="life")return null;
+  if(plan==="trial48")return baseMs+48*3600*1000;
+  const months={m1:1,m3:3,m6:6,m12:12}[plan];
+  const d=new Date(baseMs);
+  const day=d.getDate();
+  d.setMonth(d.getMonth()+months);
+  if(d.getDate()!==day)d.setDate(0);
+  return d.getTime();
+}
+/*LICENSE-CRYPTO-END*/
+var LIC_KEY="kyanFoamLicenseV1", LIC=null, DEVICE_CODE="";
+function loadLicense(){try{var d=JSON.parse(localStorage.getItem(LIC_KEY));if(d&&typeof d==="object")return d;}catch(e){}
+ return{plan:"",activatedAt:0,expiresAt:0,usedCodes:[],lastSeen:0,deviceCode:""};}
+function saveLicense(){try{localStorage.setItem(LIC_KEY,JSON.stringify(LIC));}catch(e){}}
+function effectiveNow(){return Math.max(Date.now(),LIC&&LIC.lastSeen?LIC.lastSeen:0);}
+function licenseActive(){if(!LIC||!LIC.plan)return false;if(LIC.plan==="life")return true;return LIC.expiresAt>effectiveNow();}
+function fmtDateTime(ms){if(!ms)return"";var d=new Date(ms);
+ return d.getDate()+"/"+(d.getMonth()+1)+"/"+d.getFullYear()+" — الساعة "+pad(d.getHours())+":"+pad(d.getMinutes());}
+function licenseStatusText(){
+ if(!LIC||!LIC.plan)return"البرنامج غير مفعّل";
+ if(LIC.plan==="life")return"التفعيل: مفتوح (دائم)";
+ var label=LIC_PLANS[LIC.plan]||LIC.plan;
+ if(licenseActive())return"التفعيل: "+label+" — ينتهي "+fmtDateTime(LIC.expiresAt);
+ return"انتهى التفعيل ("+label+") بتاريخ "+fmtDateTime(LIC.expiresAt);}
+function initLicense(hadExistingData){
+ LIC=loadLicense();LIC.usedCodes=Array.isArray(LIC.usedCodes)?LIC.usedCodes:[];
+ var dc="";try{if(window.AndroidBridge&&AndroidBridge.getDeviceCode)dc=AndroidBridge.getDeviceCode();}catch(e){}
+ dc=normalizeDeviceCode(dc);
+ if(dc.length!==16){dc=normalizeDeviceCode(LIC.deviceCode);
+  if(dc.length!==16){dc="";var chars="0123456789ABCDEF";
+   for(var i=0;i<16;i++)dc+=chars[Math.floor(Math.random()*16)];}}
+ DEVICE_CODE=dc;LIC.deviceCode=dc;
+ var now=Date.now();
+ if(!LIC.plan&&hadExistingData){LIC.plan="grace";LIC.activatedAt=now;LIC.expiresAt=now+7*24*3600*1000;}
+ if(now>(LIC.lastSeen||0))LIC.lastSeen=now;
+ saveLicense();}
+function activateWithCode(codeStr){
+ var parsed=parseLicenseCode(codeStr);if(parsed.error)return parsed.error;
+ var p=parsed.payload;
+ if(normalizeDeviceCode(p.dev)!==DEVICE_CODE)
+  return"الكود ده معمول لجهاز تاني. ابعت كود جهازك الظاهر في الشاشة عشان يتولد لك كودك.";
+ if(LIC.usedCodes.indexOf(parsed.code)>=0)return"الكود ده اتستخدم قبل كده على الجهاز ده.";
+ if(LIC.plan==="life"&&licenseActive())return"تفعيلك مفتوح (دائم) بالفعل.";
+ var now=effectiveNow();
+ var base=(LIC.expiresAt&&LIC.expiresAt>now&&LIC.plan!=="life")?LIC.expiresAt:now;
+ LIC.plan=p.plan;LIC.activatedAt=now;LIC.expiresAt=addPlanDuration(base,p.plan)||0;
+ LIC.usedCodes.push(parsed.code);
+ if(Date.now()>(LIC.lastSeen||0))LIC.lastSeen=Date.now();
+ saveLicense();return"";}
+function copyDeviceCode(){
+ var txt=groupDeviceCode(DEVICE_CODE);
+ try{if(window.AndroidBridge&&AndroidBridge.copyText){AndroidBridge.copyText(txt);toast("اتنسخ كود الجهاز");return;}}catch(e){}
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt);toast("اتنسخ كود الجهاز");}
+ else toast("كود الجهاز: "+txt);}
+function shareDeviceCode(){
+ shareText("كود جهازي لتفعيل كيان فوم: "+groupDeviceCode(DEVICE_CODE),"كود جهاز كيان فوم");}
+function renderLock(){
+ var lock=document.getElementById("lockScreen");if(!lock)return;
+ var active=licenseActive();
+ lock.style.display=active?"none":"flex";
+ if(!active){
+  document.getElementById("lockDeviceCode").textContent=groupDeviceCode(DEVICE_CODE);
+  document.getElementById("lockStatus").textContent=licenseStatusText();}
+}
+function submitActivation(){
+ var el=document.getElementById("activationCode");var code=el?el.value:"";
+ if(!code.trim()){toast("الصق كود التفعيل الأول",true);return;}
+ var err=activateWithCode(code);if(err){toast(err,true);return;}
+ if(el)el.value="";closeModal();renderLock();render();
+ toast("اتفعّل البرنامج بنجاح: "+(LIC_PLANS[LIC.plan]||""));}
+function renewForm(){
+ showModal("<h3>تفعيل / تجديد كيان فوم</h3>"+
+ '<p class="sub">'+esc(licenseStatusText())+"</p>"+
+ '<p class="sub">كود جهازك:</p><div class="bigbalance" dir="ltr">'+esc(groupDeviceCode(DEVICE_CODE))+"</div>"+
+ '<div class="savebar"><button class="btn ghost" onclick="copyDeviceCode()">نسخ كود الجهاز</button>'+
+ '<button class="btn" onclick="shareDeviceCode()">مشاركة كود الجهاز</button></div>'+
+ '<div class="field" style="margin-top:12px"><label>كود التفعيل</label>'+
+ '<textarea id="activationCode" rows="3" style="width:100%;font:inherit;font-weight:800;border:2px solid var(--line);border-radius:10px;padding:11px" placeholder="الصق كود التفعيل هنا"></textarea></div>'+
+ '<div class="row" style="margin-top:12px"><button class="btn yellow" onclick="submitActivation()">تفعيل البرنامج</button>'+
+ '<button class="btn ghost" onclick="closeModal()">إلغاء</button></div>');}
+
 /* ===== نسخة احتياطية يومية تلقائية ===== */
 function autoBackup(){
  var today=todayStr();
@@ -916,8 +1130,10 @@ function autoBackup(){
   state.settings.lastBackupDate=today;save();
  }catch(e){}
 }
+initLicense(state.diary.length||state.sales.length||state.purchases.length||Object.keys(state.stock).length);
 autoBackup();
 render();
+renderLock();
 gmailBackupReminder();
 </script>
 
