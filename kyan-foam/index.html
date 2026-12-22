@@ -66,14 +66,7 @@ td input,td select{width:100%;min-width:0;font:inherit;font-size:16px;font-weigh
 .modal .row{display:flex;gap:10px}.modal .row .btn{flex:1}
 #toast{display:none;position:fixed;bottom:22px;right:50%;transform:translateX(50%);background:var(--navy2);color:#fff;font-size:17px;font-weight:900;padding:14px 24px;border-radius:12px;z-index:60;max-width:92vw;text-align:center;box-shadow:0 6px 24px rgba(0,0,0,.3)}
 #toast.err{background:#b3261e}
-.suggestwrap{position:relative}
-.suggest{display:none;position:absolute;top:calc(100% + 4px);right:0;min-width:230px;max-width:86vw;background:#fff;border:2.5px solid var(--navy);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.28);z-index:40;overflow:hidden;text-align:right}
-.suggest.show{display:block}
-.suggest button{display:block;width:100%;background:#fff;border:0;border-bottom:1.5px solid #d7e2ec;font:inherit;font-size:16px;font-weight:900;color:var(--ink);text-align:right;padding:12px 14px;cursor:pointer;line-height:1.45}
-.suggest button:last-child{border-bottom:0}
-.suggest button:active,.suggest button:hover{background:#fdf6e0}
-.suggest .avail{color:#0b6e2f;font-size:14px}
-.suggest .preset{color:#5b7185;font-size:14px}
+select{appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16'%3E%3Cpath d='M3 6l5 5 5-5' fill='none' stroke='%2312314e' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:left 7px center;background-size:15px;padding-left:27px!important}
 .empty{padding:26px;text-align:center;color:#5b7185;font-size:18px}
 .bigbalance{font-size:29px;font-weight:900;color:var(--navy);text-align:center;padding:14px;background:#fdf6e0;border:2px solid var(--yellow);border-radius:12px;margin:12px 0}
 .listitem{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 6px;border-bottom:1.5px solid #d7e2ec;font-size:18px;flex-wrap:wrap}
@@ -569,9 +562,16 @@ function showModal(html){document.getElementById("modal").innerHTML=html;documen
 function closeModal(){document.getElementById("modalwrap").classList.remove("show");}
 document.getElementById("modalwrap").addEventListener("click",function(e){if(e.target===this)closeModal();});
 
-function colorOptions(sel){var seen={},out='<option value="">اختر اللون ▾</option>';
- Core.COLORS.forEach(function(c){if(seen[c[0]])return;seen[c[0]]=1;
-  out+='<option value="'+esc(c[0])+'"'+(c[0]===sel?" selected":"")+">"+esc(c[0])+"</option>";});return out;}
+function colorOptions(sel,selDensity){var out='<option value="">اختر اللون ▾</option>',seen={};
+ Core.COLORS.forEach(function(c){seen[c[0]+"|"+c[1]]=1;
+  out+='<option value="'+esc(c[0])+'" data-density="'+c[1]+'"'+
+   (c[0]===sel&&String(c[1])===String(selDensity)?" selected":"")+">"+esc(c[0])+" — كثافة "+c[1]+"</option>";});
+ Object.keys(state.stock||{}).forEach(function(k){var it=state.stock[k];
+  if(!it||seen[it.color+"|"+it.density])return;seen[it.color+"|"+it.density]=1;
+  out+='<option value="'+esc(it.color)+'" data-density="'+esc(it.density)+'"'+
+   (it.color===sel&&String(it.density)===String(selDensity)?" selected":"")+">"+esc(it.color)+" — كثافة "+esc(it.density)+"</option>";});
+ if(sel&&!seen[sel+"|"+selDensity])out+='<option value="'+esc(sel)+'" data-density="'+esc(selDensity||"")+'" selected>'+esc(sel)+"</option>";
+ return out;}
 function densityOptions(sel){var out='<option value="">الكثافة ▾</option>';
  Core.DENSITIES.forEach(function(d){out+='<option value="'+d+'"'+(String(d)===String(sel)?" selected":"")+">"+d+"</option>";});return out;}
 function suggestedDensity(color){for(var i=0;i<Core.COLORS.length;i++)if(Core.COLORS[i][0]===color)return Core.COLORS[i][1];return"";}
@@ -582,32 +582,25 @@ function setDensityValue(sel,val){
  if(!found){var o=document.createElement("option");o.value=v;o.textContent=v;sel.appendChild(o);}
  sel.value=v;
 }
-function attachColorSuggest(input,onPick){
- var wrap=document.createElement("div");wrap.className="suggestwrap";
- input.parentNode.insertBefore(wrap,input);wrap.appendChild(input);
- var box=document.createElement("div");box.className="suggest";wrap.appendChild(box);
- function hide(){box.classList.remove("show");box.innerHTML="";}
- function show(){
-  var q=input.value.trim();
-  if(q.length<1){hide();return;}
-  var list=Core.searchSuggestions(state,q);
-  if(!list.length){box.innerHTML='<button type="button" disabled>لا توجد أصناف مطابقة</button>';box.classList.add("show");return;}
-  box.innerHTML=list.map(function(it,i){
-   return '<button type="button" data-sug="'+i+'">'+esc(it.color)+" — كثافة "+it.density+
-    (it.thickness?" — سمك "+esc(it.thickness):"")+
-    (it.stored?' <span class="avail">• متاح '+fmt(it.qty)+' لوح</span>':' <span class="preset">• لون جاهز</span>')+"</button>";}).join("");
-  box.classList.add("show");
-  Array.prototype.forEach.call(box.querySelectorAll("[data-sug]"),function(b){
-   function pick(e){e.preventDefault();var it=list[+b.getAttribute("data-sug")];
-    input.value=it.color;hide();onPick(it);}
-   b.addEventListener("mousedown",pick);b.addEventListener("touchstart",pick,{passive:false});});
- }
- input.addEventListener("input",show);
- input.addEventListener("focus",show);
- document.addEventListener("mousedown",function(e){if(!wrap.contains(e.target))hide();});
- document.addEventListener("touchstart",function(e){if(!wrap.contains(e.target))hide();},{passive:true});
- input.addEventListener("keydown",function(e){if(e.key==="Escape")hide();});
- return hide;
+function setColorValue(sel,color,density){
+ if(!color){sel.value="";return;}
+ var idx=-1;
+ Array.prototype.forEach.call(sel.options,function(o,i){
+  if(o.value===color&&String(o.getAttribute("data-density"))===String(density))idx=i;});
+ if(idx<0)Array.prototype.forEach.call(sel.options,function(o,i){
+  if(idx<0&&o.value===color)idx=i;});
+ if(idx<0){var o=document.createElement("option");o.value=color;
+  o.setAttribute("data-density",density||"");o.textContent=color;sel.appendChild(o);
+  idx=sel.options.length-1;}
+ sel.selectedIndex=idx;
+}
+function bindColorSelect(sel,densitySel){
+ sel.addEventListener("change",function(){
+  var o=sel.options[sel.selectedIndex];
+  var d=o?o.getAttribute("data-density"):"";
+  if(d)setDensityValue(densitySel,d);
+  else{var sd=suggestedDensity(sel.value);if(sd)setDensityValue(densitySel,sd);}
+ });
 }
 
 function renderNav(){
@@ -647,7 +640,7 @@ function renderDiary(m){
   "</td><td>"+fmt(d.cumulative)+
   (d.source==="sale"?"":'<br><button class="del" data-del-diary="'+d.id+'" title="حذف">حذف</button>')+"</td></tr>";}).join("");
  m.innerHTML="<h1>اليومية العامة</h1>"+
- '<p class="sub">اكتب أول حرف من اللون تظهر الأصناف المتخزنة اقتراحات • العدد والسعر والحجم بالسمك يدوي • الإجمالي = عدد اللوح × السعر</p>'+
+ '<p class="sub">اختر اللون من القائمة بالسهم وتتظبط كثافته • العدد والسعر والحجم بالسمك يدوي • الإجمالي = عدد اللوح × السعر</p>'+
  '<div class="daybar"><button class="btn ghost small" id="prevDay">اليوم السابق</button>'+
  '<span class="date">'+fmtDate(diaryDate)+(isToday?" (النهاردة)":"")+"</span>"+
  '<button class="btn ghost small" id="nextDay">اليوم التالي</button>'+
@@ -658,7 +651,7 @@ function renderDiary(m){
  (rows||'<tr><td colspan="10" class="empty">لا توجد حركات في اليوم ده</td></tr>')+
  '<tr class="newrow">'+
  '<td><input id="d-count" inputmode="decimal" placeholder="اكتب العدد"></td>'+
- '<td><input id="d-color" placeholder="اكتب أول حرف من اللون" autocomplete="off"></td>'+
+ '<td><select id="d-color">'+colorOptions("")+"</select></td>"+
  '<td><input id="d-price" inputmode="decimal" placeholder="اكتب السعر"></td>'+
  '<td><select id="d-density">'+densityOptions("")+"</select></td>"+
  '<td><input id="d-thick" placeholder="اكتب السمك"></td>'+
@@ -675,12 +668,7 @@ function renderDiary(m){
  function updTotal(){var t=Core.num(document.getElementById("d-count").value)*Core.num(document.getElementById("d-price").value);
   document.getElementById("d-total").textContent=t?fmt(t):"تلقائي";}
  ["d-count","d-price"].forEach(function(id){document.getElementById(id).addEventListener("input",updTotal);});
- attachColorSuggest(document.getElementById("d-color"),function(it){
-  setDensityValue(document.getElementById("d-density"),it.density);
-  if(it.thickness)document.getElementById("d-thick").value=it.thickness;
-  document.getElementById("d-price").focus();});
- document.getElementById("d-color").addEventListener("input",function(){
-  var d=suggestedDensity(this.value.trim());if(d)setDensityValue(document.getElementById("d-density"),d);});
+ bindColorSelect(document.getElementById("d-color"),document.getElementById("d-density"));
  order.forEach(function(id,idx){
   document.getElementById(id).addEventListener("keydown",function(e){
    if(e.key!=="Enter")return;e.preventDefault();
@@ -693,7 +681,8 @@ function renderDiary(m){
   b.onclick=function(){confirmDelete("diary",b.getAttribute("data-del-diary"));};});
  var draft=getDraft("diary");
  if(draft&&draft.date===diaryDate){order.forEach(function(id){
-   if(draft[id]!=null)document.getElementById(id).value=draft[id];});updTotal();}
+   if(id!=="d-color"&&draft[id]!=null)document.getElementById(id).value=draft[id];});
+  setColorValue(document.getElementById("d-color"),draft["d-color"],draft["d-density"]);updTotal();}
  order.forEach(function(id){
   document.getElementById(id).addEventListener("input",function(){
    var d={date:diaryDate};order.forEach(function(x){d[x]=document.getElementById(x).value;});
@@ -766,7 +755,7 @@ function saveDiaryRow(){
 /* ===== فواتير بيع / شراء ===== */
 function itemRowHTML(kind){
  return'<tr class="itemrow"><td><input class="i-count" inputmode="decimal" placeholder="العدد"></td>'+
- '<td><input class="i-color" placeholder="اكتب أول حرف من اللون" autocomplete="off"></td>'+
+ '<td><select class="i-color">'+colorOptions("")+"</select></td>"+
  '<td><input class="i-price" inputmode="decimal" placeholder="'+(kind==="sale"?"سعر البيع":"سعر الشراء")+'"></td>'+
  '<td><select class="i-density">'+densityOptions("")+"</select></td>"+
  '<td><input class="i-thick" placeholder="السمك"></td>'+
@@ -816,12 +805,7 @@ function renderInvoice(kind){
   document.getElementById("inv-phone-wrap").style.display=nw?"":"none";
   if(nw)document.getElementById("inv-new-name").focus();};
  function bindRow(tr){
-  attachColorSuggest(tr.querySelector(".i-color"),function(it){
-   setDensityValue(tr.querySelector(".i-density"),it.density);
-   if(it.thickness)tr.querySelector(".i-thick").value=it.thickness;
-   tr.querySelector(".i-price").focus();});
-  tr.querySelector(".i-color").addEventListener("input",function(){
-   var d=suggestedDensity(this.value.trim());if(d)setDensityValue(tr.querySelector(".i-density"),d);});
+  bindColorSelect(tr.querySelector(".i-color"),tr.querySelector(".i-density"));
   ["i-count","i-price"].forEach(function(cls){
    tr.querySelector("."+cls).addEventListener("input",updSums);});
   tr.querySelector(".i-remove").onclick=function(){
@@ -864,7 +848,7 @@ function renderInvoice(kind){
    Array.prototype.forEach.call(tb0.querySelectorAll(".itemrow"),function(tr,i){
     var it=invDraft.items[i];if(!it)return;
     tr.querySelector(".i-count").value=it.count||"";
-    tr.querySelector(".i-color").value=it.color||"";
+    setColorValue(tr.querySelector(".i-color"),it.color,it.density);
     tr.querySelector(".i-price").value=it.price||"";
     setDensityValue(tr.querySelector(".i-density"),it.density);
     tr.querySelector(".i-thick").value=it.thickness||"";});
@@ -910,7 +894,7 @@ function renderStock(m){
  '<p class="sub">المخزون بمفتاح اللون + الكثافة + السمك، وتكلفة الشراء متوسط مرجح</p>'+
  '<div class="card"><h2>إضافة مخزون موجود (افتتاحي)</h2><div class="frow">'+
  '<div class="field"><label>عدد اللوح</label><input id="st-count" inputmode="decimal"></div>'+
- '<div class="field"><label>اللون — اكتب أول حرف للبحث</label><input id="st-color" placeholder="اكتب أول حرف من اللون" autocomplete="off"></div>'+
+ '<div class="field"><label>اللون</label><select id="st-color">'+colorOptions("")+"</select></div>"+
  '<div class="field"><label>الكثافة</label><select id="st-density">'+densityOptions("")+"</select></div>"+
  '<div class="field"><label>الحجم بالسمك</label><input id="st-thick" placeholder="مثال: 10 سم"></div>'+
  '<div class="field"><label>سعر شراء اللوح</label><input id="st-price" inputmode="decimal"></div></div>'+
@@ -923,20 +907,17 @@ function renderStock(m){
    "</td><td>"+esc(s.thickness)+"</td><td>"+fmt(s.qty*cost)+"</td></tr>";}).join("")
   :'<tr><td colspan="6" class="empty">المخزون فاضي — ضيف مخزون افتتاحي أو اعمل فاتورة شراء</td></tr>')+
  "</tbody></table>";
- attachColorSuggest(document.getElementById("st-color"),function(it){
-  setDensityValue(document.getElementById("st-density"),it.density);
-  if(it.thickness)document.getElementById("st-thick").value=it.thickness;
-  document.getElementById("st-price").focus();});
- document.getElementById("st-color").addEventListener("input",function(){
-  var d=suggestedDensity(this.value.trim());if(d)setDensityValue(document.getElementById("st-density"),d);});
+ bindColorSelect(document.getElementById("st-color"),document.getElementById("st-density"));
  var stDraft=getDraft("stock");
- if(stDraft){["st-count","st-color","st-thick","st-price"].forEach(function(id){
+ if(stDraft){["st-count","st-thick","st-price"].forEach(function(id){
    if(stDraft[id]!=null)document.getElementById(id).value=stDraft[id];});
+  setColorValue(document.getElementById("st-color"),stDraft["st-color"],stDraft["st-density"]);
   setDensityValue(document.getElementById("st-density"),stDraft["st-density"]);}
  ["st-count","st-color","st-density","st-thick","st-price"].forEach(function(id){
-  document.getElementById(id).addEventListener("input",function(){
+  ["input","change"].forEach(function(ev){
+  document.getElementById(id).addEventListener(ev,function(){
    var d={};["st-count","st-color","st-density","st-thick","st-price"].forEach(function(x){
-    d[x]=document.getElementById(x).value;});saveDraft("stock",d);});});
+    d[x]=document.getElementById(x).value;});saveDraft("stock",d);});});});
  document.getElementById("st-add").onclick=function(){
   var res=Core.addOpeningStock(state,{color:document.getElementById("st-color").value,
    density:document.getElementById("st-density").value,thickness:document.getElementById("st-thick").value,
