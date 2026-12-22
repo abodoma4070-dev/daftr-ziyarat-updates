@@ -104,7 +104,7 @@ function num(v){if(typeof v==="number")return isFinite(v)?v:0;var s=normalizeDig
 function round2(n){return Math.round(n*100)/100;}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
 function hash(s){var h=5381;s=normalizeDigits(s);for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return "h"+h.toString(36);}
-function emptyState(){return{diary:[],sales:[],purchases:[],stock:{},customers:[],suppliers:[],debts:[],settings:{profitPass:null,deletePin:null,lastBackup:"",lastBackupDate:""}};}
+function emptyState(){return{diary:[],sales:[],purchases:[],stock:{},customers:[],suppliers:[],debts:[],settings:{profitPass:null,deletePin:null,lastBackup:"",lastBackupDate:"",backupEmail:"",lastGmailBackupDate:"",lastGmailReminderDate:""}};}
 function stockKey(color,density,thickness){return String(color).trim()+"|"+num(density)+"|"+String(thickness).trim();}
 function stockOf(state,color,density,thickness){return state.stock[stockKey(color,density,thickness)]||null;}
 function available(state,color,density,thickness){var s=stockOf(state,color,density,thickness);return s?s.qty:0;}
@@ -360,8 +360,18 @@ function shareDebtText(state,name,date,time){
  lines.push("الباقي على العميل: "+fmtN(bal)+" جنيه");
  return lines.join("\n");
 }
+function backupJson(state,date,time){
+ return JSON.stringify({app:"kyan-foam",version:1,exportedAt:date+" "+time,state:state},null,2);}
+function parseBackup(text){
+ var o=JSON.parse(text);var s=(o&&o.state)?o.state:o;
+ var d=emptyState();
+ for(var k in d)if(!s||s[k]===undefined)throw new Error("bad-backup");
+ if(!Array.isArray(s.diary)||!Array.isArray(s.sales)||!Array.isArray(s.purchases)||
+    !Array.isArray(s.customers)||!Array.isArray(s.suppliers)||!Array.isArray(s.debts)||
+    typeof s.stock!=="object"||typeof s.settings!=="object")throw new Error("bad-backup");
+ reconcileDebts(s);return s;}
 function validPin(pin){return/^\d{4,8}$/.test(normalizeDigits(pin).trim());}
-return{COLORS:COLORS,DENSITIES:DENSITIES,normalizeDigits:normalizeDigits,num:num,round2:round2,hash:hash,emptyState:emptyState,stockKey:stockKey,available:available,avgCost:avgCost,parseDebtNote:parseDebtNote,ensurePerson:ensurePerson,addDiary:addDiary,diaryDay:diaryDay,addSale:addSale,addPurchase:addPurchase,addOpeningStock:addOpeningStock,reconcileDebts:reconcileDebts,debtBalance:debtBalance,addDebtPayment:addDebtPayment,statement:statement,deleteRecord:deleteRecord,profitReport:profitReport,validPin:validPin,shareSaleText:shareSaleText,sharePurchaseText:sharePurchaseText,shareStatementText:shareStatementText,shareDebtText:shareDebtText};
+return{COLORS:COLORS,DENSITIES:DENSITIES,normalizeDigits:normalizeDigits,num:num,round2:round2,hash:hash,emptyState:emptyState,stockKey:stockKey,available:available,avgCost:avgCost,parseDebtNote:parseDebtNote,ensurePerson:ensurePerson,addDiary:addDiary,diaryDay:diaryDay,addSale:addSale,addPurchase:addPurchase,addOpeningStock:addOpeningStock,reconcileDebts:reconcileDebts,debtBalance:debtBalance,addDebtPayment:addDebtPayment,statement:statement,deleteRecord:deleteRecord,profitReport:profitReport,validPin:validPin,shareSaleText:shareSaleText,sharePurchaseText:sharePurchaseText,shareStatementText:shareStatementText,shareDebtText:shareDebtText,backupJson:backupJson,parseBackup:parseBackup};
 })();
 /*CORE_END*/
 
@@ -769,15 +779,21 @@ function renderUpdates(m){
  '<p class="sub">التحديث بيتم من داخل التطبيق نفسه</p>'+
  '<div class="savebar"><button class="btn yellow" id="chk-update">فحص التحديثات</button></div></div>'+
  '<div class="card"><h2>النسخة الاحتياطية</h2>'+
- '<p class="sub">آخر نسخة احتياطية: '+(state.settings.lastBackup?esc(state.settings.lastBackup):"لسه مفيش")+"</p>"+
+ '<p class="sub">نسخة يومية تلقائية على الجهاز (آخر 7 أيام). آخر نسخة: '+(state.settings.lastBackup?esc(state.settings.lastBackup):"لسه مفيش")+"</p>"+
  '<div class="savebar"><button class="btn" id="bk-export">تصدير نسخة احتياطية</button>'+
  '<button class="btn ghost" id="bk-import">استيراد نسخة احتياطية</button></div>'+
- '<input type="file" id="bk-file" accept=".json,application/json" style="display:none"></div>';
+ '<input type="file" id="bk-file" accept=".json,application/json" style="display:none"></div>'+
+ '<div class="card"><h2>نسخة Gmail اليومية</h2>'+
+ '<p class="sub">اكتب إيميل صاحب البرنامج مرة واحدة. كل يوم هيظهر تنبيه، وبزرار واحد تبعت نسخة اليوم ملفًا مرفقًا إلى Gmail وتفضل محفوظة في حساب جوجل. آخر إرسال: '+
+ (state.settings.lastGmailBackupDate?fmtDate(state.settings.lastGmailBackupDate):"لسه ما اتبعتتش")+"</p>"+
+ '<div class="frow"><div class="field"><label>إيميل Gmail</label>'+
+ '<input id="bk-email" type="email" inputmode="email" placeholder="name@gmail.com" value="'+esc(state.settings.backupEmail||"")+'"></div></div>'+
+ '<div class="savebar"><button class="btn yellow" id="bk-gmail">إرسال نسخة اليوم إلى Gmail</button></div></div>';
  document.getElementById("chk-update").onclick=function(){
   if(window.AndroidBridge&&AndroidBridge.checkUpdate)AndroidBridge.checkUpdate("kyan-foam");
   else toast("التحديث من داخل التطبيق — افتح البرنامج من الموبايل وافحص من هنا");};
  document.getElementById("bk-export").onclick=function(){
-  var json=JSON.stringify(state,null,2);
+  var json=Core.backupJson(state,todayStr(),nowTime());
   var name="كيان فوم - نسخة احتياطية "+todayStr()+".json";
   if(window.AndroidBridge&&AndroidBridge.autoBackupWrite){
    AndroidBridge.autoBackupWrite(json,name,7);
@@ -788,18 +804,19 @@ function renderUpdates(m){
   setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
   state.settings.lastBackup=fmtDate(todayStr())+" "+fmtTime(nowTime());state.settings.lastBackupDate=todayStr();save();render();
   toast("نزلت النسخة الاحتياطية");};
+ document.getElementById("bk-gmail").onclick=function(){sendGmailBackup();};
  var fileInp=document.getElementById("bk-file");
  document.getElementById("bk-import").onclick=function(){fileInp.click();};
  fileInp.onchange=function(){
   var f=fileInp.files[0];if(!f)return;
   var r=new FileReader();
   r.onload=function(){
-   try{var s=JSON.parse(r.result);var d=Core.emptyState();
-    for(var k in d)if(s[k]===undefined)throw new Error("bad");
+   try{var s=Core.parseBackup(r.result);
     showModal("<h3>استيراد نسخة احتياطية</h3><p>الاستيراد هيستبدل كل البيانات الحالية ببيانات النسخة. متأكد؟</p>"+
      '<div class="row"><button class="btn danger" id="imp-yes">أيوه، استورد</button>'+
      '<button class="btn ghost" onclick="closeModal()">إلغاء</button></div>');
     document.getElementById("imp-yes").onclick=function(){
+     try{localStorage.setItem("kyanfoam-pre-restore",Core.backupJson(state,todayStr(),nowTime()));}catch(e){}
      state=s;save();closeModal();render();toast("اتستوردت النسخة الاحتياطية");};
    }catch(e){toast("الملف ده مش نسخة احتياطية سليمة",true);}
   };
@@ -839,11 +856,52 @@ function askPinDelete(type,id){
  document.getElementById("pin-in").addEventListener("keydown",function(e){if(e.key==="Enter")go();});
 }
 
+/* ===== إرسال نسخة اليوم إلى Gmail ===== */
+function sendGmailBackup(){
+ var emailEl=document.getElementById("bk-email");
+ var email=(emailEl?emailEl.value:state.settings.backupEmail||"").trim();
+ if(email&&email.indexOf("@")<1){toast("اكتب إيميل Gmail صح",true);return;}
+ state.settings.backupEmail=email;save();
+ var json=Core.backupJson(state,todayStr(),nowTime());
+ var name="كيان فوم - نسخة احتياطية "+todayStr()+".json";
+ function done(msg){state.settings.lastGmailBackupDate=todayStr();save();render();toast(msg);}
+ if(window.AndroidBridge&&AndroidBridge.shareBackupToEmail){
+  AndroidBridge.autoBackupWrite(json,name,7);
+  AndroidBridge.shareBackupToEmail(email,"نسخة كيان فوم الاحتياطية "+fmtDate(todayStr()));
+  done("اختار Gmail واضغط إرسال");return;}
+ var file=null;
+ try{file=new File([json],name,{type:"application/json"});}catch(e){}
+ if(file&&navigator.canShare&&navigator.canShare({files:[file]})){
+  navigator.share({title:"نسخة كيان فوم الاحتياطية",text:"نسخة احتياطية يومية من كيان فوم — "+fmtDate(todayStr()),files:[file]})
+   .then(function(){done("اتفتحت المشاركة — اختار Gmail وابعتها لنفسك");})
+   .catch(function(){});
+  return;}
+ var a=document.createElement("a");
+ a.href=URL.createObjectURL(new Blob([json],{type:"application/json"}));a.download=name;a.click();
+ setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+ window.location.href="mailto:"+encodeURIComponent(email)+"?subject="+
+  encodeURIComponent("نسخة كيان فوم الاحتياطية "+fmtDate(todayStr()))+
+  "&body="+encodeURIComponent("أرفق ملف النسخة الاحتياطية اللي نزل على جهازك: "+name);
+ done("نزل ملف النسخة — أرفقه في الإيميل وابعه");
+}
+function gmailBackupReminder(){
+ var today=todayStr();
+ if(!state.settings.backupEmail)return;
+ if(state.settings.lastGmailBackupDate===today)return;
+ if(state.settings.lastGmailReminderDate===today)return;
+ state.settings.lastGmailReminderDate=today;save();
+ showModal("<h3>نسخة Gmail اليومية</h3><p>لسه ما بعتش نسخة النهاردة إلى Gmail ("+
+  esc(state.settings.backupEmail)+"). ابعتها دلوقتي عشان بياناتك تفضل محفوظة في حساب جوجل.</p>"+
+  '<div class="row"><button class="btn yellow" id="gmail-rem-send">إرسال نسخة اليوم</button>'+
+  '<button class="btn ghost" onclick="closeModal()">بعدين</button></div>');
+ document.getElementById("gmail-rem-send").onclick=function(){closeModal();page="updates";render();sendGmailBackup();};
+}
+
 /* ===== نسخة احتياطية يومية تلقائية ===== */
 function autoBackup(){
  var today=todayStr();
  if(state.settings.lastBackupDate===today)return;
- var json=JSON.stringify(state);
+ var json=Core.backupJson(state,today,nowTime());
  var name="كيان فوم - نسخة احتياطية "+today+".json";
  try{
   if(window.AndroidBridge&&AndroidBridge.autoBackupWrite){
@@ -860,6 +918,7 @@ function autoBackup(){
 }
 autoBackup();
 render();
+gmailBackupReminder();
 </script>
 
 <div id="ios-install" style="display:none;position:fixed;inset:auto 12px 12px 12px;z-index:9999;background:#12314e;color:#fff;border:3px solid #f5b93f;border-radius:16px;padding:16px;font-size:18px;font-weight:800;line-height:1.7;box-shadow:0 8px 30px rgba(0,0,0,.35)">
