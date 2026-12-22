@@ -239,7 +239,7 @@ function syncSaleDiary(state,sale){
  sale.items.forEach(function(it,idx){
   var ex=null;
   state.diary.forEach(function(d){if(d.source==="sale"&&d.refId===sale.id&&d.itemIndex===idx)ex=d;});
-  var notes="فاتورة بيع: "+sale.customer+" — مدفوع "+num(sale.paid)+(num(sale.remaining)>0?" — المتبقي "+num(sale.remaining):" — خالصة");
+  var notes="فاتورة بيع – "+sale.customer+(num(sale.remaining)>0?" – باقي "+num(sale.remaining):" – خالصة");
   if(!ex){
    state.diary.push({id:uid(),date:sale.date,time:sale.time,count:num(it.count),color:String(it.color).trim(),
     density:num(it.density),thickness:String(it.thickness).trim(),price:num(it.price),
@@ -639,9 +639,7 @@ function renderDiary(m){
   return"<tr><td>"+fmt(d.count)+"</td><td>"+esc(d.color)+"</td><td>"+fmt(d.price)+"</td><td>"+d.density+
   "</td><td>"+esc(d.thickness)+"</td><td>"+fmt(d.total)+"</td><td>"+fmtDate(d.date)+"</td><td>"+fmtTime(d.time)+
   "</td><td>"+esc(d.notes||"—")+(function(){
-   if(d.source==="sale"){var out='<br><b style="color:#12314e">🧾 من فاتورة بيع</b>';
-    if(d.saleRemaining>0)out+='<br><button class="remainbtn" data-remain="'+d.id+'">الباقي على '+esc(d.customer||"")+": "+fmt(d.saleRemaining)+" جنيه</button>";
-    return out;}
+   if(d.source==="sale")return "";
    var db=(d.debtName&&d.debtAmount)?{name:d.debtName,amount:d.debtAmount}:Core.parseDebtNote(d.notes);
    return db?'<br><button class="remainbtn" data-remain="'+d.id+'">الباقي على '+esc(db.name)+": "+fmt(db.amount)+" جنيه</button>"
     :'<br><button class="remainbtn" data-remain="'+d.id+'">في باقي على عميل؟</button>';})()+
