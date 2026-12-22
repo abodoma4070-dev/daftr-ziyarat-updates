@@ -496,7 +496,15 @@ function shareDebtText(state,name,date,time){
  var moves=state.debts.filter(function(d){return d.customer===name;});
  if(!moves.length)lines.push("لا توجد حركات");
  moves.forEach(function(d){
-  lines.push(fmtD(d.date)+" "+(d.time||"")+" — "+d.source+(d.notes?" ("+d.notes+")":"")+" : "+(d.type==="pay"?"سداد −":"+")+fmtN(d.amount)+" جنيه");});
+  lines.push(fmtD(d.date)+" "+(d.time||"")+" — "+d.source+(d.notes?" ("+d.notes+")":"")+" : "+(d.type==="pay"?"سداد −":"+")+fmtN(d.amount)+" جنيه");
+  var sale=(d.type==="add"&&d.refId)?state.sales.filter(function(x){return x.id===d.refId;})[0]:null;
+  if(sale){
+   lines.push("الفاتورة اللي أخدها ("+fmtD(sale.date)+(sale.time?" — "+sale.time:"")+"):");
+   lines=lines.concat(shareInvoiceTable(sale.items));
+   lines.push("إجمالي الفاتورة: "+fmtN(sale.total)+" جنيه");
+   lines.push("المدفوع: "+fmtN(sale.paid)+" جنيه");
+   lines.push("الباقي عليه من الفاتورة: "+fmtN(sale.remaining)+" جنيه");
+  }});
  lines.push("----------------");
  lines.push("الباقي على العميل: "+fmtN(bal)+" جنيه");
  return lines.join("\n");
@@ -1003,9 +1011,15 @@ function renderDebts(m){
    return'<div class="card"><h2>'+esc(name)+'</h2><div class="bigbalance">الباقي: '+fmt(bal)+" جنيه</div>"+
    '<div class="savebar" style="margin-bottom:12px"><button class="btn yellow" data-share-debt="'+esc(name)+'">مشاركة كشف المديونية</button></div>'+
    moves.map(function(d){
+    var sale=(d.type==="add"&&d.refId)?state.sales.filter(function(x){return x.id===d.refId;})[0]:null;
+    var invoice=sale?'<div style="margin:4px 0 14px"><div style="font-weight:900;margin-bottom:8px">الفاتورة اللي أخدها — '+
+     fmtDate(sale.date)+" "+fmtTime(sale.time)+"</div>"+invoiceTableHTML(sale)+
+     '<div class="sumline"><span>إجمالي الفاتورة: <b>'+fmt(sale.total)+'</b> جنيه</span>'+
+     '<span>المدفوع: <b>'+fmt(sale.paid)+'</b> جنيه</span>'+
+     '<span>الباقي عليه: <b>'+fmt(sale.remaining)+'</b> جنيه</span></div></div>':"";
     return'<div class="listitem"><span>'+fmtDate(d.date)+" "+fmtTime(d.time)+" — "+esc(d.source)+
     (d.notes?"<br>"+esc(d.notes):"")+"</span><span>"+(d.type==="pay"?"سداد −":"+")+fmt(d.amount)+
-    (d.type==="pay"?' <button class="del" data-del-debt="'+d.id+'">حذف</button>':"")+"</span></div>";}).join("")+
+    (d.type==="pay"?' <button class="del" data-del-debt="'+d.id+'">حذف</button>':"")+"</span></div>"+invoice;}).join("")+
    (bal>0?'<div class="frow" style="margin-top:12px"><div class="field"><label>تسجيل سداد</label>'+
     '<input inputmode="decimal" id="pay-'+esc(name)+'" placeholder="المبلغ"></div></div>'+
     '<div class="savebar"><button class="btn yellow" data-pay="'+esc(name)+'">تسجيل السداد</button></div>':"")+
