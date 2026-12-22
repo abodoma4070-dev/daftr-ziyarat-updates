@@ -1,5 +1,5 @@
 // كيان فوم — يعمل دون نت بعد أول فتح
-var CACHE = "kyan-foam-700015123fd1";
+var CACHE = "kyan-foam-168a5cc40c61";
 var ASSETS = ["./", "./index.html", "./manifest.webmanifest"];
 self.addEventListener("install", function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){ return c.addAll(ASSETS); })
