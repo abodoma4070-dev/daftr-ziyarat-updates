@@ -283,6 +283,15 @@
       },
       "notes": "صيدلية ابودومة للكمبيوتر 3.0: زر رجوع/إغلاق واضح ثابت فوق كل نافذة وكشف حساب (موردين وعملاء وغيرهم)، ويرجع للنافذة اللي قبلها، وزر Esc على الكمبيوتر يقفل كمان، دون تغيير أي حسابات.",
       "date": "2026-12-22"
+    },
+    "awlad-abdelal-customers": {
+      "versionName": "1.0",
+      "versionCode": 1,
+      "fileUrl": "https://raw.githubusercontent.com/abodoma4070-dev/daftr-ziyarat-updates/main/awlad-abdelal-1.0.apk.b64",
+      "sha256": "03cf7ebc27b50942f07034cbf991819d4b6ffc338cf6357f98234a6bde63f98a",
+      "encrypted": false,
+      "notes": "أولاد عبدالعال 1.0: كاشير بيع جملة وسوبر ماركت، فترة سماح 48 ساعة ثم تفعيل بكود.",
+      "date": "2026-12-22"
     }
   }
 }
