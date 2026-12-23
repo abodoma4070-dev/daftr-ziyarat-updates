@@ -1,6 +1,6 @@
 {
   "app": "daftr-ziyarat+abu-doma-distributor+abu-doma-pharmacy-clone",
-  "generatedAt": "2026-12-22T16:26:59.197Z",
+  "generatedAt": "2026-12-23T04:18:47.000Z",
   "channels": {
     "customers": {
       "versionName": "2.6",
@@ -285,13 +285,13 @@
       "date": "2026-12-22"
     },
     "awlad-abdelal-customers": {
-      "versionName": "1.0",
-      "versionCode": 1,
-      "fileUrl": "https://raw.githubusercontent.com/abodoma4070-dev/daftr-ziyarat-updates/main/awlad-abdelal-1.0.apk.b64",
-      "sha256": "826dcc82dbb0b3ad586a0a099ea763e818e8d7dc1f69a3a1628cac63ff220b30",
+      "versionName": "1.1",
+      "versionCode": 2,
+      "fileUrl": "https://raw.githubusercontent.com/abodoma4070-dev/daftr-ziyarat-updates/main/awlad-abdelal-1.1.apk.b64",
+      "sha256": "5305c8b76a5d3e62008cf2d4d748f761c04d72bc8471eeea2be9b593f8984121",
       "encrypted": false,
-      "notes": "أولاد عبدالعال 1.0: كاشير بيع جملة وسوبر ماركت، فترة سماح 48 ساعة ثم تفعيل بكود.",
-      "date": "2026-12-22"
+      "notes": "أولاد عبدالعال 1.1: شكل منظم وبسيط وأنيق، الأصناف داخل خانة الصنف فقط مع تعديل اسم الصنف، سعر مميز وسعر عادي بسهم اختيار، فاتورة البيع تروح اليومية تلقائيًا، مراجعة الفواتير من المرجع، هامش ربح مقفول بباسورد، وقائمة تحديثات داخل البرنامج.",
+      "date": "2026-12-23"
     }
   }
 }
