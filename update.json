@@ -1,6 +1,6 @@
 {
   "app": "daftr-ziyarat+abu-doma-distributor+abu-doma-pharmacy-clone",
-  "generatedAt": "2026-12-23T11:07:05.000Z",
+  "generatedAt": "2026-12-23T11:12:46.000Z",
   "channels": {
     "customers": {
       "versionName": "2.6",
@@ -294,12 +294,12 @@
       "date": "2026-12-23"
     },
     "kyan-foam": {
-      "versionName": "1.11",
-      "versionCode": 12,
-      "fileUrl": "https://raw.githubusercontent.com/abodoma4070-dev/daftr-ziyarat-updates/main/kyan-foam-1.11.apk.b64",
-      "sha256": "43732d6414e649c161ecd0cf38f267280af4d164ce6eec3b9949fcea63fc9510",
+      "versionName": "1.12",
+      "versionCode": 13,
+      "fileUrl": "https://raw.githubusercontent.com/abodoma4070-dev/daftr-ziyarat-updates/main/kyan-foam-1.12.apk.b64",
+      "sha256": "d88584a9bd2b0130697d1c9e04e592bbd1647247c00084a8b9e87eb3e6300326",
       "encrypted": false,
-      "notes": "كيان فوم 1.11: كل ألوان وكثافات الصور وعبك بوليستر ومخلوط في المخزون وقابلة للاختيار في فاتورة البيع واليومية، وإصلاح فحص التحديثات.",
+      "notes": "كيان فوم 1.12: إصلاح فحص التحديثات فعليًا — الزرار بيرد وينزّل التحديث ويفتح التثبيت، مع كل ألوان وكثافات الصور وعبك بوليستر ومخلوط في المخزون والمبيعات.",
       "date": "2026-12-23"
     }
   }
