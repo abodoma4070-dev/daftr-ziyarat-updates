@@ -1,6 +1,6 @@
 {
  "app": "daftr-ziyarat+abu-doma-distributor+abu-doma-pharmacy-clone",
- "generatedAt": "2026-12-23T14:38:57.000Z",
+ "generatedAt": "2026-12-23T14:43:35.000Z",
  "channels": {
   "customers": {
    "versionName": "2.6",
@@ -294,12 +294,12 @@
    "date": "2026-12-23"
   },
   "kyan-foam": {
-   "versionName": "1.25",
-   "versionCode": 26,
-   "fileUrl": "https://raw.githubusercontent.com/abodoma4070-dev/daftr-ziyarat-updates/main/kyan-foam-1.25.apk.b64",
-   "sha256": "d44b0cfa3fedeff214beb3af9663028bf4e81d8afef1568cf9a525605edb7bab",
+   "versionName": "1.26",
+   "versionCode": 27,
+   "fileUrl": "https://raw.githubusercontent.com/abodoma4070-dev/daftr-ziyarat-updates/main/kyan-foam-1.26.apk.b64",
+   "sha256": "93c922ccbbe8d79042c9b176e2fb38e9209a246a2886b3b76664a255a64b23b3",
    "encrypted": false,
-   "notes": "كيان فوم 1.25: قفل قيمة المخزون وقيمة فاتورة البيع وقيمة فاتورة الشراء وقيمة المديونيات كلهم بالرقم السري، ومفيش أرقام ظاهرة قبل فتحها.",
+   "notes": "كيان فوم 1.26: تنبيه الصنف اللي هيخلص وقيمة إجمالي المخزون فوق على رأس المخزون.",
    "date": "2026-12-23"
   }
  }
