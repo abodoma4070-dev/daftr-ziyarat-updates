@@ -35,7 +35,7 @@ h1{font-size:34px;font-weight:900;margin:4px 0 6px;color:var(--navy2)}
 .sub{color:#4c6070;font-size:16px;margin:0 0 18px}
 table{width:100%;border-collapse:collapse;background:#fff;border:2px solid var(--navy);table-layout:fixed}
 th{background:var(--navy);color:#fff;font-size:17px;font-weight:900;padding:12px 4px;border:1.5px solid #33506c;line-height:1.3}
-td{font-size:17px;font-weight:800;text-align:center;padding:12px 4px;border:1.5px solid var(--line);word-break:break-word;vertical-align:middle}
+td{font-size:17px;font-weight:800;text-align:center;padding:12px 4px;border:1.5px solid var(--line);word-break:normal;overflow-wrap:break-word;vertical-align:middle}
 tbody tr:nth-child(even) td{background:#f2f6fa}
 tr.newrow td{background:#fdf6e0!important;padding:6px 2px}
 td input,td select{width:100%;min-width:0;font:inherit;font-size:16px;font-weight:800;text-align:center;border:2px solid #c9a13b;border-radius:8px;padding:9px 1px;background:#fff;color:var(--ink)}
@@ -89,6 +89,16 @@ select{appearance:none;-webkit-appearance:none;background-image:url("data:image/
  .totalbar{font-size:19px;padding:14px}
  .field{min-width:calc(50% - 6px)}
  .card{padding:13px}
+ main{padding:14px 4px 80px}
+ .diary-table th{font-size:9.5px;padding:7px 0;line-height:1.3}
+ .diary-table td{font-size:11px;padding:7px 0;line-height:1.35}
+ .diary-table td input,.diary-table td select{font-size:10px;padding:7px 0;border-width:1.5px;border-radius:6px}
+ .diary-table td select{background-size:9px;background-position:left 1px center;padding-left:11px!important}
+ .diary-table .remainbtn{font-size:10px;padding:5px 0;width:100%;line-height:1.3}
+ .diary-table .del{font-size:10.5px;padding:2px 0}
+ .diary-table .datetime{white-space:nowrap;font-size:10px}
+ .diary-table .numcell{white-space:nowrap;font-size:10.5px}
+ .diary-table td input::placeholder{font-size:9px}
 }
 </style>
 </head>
@@ -570,6 +580,7 @@ function todayStr(d){d=d||new Date();return d.getFullYear()+"-"+pad(d.getMonth()
 function nowTime(){var d=new Date();return pad(d.getHours())+":"+pad(d.getMinutes());}
 function fmt(n){return Number(n||0).toLocaleString("en-US",{maximumFractionDigits:2});}
 function fmtDate(s){if(!s)return"";var p=s.split("-");return p[2]+"/"+p[1]+"/"+p[0];}
+function fmtDateShort(s){if(!s)return"";var p=s.split("-");return p[2]+"/"+p[1]+"/"+String(p[0]).slice(2);}
 function fmtTime(t){if(!t)return"";var p=t.split(":"),h=+p[0];var ap=h<12?"ص":"م";var h12=h%12||12;return h12+":"+p[1]+" "+ap;}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 var toastTimer=null;
@@ -594,17 +605,17 @@ function showModal(html){document.getElementById("modal").innerHTML=html;documen
 function closeModal(){document.getElementById("modalwrap").classList.remove("show");}
 document.getElementById("modalwrap").addEventListener("click",function(e){if(e.target===this)closeModal();});
 
-function colorOptions(sel,selDensity){var out='<option value="">اختر اللون ▾</option>',seen={};
+function colorOptions(sel,selDensity){var out='<option value="">اللون ▾</option>',seen={};
  Core.COLORS.forEach(function(c){seen[c[0]+"|"+c[1]]=1;
   out+='<option value="'+esc(c[0])+'" data-density="'+c[1]+'"'+
-   (c[0]===sel&&String(c[1])===String(selDensity)?" selected":"")+">"+esc(c[0])+" — كثافة "+c[1]+"</option>";});
+   (c[0]===sel&&String(c[1])===String(selDensity)?" selected":"")+">"+esc(c[0])+" "+c[1]+"</option>";});
  Object.keys(state.stock||{}).forEach(function(k){var it=state.stock[k];
   if(!it||seen[it.color+"|"+it.density])return;seen[it.color+"|"+it.density]=1;
   out+='<option value="'+esc(it.color)+'" data-density="'+esc(it.density)+'"'+
-   (it.color===sel&&String(it.density)===String(selDensity)?" selected":"")+">"+esc(it.color)+" — كثافة "+esc(it.density)+"</option>";});
+   (it.color===sel&&String(it.density)===String(selDensity)?" selected":"")+">"+esc(it.color)+" "+esc(it.density)+"</option>";});
  if(sel&&!seen[sel+"|"+selDensity])out+='<option value="'+esc(sel)+'" data-density="'+esc(selDensity||"")+'" selected>'+esc(sel)+"</option>";
  return out;}
-function densityOptions(sel){var out='<option value="">الكثافة ▾</option>';
+function densityOptions(sel){var out='<option value="">▾</option>';
  Core.DENSITIES.forEach(function(d){out+='<option value="'+d+'"'+(String(d)===String(sel)?" selected":"")+">"+d+"</option>";});return out;}
 function suggestedDensity(color){for(var i=0;i<Core.COLORS.length;i++)if(Core.COLORS[i][0]===color)return Core.COLORS[i][1];return"";}
 function setDensityValue(sel,val){
@@ -670,10 +681,10 @@ function renderDiary(m){
    ?(d.source==="sale"?esc(db.name)+": "+fmt(db.amount)
      :'<button class="remainbtn" data-remain="'+d.id+'">'+esc(db.name)+": "+fmt(db.amount)+"</button>")
    :(d.source==="sale"?"—":'<button class="remainbtn" data-remain="'+d.id+'">في باقي؟</button>');
-  return"<tr><td>"+fmt(d.count)+"</td><td>"+esc(d.color)+"</td><td>"+fmt(d.price)+"</td><td>"+d.density+
-  "</td><td>"+esc(d.thickness)+"</td><td>"+fmt(d.total)+
-  '</td><td class="datetime">'+fmtDate(d.date)+"<small>"+fmtTime(d.time)+"</small></td>"+
-  "<td>"+remainCell+"</td><td>"+esc(notes||"—")+"</td><td>"+fmt(d.cumulative)+
+  return"<tr><td class=\"numcell\">"+fmt(d.count)+"</td><td>"+esc(d.color)+"</td><td class=\"numcell\">"+fmt(d.price)+"</td><td class=\"numcell\">"+d.density+
+  "</td><td>"+esc(d.thickness)+"</td><td class=\"numcell\">"+fmt(d.total)+
+  '</td><td class="datetime">'+fmtDateShort(d.date)+"<small>"+fmtTime(d.time)+"</small></td>"+
+  "<td>"+remainCell+"</td><td>"+esc(notes||"—")+"</td><td class=\"numcell\">"+fmt(d.cumulative)+
   (d.source==="sale"?"":'<br><button class="del" data-del-diary="'+d.id+'" title="حذف">حذف</button>')+"</td></tr>";}).join("");
  m.innerHTML="<h1>اليومية العامة</h1>"+
  '<p class="sub">اختر اللون من القائمة بالسهم وتتظبط كثافته • العدد والسعر والحجم بالسمك يدوي • الإجمالي = عدد اللوح × السعر</p>'+
@@ -682,18 +693,18 @@ function renderDiary(m){
  '<button class="btn ghost small" id="nextDay">اليوم التالي</button>'+
  '<button class="btn small" id="goToday">اليوم</button>'+
  '<input type="date" id="pickDay" value="'+diaryDate+'" style="font:inherit;font-weight:800;border:2px solid var(--line);border-radius:10px;padding:8px"></div>'+
- "<table><colgroup>"+[7,13,9,8,10,10,11,11,11,10].map(function(w){return'<col style="width:'+w+'%">';}).join("")+"</colgroup>"+
- "<thead><tr><th>عدد اللوح</th><th>اللون</th><th>السعر</th><th>الكثافة</th><th>الحجم بالسمك</th><th>الإجمالي</th><th>التاريخ والساعة</th><th>الباقي</th><th>الملاحظات</th><th>الإجمالي التراكمي</th></tr></thead><tbody>"+
+ "<table class=\"diary-table\"><colgroup>"+[7,14,9,8,8,10,12,12,10,10].map(function(w){return'<col style="width:'+w+'%">';}).join("")+"</colgroup>"+
+ "<thead><tr><th title=\"عدد اللوح\">العدد</th><th>اللون</th><th>السعر</th><th>كثافة</th><th title=\"الحجم بالسمك\">السمك</th><th>إجمالي</th><th title=\"التاريخ والساعة\">التاريخ</th><th>الباقي</th><th>ملاحظة</th><th title=\"الإجمالي التراكمي\">تراكمي</th></tr></thead><tbody>"+
  (rows||'<tr><td colspan="10" class="empty">لا توجد حركات في اليوم ده</td></tr>')+
  '<tr class="newrow">'+
- '<td><input id="d-count" inputmode="decimal" placeholder="اكتب العدد"></td>'+
+ '<td><input id="d-count" inputmode="decimal" placeholder="عدد"></td>'+
  '<td><select id="d-color">'+colorOptions("")+"</select></td>"+
- '<td><input id="d-price" inputmode="decimal" placeholder="اكتب السعر"></td>'+
+ '<td><input id="d-price" inputmode="decimal" placeholder="سعر"></td>'+
  '<td><select id="d-density">'+densityOptions("")+"</select></td>"+
- '<td><input id="d-thick" placeholder="اكتب السمك"></td>'+
- '<td id="d-total">تلقائي</td><td class="datetime">'+(isToday?"اليوم":fmtDate(diaryDate))+"<small>الآن</small></td>"+
- '<td><button class="remainbtn" id="d-remain" type="button">الباقي على عميل</button></td>'+
- '<td><input id="d-notes" placeholder="ملاحظات"></td><td>—</td></tr>'+
+ '<td><input id="d-thick" placeholder="سمك"></td>'+
+ '<td id="d-total" class="numcell">—</td><td class="datetime">'+(isToday?"اليوم":fmtDate(diaryDate))+"<small>الآن</small></td>"+
+ '<td><button class="remainbtn" id="d-remain" type="button">باقي عميل</button></td>'+
+ '<td><input id="d-notes" placeholder="ملاحظة"></td><td>—</td></tr>'+
  "</tbody></table>"+
  '<div class="savebar"><button class="btn yellow" id="d-save">حفظ الصف</button></div>'+
  '<div class="totalbar"><span>إجمالي اليوم</span><span class="amt">'+fmt(day.total)+" جنيه</span></div>";
@@ -703,7 +714,7 @@ function renderDiary(m){
  document.getElementById("pickDay").onchange=function(){if(this.value){diaryDate=this.value;render();}};
  var order=["d-count","d-color","d-price","d-density","d-thick","d-notes"];
  function updTotal(){var t=Core.num(document.getElementById("d-count").value)*Core.num(document.getElementById("d-price").value);
-  document.getElementById("d-total").textContent=t?fmt(t):"تلقائي";}
+  document.getElementById("d-total").textContent=t?fmt(t):"—";}
  ["d-count","d-price"].forEach(function(id){document.getElementById(id).addEventListener("input",updTotal);});
  bindColorSelect(document.getElementById("d-color"),document.getElementById("d-density"));
  order.forEach(function(id,idx){
