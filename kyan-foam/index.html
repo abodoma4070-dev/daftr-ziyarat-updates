@@ -46,7 +46,7 @@ td input,td select{width:100%;min-width:0;font:inherit;font-size:16px;font-weigh
 .btn.ghost{background:#fff;color:var(--navy);border:2px solid var(--navy)}
 .btn.small{padding:8px 14px;font-size:15px}
 .btn.danger{background:#b3261e}
-.totalbar{margin-top:16px;background:var(--navy);color:#fff;border-radius:14px;padding:18px 22px;display:flex;justify-content:space-between;align-items:center;font-size:24px;font-weight:900}
+.totalbar{gap:10px;flex-wrap:wrap;margin-top:16px;background:var(--navy);color:#fff;border-radius:14px;padding:18px 22px;display:flex;justify-content:space-between;align-items:center;font-size:24px;font-weight:900}
 .totalbar .amt{color:var(--yellow)}
 .card{background:#fff;border:2px solid var(--line);border-radius:14px;padding:18px;margin:0 0 16px}
 .card h2{margin:0 0 14px;font-size:22px;color:var(--navy)}
@@ -835,7 +835,7 @@ return{COLORS:COLORS,DENSITIES:DENSITIES,normItem:normItem,normalizeDigits:norma
 
 /* ===== الواجهة ===== */
 var LS_KEY="kyanfoam-v1";
-var APP_VERSION="1.24";
+var APP_VERSION="1.25";
 var state=loadState();save();
 var page="diary", diaryDate=todayStr(), profitUnlocked=false, profitPeriod="day", profitRef=todayStr(), expensePeriod="day", expenseRef=todayStr(), personDetail=null, debtInvoiceFor=null, editInv=null, stockZeroOnly=false, stockEditRows=[];
 var PAGES=[["diary","اليومية"],["sale","فاتورة بيع"],["purchase","فاتورة شراء"],["stock","المخزون"],["customers","العملاء"],["suppliers","الموردين"],["debts","المديونيات"],["expenses","المصروفات"],["profit","هامش الربح"],["updates","التحديثات"]];
@@ -879,6 +879,38 @@ function showModal(html){document.getElementById("modal").innerHTML=html;documen
  var inp=document.querySelector("#modal input");if(inp)setTimeout(function(){inp.focus();},60);}
 function closeModal(){document.getElementById("modalwrap").classList.remove("show");}
 document.getElementById("modalwrap").addEventListener("click",function(e){if(e.target===this)closeModal();});
+function fmtLocked(n){return profitUnlocked?fmt(n):"مقفول";}
+function sectionTotalHTML(label,amount){
+ if(!profitUnlocked)return '<div class="totalbar sectiontotal"><span>'+label+'</span><span class="amt">مقفول</span><button class="btn yellow small" onclick="unlockValues()">فتح بالرقم السري</button></div>';
+ return '<div class="totalbar sectiontotal"><span>'+label+'</span><span class="amt">'+fmt(amount)+' جنيه</span><button class="btn ghost small" onclick="lockValues()">قفل القيم</button></div>';
+}
+function lockValues(){profitUnlocked=false;render();toast("اتقفلت القيم");}
+function unlockValues(){
+ if(!state.settings.profitPass){
+  showModal("<h3>إعداد الرقم السري للقيم</h3>"+
+  '<p class="sub">أول مرة: اختر رقمًا سريًا لقفل قيمة المخزون وفاتورة البيع وفاتورة الشراء والمديونيات (نفس باسورد هامش الربح والمصروفات). لا تظهر أي قيمة قبل إدخاله. احفظه كويس، لا يوجد استرجاع لو نسيته.</p>'+
+  '<div class="field"><label>الرقم السري</label><input type="password" id="val-pin1"></div>'+
+  '<div class="field"><label>تأكيد الرقم السري</label><input type="password" id="val-pin2"></div>'+
+  '<div class="row"><button class="btn yellow" id="val-pin-set">حفظ وفتح القيم</button>'+
+  '<button class="btn ghost" onclick="closeModal()">إلغاء</button></div>');
+  document.getElementById("val-pin-set").onclick=function(){
+   var a=document.getElementById("val-pin1").value,b=document.getElementById("val-pin2").value;
+   if(a.length<4){toast("الرقم السري 4 حروف أو أرقام على الأقل",true);return;}
+   if(a!==b){toast("الرقم السري والتأكيد مش زي بعض",true);return;}
+   state.settings.profitPass=Core.hash(a);save();profitUnlocked=true;closeModal();render();toast("اتفتحت القيم");};
+  return;
+ }
+ showModal("<h3>فتح القيم بالرقم السري</h3>"+
+ '<p class="sub">ادخل الرقم السري لعرض قيمة المخزون وفاتورة البيع وفاتورة الشراء والمديونيات</p>'+
+ '<div class="field"><label>الرقم السري</label><input type="password" id="val-pin-in"></div>'+
+ '<div class="row"><button class="btn yellow" id="val-pin-open">فتح القيم</button>'+
+ '<button class="btn ghost" onclick="closeModal()">إلغاء</button></div>');
+ var go=function(){
+  if(Core.hash(document.getElementById("val-pin-in").value)===state.settings.profitPass){profitUnlocked=true;closeModal();render();toast("اتفتحت القيم");}
+  else toast("الرقم السري غلط",true);};
+ document.getElementById("val-pin-open").onclick=go;
+ document.getElementById("val-pin-in").addEventListener("keydown",function(e){if(e.key==="Enter")go();});
+}
 
 function colorOptions(sel,selDensity){var out='<option value="">اللون ▾</option>',seen={};
  Core.COLORS.forEach(function(c){seen[c[0]+"|"+c[1]]=1;
@@ -995,10 +1027,12 @@ function bindPricePair(itemInp,colorSel,densitySel,unitInp,priceInp,hintEl){
 }
 function renderNav(){
  var t=Core.totals(state);
- var navTotals={sale:"إجمالي المبيعات: "+fmt(t.sales)+" جنيه",
+ var navTotals=profitUnlocked?{sale:"إجمالي المبيعات: "+fmt(t.sales)+" جنيه",
   purchase:"إجمالي الشراء: "+fmt(t.purchases)+" جنيه",
   stock:"إجمالي قيمة المخزون: "+fmt(t.stock)+" جنيه",
-  debts:"إجمالي المديونيات: "+fmt(t.debts)+" جنيه"};
+  debts:"إجمالي المديونيات: "+fmt(t.debts)+" جنيه"}
+ :{sale:"إجمالي المبيعات: مقفول",purchase:"إجمالي الشراء: مقفول",
+  stock:"إجمالي قيمة المخزون: مقفول",debts:"إجمالي المديونيات: مقفول"};
  document.getElementById("nav").innerHTML=PAGES.map(function(p){
   return'<button data-page="'+p[0]+'" class="'+(page===p[0]?"active":"")+'">'+p[1]+
    (navTotals[p[0]]?'<span class="navtotal">'+navTotals[p[0]]+"</span>":"")+"</button>";}).join("");
@@ -1171,8 +1205,8 @@ function itemRowHTML(kind){
 function invoiceTableHTML(x){
  return '<table class="items inv-table"><colgroup><col style="width:8%"><col style="width:14%"><col style="width:28%"><col style="width:12%"><col style="width:11%"><col style="width:13%"><col style="width:14%"></colgroup>'+
  "<thead><tr><th>العدد</th><th>اللون</th><th>الصنف</th><th>السعر</th><th>الكثافة</th><th>الكمية</th><th>الإجمالي</th></tr></thead><tbody>"+
- x.items.map(function(it){return "<tr><td>"+fmt(it.count)+"</td><td>"+esc(it.color||"—")+"</td><td>"+esc(it.item||it.color||"—")+"</td><td>"+fmt(it.price)+
-  "</td><td>"+(it.density||"—")+"</td><td>"+esc(it.unit||"—")+"</td><td>"+fmt(it.total)+"</td></tr>";}).join("")+
+ x.items.map(function(it){return "<tr><td>"+fmt(it.count)+"</td><td>"+esc(it.color||"—")+"</td><td>"+esc(it.item||it.color||"—")+"</td><td>"+fmtLocked(it.price)+
+  "</td><td>"+(it.density||"—")+"</td><td>"+esc(it.unit||"—")+"</td><td>"+fmtLocked(it.total)+"</td></tr>";}).join("")+
  "</tbody></table>";
 }
 function renderInvoice(kind){
@@ -1185,7 +1219,7 @@ function renderInvoice(kind){
  var secTotal=isSale?Core.totals(state).sales:Core.totals(state).purchases;
  var editing=(editInv&&editInv.kind===kind)?list.filter(function(x){return x.id===editInv.id;})[0]:null;
  m.innerHTML="<h1>"+(editing?"تعديل ":"")+(isSale?"فاتورة بيع":"فاتورة شراء")+"</h1>"+
- '<div class="totalbar sectiontotal"><span>'+(isSale?"إجمالي المبيعات":"إجمالي الشراء")+'</span><span class="amt">'+fmt(secTotal)+" جنيه</span></div>"+
+ sectionTotalHTML(isSale?"إجمالي المبيعات":"إجمالي الشراء",secTotal)+
  '<p class="sub">'+(isSale?"الأعمدة: العدد، اللون، الصنف، السعر، الكثافة، الكمية، الإجمالي • الصنف من القائمة أو اكتبه يدوي • الكمية مفتوحة: بالكيلو / 3 كيلو / 14 كيلو / متر / عدد / اسم بس • الباقي يروح مديونية العميل":"الأعمدة: العدد، اللون، الصنف، السعر، الكثافة، الكمية، الإجمالي • الصنف من القائمة أو اكتبه يدوي • الكمية مفتوحة: بالكيلو / 3 كيلو / 14 كيلو / متر / عدد / اسم بس • البضاعة تدخل المخزون")+"</p>"+
  '<div class="card"><div class="frow"><div class="field"><label>'+label+'</label>'+
  '<select id="inv-person"><option value="">اختر '+label+"</option>"+
@@ -1204,7 +1238,7 @@ function renderInvoice(kind){
  '<div class="card"><h2>آخر الفواتير</h2>'+
  (list.length?list.slice().reverse().slice(0,30).map(function(x){
    return'<div class="listitem" style="display:block"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px"><span><b>'+esc(x[nameKey])+"</b> — "+fmtDate(x.date)+" "+fmtTime(x.time)+
-   "</span><span>الإجمالي "+fmt(x.total)+" • مدفوع "+fmt(x.paid)+" • باقي "+fmt(x.remaining)+
+   "</span><span>الإجمالي "+fmtLocked(x.total)+" • مدفوع "+fmtLocked(x.paid)+" • باقي "+fmtLocked(x.remaining)+
    ' <button class="btn yellow small" data-share-inv="'+x.id+'">مشاركة</button>'+' <button class="btn ghost small" data-edit-inv="'+x.id+'">تعديل</button>'+
    ' <button class="del" data-del-inv="'+x.id+'">حذف</button></span></div>'+invoiceTableHTML(x)+'</div>';}).join("")
   :'<div class="empty">لا توجد فواتير بعد</div>')+"</div>";
@@ -1327,12 +1361,12 @@ function renderInvoice(kind){
   save();render();toast(isSale?"اتحفظت فاتورة البيع وانضافت في اليومية العامة واتخصمت من المخزون":"اتحفظت فاتورة الشراء ودخلت المخزون");
  };
  Array.prototype.forEach.call(m.querySelectorAll("[data-edit-inv]"),function(b){
-  b.onclick=function(){editInv={kind:kind,id:b.getAttribute("data-edit-inv")};render();window.scrollTo(0,0);
+  b.onclick=function(){if(!profitUnlocked){unlockValues();return;}editInv={kind:kind,id:b.getAttribute("data-edit-inv")};render();window.scrollTo(0,0);
    toast("عدّل الفاتورة وبعدين اضغط حفظ التعديل");};});
  Array.prototype.forEach.call(m.querySelectorAll("[data-del-inv]"),function(b){
   b.onclick=function(){confirmDelete(kind,b.getAttribute("data-del-inv"));};});
  Array.prototype.forEach.call(m.querySelectorAll("[data-share-inv]"),function(b){
-  b.onclick=function(){var id=b.getAttribute("data-share-inv");
+  b.onclick=function(){if(!profitUnlocked){unlockValues();return;}var id=b.getAttribute("data-share-inv");
    var rec=list.filter(function(x){return x.id===id;})[0];if(!rec)return;
    shareText(isSale?Core.shareSaleText(rec):Core.sharePurchaseText(rec),
     isSale?"فاتورة بيع — كيان فوم":"فاتورة شراء — كيان فوم");};});
@@ -1360,7 +1394,7 @@ function renderStock(m){
  var shownPresets=stockZeroOnly?[]:presetRows;
  m.innerHTML="<h1>المخزون</h1>"+
  '<p class="sub">اضغط «تعديل» جنب أي صنف عشان تعدّل اسمه وعدده وسعريه وكثافته وكميته، أو «حذف» جنبه عشان تمسحه خالص بالرقم السري. كل صنف له سعر أول وسعر تاني يظهران عند اختياره في البيع والشراء. الإجمالي = العدد × السعر الأول. الأصناف الجاهزة ('+Core.COLORS.length+' صنف) موجودة تحت وقابلة للاختيار في البيع والشراء واليومية</p>'+
- '<div class="totalbar sectiontotal"><span>إجمالي قيمة المخزون</span><span class="amt">'+fmt(Core.stockValue(state))+' جنيه</span></div>'+
+ sectionTotalHTML("إجمالي قيمة المخزون",Core.stockValue(state))+
  '<div class="savebar" style="position:static;background:transparent;padding:0 0 12px">'+
  '<button class="btn '+(stockZeroOnly?"":"yellow")+'" id="st-review">'+
  (stockZeroOnly?"عرض كل الأصناف":"مراجعة الأسعار: أصناف بسعر صفر ("+zeroRows.length+")")+'</button></div>'+
@@ -1379,8 +1413,8 @@ function renderStock(m){
    var cost=Core.avgCost(state,s.color,s.density,s.thickness,s.unit,s.item);
    var pr=Core.itemPrices(state,s.color,s.density,"",s.unit,s.item);
    var idx=keys.indexOf(k);
-   return"<tr"+(s.qty>0&&cost===0?' class="zeroprice"':"")+"><td class=\"numcell\">"+fmt(s.qty)+"</td><td>"+esc(s.color||"—")+"</td><td>"+esc(s.item||s.color||"—")+"</td><td class=\"numcell pricecell\"><small>أول: "+fmt(pr.price1)+"</small><small>تاني: "+(pr.price2?fmt(pr.price2):"—")+"</small></td><td class=\"numcell\">"+(s.density||"—")+
-   "</td><td>"+esc(s.unit||"—")+"</td><td class=\"numcell\">"+fmt(s.value)+"</td>"+
+   return"<tr"+(s.qty>0&&cost===0?' class="zeroprice"':"")+"><td class=\"numcell\">"+fmt(s.qty)+"</td><td>"+esc(s.color||"—")+"</td><td>"+esc(s.item||s.color||"—")+"</td><td class=\"numcell pricecell\"><small>أول: "+fmtLocked(pr.price1)+"</small><small>تاني: "+(profitUnlocked?(pr.price2?fmt(pr.price2):"—"):"مقفول")+"</small></td><td class=\"numcell\">"+(s.density||"—")+
+   "</td><td>"+esc(s.unit||"—")+"</td><td class=\"numcell\">"+fmtLocked(s.value)+"</td>"+
    '<td><div class="stockactions"><button class="editbtn" data-edit-stock="'+idx+'">تعديل</button><button class="delstockbtn" data-del-stock="'+idx+'">حذف</button></div></td></tr>';}).join("")+
   shownPresets.map(function(c){
    var idx=keys.length+presetRows.indexOf(c);
@@ -1408,9 +1442,9 @@ function renderStock(m){
   document.getElementById("st-price2").value=pr.price2||"";});
  document.getElementById("st-review").onclick=function(){stockZeroOnly=!stockZeroOnly;render();};
  Array.prototype.forEach.call(m.querySelectorAll("[data-edit-stock]"),function(b){
-  b.onclick=function(){openStockEdit(stockEditRows[+b.getAttribute("data-edit-stock")]);};});
+  b.onclick=function(){if(!profitUnlocked){unlockValues();return;}openStockEdit(stockEditRows[+b.getAttribute("data-edit-stock")]);};});
  Array.prototype.forEach.call(m.querySelectorAll("[data-del-stock]"),function(b){
-  b.onclick=function(){confirmDelete("stock",b.getAttribute("data-del-stock"));};});
+  b.onclick=function(){if(!profitUnlocked){unlockValues();return;}confirmDelete("stock",b.getAttribute("data-del-stock"));};});
  document.getElementById("st-add").onclick=function(){
   var itemName=document.getElementById("st-item").value.trim().replace(/\s+/g," ");
   if(!itemName&&!document.getElementById("st-color").value){toast("اختر اللون أو اكتب الصنف",true);return;}
@@ -1474,9 +1508,9 @@ function renderPeople(listKey){
  '<div class="card"><h2>'+(isCust?"كل العملاء":"كل الموردين")+"</h2>"+
  (people.length?people.map(function(p){
    var st=Core.statement(state,isCust?"customer":"supplier",p.name);
-   var extra=(isCust&&Core.openingBalance(state,p.name)>0)?(" • رصيد افتتاحي: "+fmt(Core.openingBalance(state,p.name))):"";
+   var extra=(isCust&&Core.openingBalance(state,p.name)>0)?(" • رصيد افتتاحي: "+fmtLocked(Core.openingBalance(state,p.name))):"";
    return'<div class="listitem"><button class="name" data-stmt="'+esc(p.name)+'">'+esc(p.name)+"</button>"+
-   "<span>"+(p.phone?esc(p.phone)+" • ":"")+"الصافي الباقي: "+fmt(isCust?Core.debtBalance(state,p.name):st.net)+extra+
+   "<span>"+(p.phone?esc(p.phone)+" • ":"")+"الصافي الباقي: "+fmtLocked(isCust?Core.debtBalance(state,p.name):st.net)+extra+
    ' <button class="btn yellow small" data-share-stmt="'+esc(p.name)+'">مشاركة الكشف</button>'+
    (isCust?' <button class="del" data-del-customer="'+esc(p.name)+'">حذف العميل</button>':
     (st.net<=0.001?' <button class="del" data-del-supplier="'+esc(p.name)+'">حذف المورد</button>':""))+
@@ -1499,7 +1533,7 @@ function renderPeople(listKey){
  Array.prototype.forEach.call(m.querySelectorAll("[data-stmt]"),function(b){
   b.onclick=function(){personDetail={listKey:listKey,name:b.getAttribute("data-stmt")};render();window.scrollTo(0,0);};});
  Array.prototype.forEach.call(m.querySelectorAll("[data-share-stmt]"),function(b){
-  b.onclick=function(){shareText(Core.shareStatementText(state,isCust?"customer":"supplier",
+  b.onclick=function(){if(!profitUnlocked){unlockValues();return;}shareText(Core.shareStatementText(state,isCust?"customer":"supplier",
    b.getAttribute("data-share-stmt"),todayStr(),nowTime()),"كشف حساب — كيان فوم");};});
  Array.prototype.forEach.call(m.querySelectorAll("[data-del-customer]"),function(b){
   b.onclick=function(){confirmDelete("customer",b.getAttribute("data-del-customer"));};});
@@ -1513,6 +1547,14 @@ function renderPersonDetail(listKey,name){
  var st=Core.statement(state,kind,name);
  var person=(isCust?state.customers:state.suppliers).filter(function(x){return x.name===name;})[0];
  var m=document.getElementById("main");
+ if(!profitUnlocked){
+  m.innerHTML='<button class="btn ghost small" id="pd-back">← رجوع إلى '+(isCust?"العملاء":"الموردين")+"</button>"+
+  "<h1>"+esc(name)+"</h1>"+
+  sectionTotalHTML(isCust?"الصافي الباقي على العميل":"الصافي الباقي للمورد",0)+
+  '<div class="card"><div class="empty">الأرقام مقفولة بالرقم السري</div></div>';
+  document.getElementById("pd-back").onclick=function(){personDetail=null;render();window.scrollTo(0,0);};
+  return;
+ }
  m.innerHTML='<button class="btn ghost small" id="pd-back">← رجوع إلى '+(isCust?"العملاء":"الموردين")+"</button>"+
  "<h1>"+esc(name)+"</h1>"+
  '<p class="sub">'+(isCust?"فواتير البيع":"فواتير الشراء والمشتريات")+" بالتفاصيل"+
@@ -1525,7 +1567,7 @@ function renderPersonDetail(listKey,name){
  (list.length?list.slice().reverse().map(function(x){
    return'<div class="card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px">'+
    "<span><b>"+(isCust?"فاتورة بيع":"فاتورة شراء")+"</b> — "+fmtDate(x.date)+" "+fmtTime(x.time)+"</span>"+
-   "<span>الإجمالي "+fmt(x.total)+" • مدفوع "+fmt(x.paid)+" • باقي "+fmt(x.remaining)+
+   "<span>الإجمالي "+fmtLocked(x.total)+" • مدفوع "+fmtLocked(x.paid)+" • باقي "+fmtLocked(x.remaining)+
    ' <button class="btn yellow small" data-pd-share="'+x.id+'">مشاركة الفاتورة</button></span></div>'+
    invoiceTableHTML(x)+"</div>";}).join("")
   :'<div class="card"><div class="empty">لا توجد فواتير بعد</div></div>')+
@@ -1554,15 +1596,15 @@ function renderDebts(m){
  var names={};state.debts.forEach(function(d){var k=Core.normSearch(d.customer);if(!names[k])names[k]=d.customer;});
  var list=Object.keys(names).map(function(k){return names[k];}).sort();
  m.innerHTML="<h1>المديونيات</h1>"+
- '<div class="totalbar sectiontotal"><span>إجمالي المديونيات</span><span class="amt">'+fmt(Core.totals(state).debts)+" جنيه</span></div>"+
+ sectionTotalHTML("إجمالي المديونيات",Core.totals(state).debts)+
  '<p class="sub">الرصيد الافتتاحي باقي على العميل من الفترة اللي عدت، وأي فاتورة جديدة بنفس اسمه تنضاف عليه، و«دفع دفعة» ينزّل من الإجمالي كله</p>'+
  (list.length?list.map(function(name){
    var sum=Core.debtSummary(state,name),bal=sum.balance;
    var moves=state.debts.filter(function(d){return Core.normSearch(d.customer)===Core.normSearch(name);});
-   return'<div class="card"><h2>'+esc(name)+'</h2><div class="bigbalance">الباقي: '+fmt(bal)+" جنيه</div>"+
-   '<div class="sumline"><span>رصيد افتتاحي: <b>'+fmt(sum.opening)+'</b> جنيه</span>'+
-   '<span>إجمالي اللي عليه من الفواتير: <b>'+fmt(sum.added)+'</b> جنيه</span>'+
-   '<span>إجمالي الدفعات: <b>'+fmt(sum.paid)+'</b> جنيه</span>'+
+   return'<div class="card"><h2>'+esc(name)+'</h2><div class="bigbalance">الباقي: '+fmtLocked(bal)+(profitUnlocked?" جنيه":"")+"</div>"+
+   '<div class="sumline"><span>رصيد افتتاحي: <b>'+fmtLocked(sum.opening)+'</b>'+(profitUnlocked?" جنيه":"")+'</span>'+
+   '<span>إجمالي اللي عليه من الفواتير: <b>'+fmtLocked(sum.added)+'</b>'+(profitUnlocked?" جنيه":"")+'</span>'+
+   '<span>إجمالي الدفعات: <b>'+fmtLocked(sum.paid)+'</b>'+(profitUnlocked?" جنيه":"")+'</span>'+
    '<span>عدد مرات المديونية: <b>'+sum.count+'</b></span></div>'+
    '<div class="savebar" style="margin-bottom:12px"><button class="btn yellow" data-add-debt-invoice="'+esc(name)+'">إضافة فاتورة أخدها</button>'+
    '<button class="btn yellow" data-share-debt="'+esc(name)+'">مشاركة كشف المديونية</button>'+
@@ -1571,14 +1613,14 @@ function renderDebts(m){
     var sale=(d.type==="add"&&d.refId)?state.sales.filter(function(x){return x.id===d.refId;})[0]:null;
     var invoice=sale?'<div style="margin:4px 0 14px"><div style="font-weight:900;margin-bottom:8px">الفاتورة اللي أخدها — '+
      fmtDate(sale.date)+" "+fmtTime(sale.time)+"</div>"+invoiceTableHTML(sale)+
-     '<div class="sumline"><span>إجمالي الفاتورة: <b>'+fmt(sale.total)+'</b> جنيه</span>'+
-     '<span>المدفوع: <b>'+fmt(sale.paid)+'</b> جنيه</span>'+
-     '<span>الباقي عليه: <b>'+fmt(sale.remaining)+'</b> جنيه</span></div>'+'<div class="savebar"><button class="btn ghost small" data-edit-sale="'+sale.id+'">تعديل الفاتورة</button></div></div>':"";
+     '<div class="sumline"><span>إجمالي الفاتورة: <b>'+fmtLocked(sale.total)+'</b>'+(profitUnlocked?" جنيه":"")+'</span>'+
+     '<span>المدفوع: <b>'+fmtLocked(sale.paid)+'</b>'+(profitUnlocked?" جنيه":"")+'</span>'+
+     '<span>الباقي عليه: <b>'+fmtLocked(sale.remaining)+'</b>'+(profitUnlocked?" جنيه":"")+'</span></div>'+'<div class="savebar"><button class="btn ghost small" data-edit-sale="'+sale.id+'">تعديل الفاتورة</button></div></div>':"";
     return'<div class="listitem"><span>'+fmtDate(d.date)+" "+fmtTime(d.time)+" — "+esc(d.source)+
-    (d.notes?"<br>"+esc(d.notes):"")+"</span><span>"+(d.type==="pay"?"دفع دفعة −":"+")+fmt(d.amount)+
+    (d.notes&&profitUnlocked?"<br>"+esc(d.notes):"")+"</span><span>"+(d.type==="pay"?"دفع دفعة −":"+")+fmtLocked(d.amount)+
     (d.type==="pay"?' <button class="del" data-del-debt="'+d.id+'">حذف</button>':"")+"</span></div>"+invoice;}).join("")+
    '<div class="frow" style="margin-top:12px"><div class="field"><label>تعديل الرصيد الافتتاحي</label>'+
-    '<input inputmode="decimal" id="opening-'+esc(name)+'" value="'+sum.opening+'"></div></div>'+
+    '<input inputmode="decimal" id="opening-'+esc(name)+'" value="'+(profitUnlocked?sum.opening:"")+'" placeholder="'+(profitUnlocked?"":"مقفول")+'"></div></div>'+
    '<div class="savebar" style="position:static;background:transparent"><button class="btn yellow" data-opening="'+esc(name)+'">حفظ الرصيد الافتتاحي</button></div>'+
    (bal>0?'<div class="frow" style="margin-top:12px"><div class="field"><label>دفع دفعة</label>'+
     '<input inputmode="decimal" id="pay-'+esc(name)+'" placeholder="مبلغ الدفعة"></div></div>'+
@@ -1586,7 +1628,7 @@ function renderDebts(m){
    "</div>";}).join("")
   :'<div class="card"><div class="empty">لا توجد مديونيات</div></div>');
  Array.prototype.forEach.call(m.querySelectorAll("[data-edit-sale]"),function(b){
-  b.onclick=function(){editInv={kind:"sale",id:b.getAttribute("data-edit-sale")};page="sale";personDetail=null;render();window.scrollTo(0,0);
+  b.onclick=function(){if(!profitUnlocked){unlockValues();return;}editInv={kind:"sale",id:b.getAttribute("data-edit-sale")};page="sale";personDetail=null;render();window.scrollTo(0,0);
    toast("عدّل الفاتورة وبعدين اضغط حفظ التعديل");};});
  Array.prototype.forEach.call(m.querySelectorAll("[data-opening]"),function(b){
   b.onclick=function(){var name=b.getAttribute("data-opening");
@@ -1607,7 +1649,7 @@ function renderDebts(m){
    toast("فاتورة جديدة باسم "+name+" — باقيها ينضاف على مديونيته");
    var c=document.querySelector("#inv-items .i-count");if(c)c.focus();};});
  Array.prototype.forEach.call(m.querySelectorAll("[data-share-debt]"),function(b){
-  b.onclick=function(){shareText(Core.shareDebtText(state,b.getAttribute("data-share-debt"),todayStr(),nowTime()),
+  b.onclick=function(){if(!profitUnlocked){unlockValues();return;}shareText(Core.shareDebtText(state,b.getAttribute("data-share-debt"),todayStr(),nowTime()),
    "كشف مديونية — كيان فوم");};});
  Array.prototype.forEach.call(m.querySelectorAll("[data-del-debt]"),function(b){
   b.onclick=function(){confirmDelete("debt",b.getAttribute("data-del-debt"));};});
@@ -1871,7 +1913,7 @@ function askPinDelete(type,id){
  showModal("<h3>"+((type==="customer"||type==="debtCustomer")?"تأكيد حذف العميل":(type==="stock"?"تأكيد حذف الصنف":"تأكيد الحذف"))+"</h3><p>"+(type==="stock"
   ?("هيتمسح «"+esc(stockRow?(stockRow.item||stockRow.color):"الصنف")+"» خالص من المخزون"+(stockRow&&stockRow.qty?("، وعدده <b>"+fmt(stockRow.qty)+"</b> وقيمته <b>"+fmt(Core.round2(stockRow.qty*stockRow.price))+" جنيه</b> هتتشال من إجمالي قيمة المخزون"):"")+". فواتيره القديمة هتفضل موجودة، ومش هيرجع يظهر لوحده. ادخل الرقم السري لتأكيد الحذف:")
   :((type==="customer"||type==="debtCustomer")
-  ?"هيتحذف «"+esc(id)+"» خالص من العملاء والمديونيات. الباقي عليه دلوقتي <b>"+fmt(customerBalance)+" جنيه</b>، وهيتشال من إجمالي المديونيات. فواتيره القديمة هتفضل موجودة. ادخل الرقم السري لتأكيد الحذف:"
+  ?"هيتحذف «"+esc(id)+"» خالص من العملاء والمديونيات. الباقي عليه دلوقتي <b>"+fmtLocked(customerBalance)+(profitUnlocked?" جنيه":"")+"</b>، وهيتشال من إجمالي المديونيات. فواتيره القديمة هتفضل موجودة. ادخل الرقم السري لتأكيد الحذف:"
   :(type==="supplier"
    ?"هيتحذف «"+esc(id)+"» من قائمة الموردين بس، وفواتير الشراء القديمة هتفضل زي ما هي. ادخل الرقم السري للحذف:"
    :"الحذف هيرجع أثر السجل على المخزون والفلوس والمديونيات. ادخل الرقم السري للحذف:")))+"</p>"+
