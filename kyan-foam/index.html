@@ -61,6 +61,7 @@ td input,td select{width:100%;min-width:0;font:inherit;font-size:16px;font-weigh
 .savebar .btn{flex:1;min-width:150px;font-size:19px;padding:15px}
 .sumline{font-size:19px;font-weight:900;display:flex;gap:22px;flex-wrap:wrap;margin:10px 0}
 .del{background:none;border:0;color:#b3261e;font-size:16px;cursor:pointer;padding:2px 6px;font-weight:900}
+.stockactions{display:flex;flex-direction:column;gap:5px}.stock-table .editbtn{background:var(--yellow);color:var(--navy2);border:0;border-radius:8px;font:inherit;font-size:14px;font-weight:900;padding:7px 4px;width:100%;cursor:pointer;white-space:nowrap}.stock-table .delstockbtn{background:#fdecea;color:#b3261e;border:1.5px solid #b3261e;border-radius:8px;font:inherit;font-size:14px;font-weight:900;padding:6px 4px;width:100%;cursor:pointer;white-space:nowrap}
 #lockScreen{display:none;position:fixed;inset:0;background:linear-gradient(180deg,var(--navy),var(--navy2));z-index:80;align-items:center;justify-content:center;padding:18px}
 #lockScreen .lockcard{background:#fff;border-radius:18px;padding:26px;width:100%;max-width:480px;text-align:center}
 .modalwrap{display:none;position:fixed;inset:0;background:rgba(8,25,40,.55);z-index:50;align-items:flex-start;justify-content:center;padding:8vh 14px 14px}
@@ -104,7 +105,9 @@ select{appearance:none;-webkit-appearance:none;background-image:url("data:image/
  .stock-table th{font-size:10px;padding:7px 0;line-height:1.3}
  .stock-table td{font-size:11px;padding:7px 0;line-height:1.35}
  .stock-table .numcell{white-space:nowrap;font-size:10.5px}
- .stock-table .editbtn{background:var(--yellow);color:var(--navy2);border:0;border-radius:8px;font:inherit;font-size:9.5px;font-weight:900;padding:6px 0;width:100%;cursor:pointer;white-space:nowrap}
+ .stock-table .editbtn{font-size:9.5px;padding:6px 0}
+ .stock-table .delstockbtn{font-size:9.5px;padding:5px 0}
+ .stockactions{gap:4px}
  .stock-table tr.zeroprice td{background:#fdecea!important}
  .pricepair{display:flex;flex-direction:column;gap:3px;margin-top:4px}
  .pricepair button{background:#fff7df;border:1.5px solid #c9a13b;color:var(--navy2);border-radius:7px;font:inherit;font-size:9.5px;font-weight:900;padding:4px 0;cursor:pointer;white-space:normal;line-height:1.25;width:100%}
@@ -156,7 +159,7 @@ function num(v){if(typeof v==="number")return isFinite(v)?v:0;var s=normalizeDig
 function round2(n){return Math.round(n*100)/100;}
 function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8);}
 function hash(s){var h=5381;s=normalizeDigits(s);for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))>>>0;return "h"+h.toString(36);}
-function emptyState(){return{diary:[],sales:[],purchases:[],stock:{},customers:[],suppliers:[],debts:[],clearedDebtors:[],expenses:[],settings:{profitPass:null,deletePin:null,lastBackup:"",lastBackupDate:"",backupEmail:"",lastGmailBackupDate:"",lastGmailReminderDate:""}};}
+function emptyState(){return{diary:[],sales:[],purchases:[],stock:{},customers:[],suppliers:[],debts:[],clearedDebtors:[],deletedStock:[],expenses:[],settings:{profitPass:null,deletePin:null,lastBackup:"",lastBackupDate:"",backupEmail:"",lastGmailBackupDate:"",lastGmailReminderDate:""}};}
 function isClearedDebtor(state,name){return (state.clearedDebtors||[]).indexOf(normSearch(name))>=0;}
 function unclearDebtor(state,name){if(state.clearedDebtors)state.clearedDebtors=state.clearedDebtors.filter(function(k){return k!==normSearch(name);});}
 function cleanTxt(v){return String(v==null?"":v).trim().replace(/\s+/g," ");}
@@ -168,11 +171,23 @@ function normItem(it){it=it||{};var color=cleanTxt(it.color),item=cleanTxt(it.it
 function stockKey(color,density,thickness,unit,item){var n=normItem({color:color,density:density,thickness:thickness,unit:unit,item:item});
  return n.color+"|"+n.density+"|"+n.unit+"|"+n.item;}
 function stockOf(state,color,density,thickness,unit,item){return state.stock[stockKey(color,density,thickness,unit,item)]||null;}
-function normalizeStock(state){var out={};Object.keys(state.stock||{}).forEach(function(k){var raw=state.stock[k];if(!raw)return;
+function deletedStockKeys(state){if(!Array.isArray(state.deletedStock))state.deletedStock=[];return state.deletedStock;}
+function presetStockId(item,density){return "preset|"+normSearch(item)+"|"+num(density);}
+function isDeletedStock(state,info){info=info||{};var keys=deletedStockKeys(state);
+ if(info.preset)return keys.indexOf(presetStockId(info.item||info.color,info.density))>=0;
+ return keys.indexOf(stockKey(info.color,info.density,"",info.unit,info.item))>=0||
+  keys.indexOf(presetStockId(info.item||info.color,info.density))>=0;}
+function markDeletedStock(state,info){var keys=deletedStockKeys(state);
+ [stockKey(info.color,info.density,"",info.unit,info.item),presetStockId(info.item||info.color,info.density)]
+ .forEach(function(k){if(keys.indexOf(k)<0)keys.push(k);});}
+function unmarkDeletedStock(state,info){var exact=stockKey(info.color,info.density,"",info.unit,info.item),
+ preset=presetStockId(info.item||info.color,info.density);
+ state.deletedStock=deletedStockKeys(state).filter(function(k){return k!==exact&&k!==preset;});}
+function normalizeStock(state){deletedStockKeys(state);var out={};Object.keys(state.stock||{}).forEach(function(k){var raw=state.stock[k];if(!raw)return;
  var n=normItem(raw);var it={color:n.color,item:n.item,density:n.density,thickness:"",unit:n.unit,qty:num(raw.qty),value:num(raw.value),catalog:!!raw.catalog,price1:num(raw.price1),price2:num(raw.price2)};
  var nk=stockKey(it.color,it.density,"",it.unit,it.item);
  if(out[nk]){out[nk].qty=round2(out[nk].qty+it.qty);out[nk].value=round2(out[nk].value+it.value);out[nk].catalog=out[nk].catalog||it.catalog;if(!out[nk].price1)out[nk].price1=it.price1;if(!out[nk].price2)out[nk].price2=it.price2;}else out[nk]=it;});
- state.stock=out;
+ state.stock=out;Object.keys(state.stock).forEach(function(k){if(isDeletedStock(state,state.stock[k]))delete state.stock[k];});
  ["diary","sales","purchases"].forEach(function(list){(state[list]||[]).forEach(function(rec){
   if(rec.items)rec.items.forEach(function(it){var n=normItem(it);it.color=n.color;it.item=n.item;it.density=n.density;it.thickness="";it.unit=n.unit;});
   else if(rec.color!==undefined){var n2=normItem(rec);rec.color=n2.color;rec.item=n2.item;rec.density=n2.density;rec.thickness="";rec.unit=n2.unit;}});});
@@ -184,14 +199,14 @@ function itemPrices(state,color,density,thickness,unit,item){var s=stockOf(state
  return{price1:num(s.price1)||avgCost(state,color,density,thickness,unit,item),price2:num(s.price2)};}
 function setItemPrices(state,color,density,thickness,unit,item,price1,price2){
  var n=normItem({color:color,density:density,thickness:thickness,unit:unit,item:item});
- var k=stockKey(n.color,n.density,"",n.unit,n.item);
+ var k=stockKey(n.color,n.density,"",n.unit,n.item);unmarkDeletedStock(state,n);
  if(!state.stock[k])state.stock[k]={color:n.color,item:n.item,density:n.density,thickness:"",unit:n.unit,qty:0,value:0,catalog:true,price1:0,price2:0};
  if(price1!=null&&String(price1)!=="")state.stock[k].price1=round2(num(price1));
  if(price2!=null&&String(price2)!=="")state.stock[k].price2=round2(num(price2));
  return state.stock[k];}
 function addStock(state,color,density,thickness,qty,unitCost,unit,item,prices){
  var n=normItem({color:color,density:density,thickness:thickness,unit:unit,item:item});
- var k=stockKey(n.color,n.density,"",n.unit,n.item);
+ var k=stockKey(n.color,n.density,"",n.unit,n.item);unmarkDeletedStock(state,n);
  if(!state.stock[k])state.stock[k]={color:n.color,item:n.item,density:n.density,thickness:"",unit:n.unit,qty:0,value:0,catalog:true,price1:0,price2:0};
  if(prices){if(prices.price1!=null&&String(prices.price1)!=="")state.stock[k].price1=round2(num(prices.price1));if(prices.price2!=null&&String(prices.price2)!=="")state.stock[k].price2=round2(num(prices.price2));}
  state.stock[k].qty=round2(state.stock[k].qty+qty);
@@ -265,6 +280,7 @@ function searchSuggestions(state,query){
   out.push({color:it.color,item:it.item||it.color,density:num(it.density),thickness:"",unit:String(it.unit||""),
    qty:num(it.qty),price1:itemPrices(state,it.color,it.density,"",it.unit,it.item).price1,price2:num(it.price2),stored:true,prefix:normSearch(it.color).indexOf(q)===0?0:1});});
  COLORS.forEach(function(c){
+  if(isDeletedStock(state,{item:c[0],density:c[1],preset:true}))return;
   if(normSearch(c[0]).indexOf(q)<0)return;
   var key="preset|"+c[0]+"|"+c[1];if(seen[key])return;
   // لا نكرر لونًا جاهزًا لو نفس اللون والكثافة متخزن فعلًا
@@ -473,6 +489,7 @@ function updateStockItem(state,old,info){
  var target=state.stock[newKey];
  var merged=!!(target&&newKey!==oldKey);
  if(oldEntry&&newKey!==oldKey)delete state.stock[oldKey];
+ unmarkDeletedStock(state,n);
  if(merged){
   target.qty=round2(num(target.qty)+qty);
   target.value=round2(num(target.value)+qty*price);
@@ -487,6 +504,22 @@ function updateStockItem(state,old,info){
  }
  return{ok:true,item:target,merged:merged,price1:itemPrices(state,target.color,target.density,"",target.unit,target.item).price1,price2:num(target.price2),price:target.qty>0?round2(target.value/target.qty):price,
   total:round2(target.value)};
+}
+function deleteStockItem(state,row){
+ if(!row)return{ok:false,error:"الصنف غير موجود"};
+ var before=stockValue(state);
+ if(row.preset){
+  if(isDeletedStock(state,row))return{ok:false,error:"الصنف محذوف بالفعل"};
+  markDeletedStock(state,{color:"",item:row.item||row.color,density:row.density,unit:""});
+  return{ok:true,item:row.item||row.color,qty:0,value:0,stockBefore:before,stockAfter:stockValue(state),preset:true};
+ }
+ var key=stockKey(row.color,row.density,"",row.unit,row.item),entry=state.stock[key];
+ if(!entry)return{ok:false,error:"الصنف غير موجود في المخزون"};
+ var deleted={color:entry.color,item:entry.item||entry.color,density:entry.density,unit:entry.unit||"",
+  qty:num(entry.qty),value:num(entry.value)};
+ delete state.stock[key];markDeletedStock(state,deleted);
+ return{ok:true,item:deleted.item,color:deleted.color,density:deleted.density,unit:deleted.unit,
+  qty:deleted.qty,value:deleted.value,stockBefore:before,stockAfter:stockValue(state)};
 }
 function reconcileDebts(state){
  var changed=false;
@@ -555,7 +588,7 @@ function totals(state){
  var names={};state.debts.forEach(function(d){var k=normSearch(d.customer);if(!names[k])names[k]=d.customer;});
  Object.keys(names).forEach(function(k){var b=debtBalance(state,names[k]);if(b>0)debts=round2(debts+b);});
  var expenses=0;(state.expenses||[]).forEach(function(x){expenses=round2(expenses+num(x.amount));});
- return{sales:sales,purchases:purchases,debts:debts,diarySales:diarySales,
+ return{sales:sales,purchases:purchases,debts:debts,stock:stockValue(state),diarySales:diarySales,
   allSales:round2(sales+diarySales),expenses:expenses,
   netAfterExpenses:round2(sales+diarySales-expenses)};
 }
@@ -796,13 +829,13 @@ function parseBackup(text){
     typeof s.stock!=="object"||typeof s.settings!=="object")throw new Error("bad-backup");
  normalizeStock(s);reconcileSaleDiary(s);reconcileDebts(s);return s;}
 function validPin(pin){return/^\d{4,8}$/.test(normalizeDigits(pin).trim());}
-return{COLORS:COLORS,DENSITIES:DENSITIES,normItem:normItem,normalizeDigits:normalizeDigits,num:num,round2:round2,hash:hash,emptyState:emptyState,stockKey:stockKey,normalizeStock:normalizeStock,available:available,avgCost:avgCost,itemPrices:itemPrices,setItemPrices:setItemPrices,parseDebtNote:parseDebtNote,searchSuggestions:searchSuggestions,normSearch:normSearch,ensurePerson:ensurePerson,addDiary:addDiary,diaryDay:diaryDay,addSale:addSale,addPurchase:addPurchase,updateSale:updateSale,updatePurchase:updatePurchase,addOpeningStock:addOpeningStock,updateStockItem:updateStockItem,stockValue:stockValue,reconcileDebts:reconcileDebts,reconcileSaleDiary:reconcileSaleDiary,upsertDiaryDebt:upsertDiaryDebt,totals:totals,addExpense:addExpense,syncSaleDiary:syncSaleDiary,debtBalance:debtBalance,debtSummary:debtSummary,openingBalance:openingBalance,setOpeningBalance:setOpeningBalance,addDebtPayment:addDebtPayment,statement:statement,deleteRecord:deleteRecord,profitReport:profitReport,expenseReport:expenseReport,validPin:validPin,shareSaleText:shareSaleText,sharePurchaseText:sharePurchaseText,shareStatementText:shareStatementText,shareDebtText:shareDebtText,backupJson:backupJson,parseBackup:parseBackup};
+return{COLORS:COLORS,DENSITIES:DENSITIES,normItem:normItem,normalizeDigits:normalizeDigits,num:num,round2:round2,hash:hash,emptyState:emptyState,stockKey:stockKey,normalizeStock:normalizeStock,available:available,avgCost:avgCost,itemPrices:itemPrices,setItemPrices:setItemPrices,parseDebtNote:parseDebtNote,searchSuggestions:searchSuggestions,normSearch:normSearch,ensurePerson:ensurePerson,addDiary:addDiary,diaryDay:diaryDay,addSale:addSale,addPurchase:addPurchase,updateSale:updateSale,updatePurchase:updatePurchase,addOpeningStock:addOpeningStock,updateStockItem:updateStockItem,deleteStockItem:deleteStockItem,isDeletedStock:isDeletedStock,stockValue:stockValue,reconcileDebts:reconcileDebts,reconcileSaleDiary:reconcileSaleDiary,upsertDiaryDebt:upsertDiaryDebt,totals:totals,addExpense:addExpense,syncSaleDiary:syncSaleDiary,debtBalance:debtBalance,debtSummary:debtSummary,openingBalance:openingBalance,setOpeningBalance:setOpeningBalance,addDebtPayment:addDebtPayment,statement:statement,deleteRecord:deleteRecord,profitReport:profitReport,expenseReport:expenseReport,validPin:validPin,shareSaleText:shareSaleText,sharePurchaseText:sharePurchaseText,shareStatementText:shareStatementText,shareDebtText:shareDebtText,backupJson:backupJson,parseBackup:parseBackup};
 })();
 /*CORE_END*/
 
 /* ===== الواجهة ===== */
 var LS_KEY="kyanfoam-v1";
-var APP_VERSION="1.22";
+var APP_VERSION="1.24";
 var state=loadState();save();
 var page="diary", diaryDate=todayStr(), profitUnlocked=false, profitPeriod="day", profitRef=todayStr(), expensePeriod="day", expenseRef=todayStr(), personDetail=null, debtInvoiceFor=null, editInv=null, stockZeroOnly=false, stockEditRows=[];
 var PAGES=[["diary","اليومية"],["sale","فاتورة بيع"],["purchase","فاتورة شراء"],["stock","المخزون"],["customers","العملاء"],["suppliers","الموردين"],["debts","المديونيات"],["expenses","المصروفات"],["profit","هامش الربح"],["updates","التحديثات"]];
@@ -895,10 +928,13 @@ function fillItemOptions(){
   var lab=(it.unit?it.unit+" • ":"")+(it.density?"كثافة "+it.density+" • ":"")+
    "سعر أول "+fmt(pr.price1)+(pr.price2?" • سعر تاني "+fmt(pr.price2):"");
   out+='<option value="'+esc(n)+'" label="'+esc(lab)+'"></option>';seen[n]=1;});
- Core.COLORS.forEach(function(c){if(seen[c[0]])return;seen[c[0]]=1;out+='<option value="'+esc(c[0])+'"></option>';});
+ Core.COLORS.forEach(function(c){if(seen[c[0]]||Core.isDeletedStock(state,{item:c[0],density:c[1],preset:true}))return;seen[c[0]]=1;out+='<option value="'+esc(c[0])+'"></option>';});
  ["sales","purchases"].forEach(function(list){(state[list]||[]).forEach(function(x){
   (x.items||[]).forEach(function(it){var n=it.item||it.color;
-   if(n&&!seen[n]){seen[n]=1;out+='<option value="'+esc(n)+'"></option>';}});});});
+   var deletedOnly=n&&Core.isDeletedStock(state,it)&&
+    !Object.keys(state.stock||{}).some(function(k){return Core.normSearch(state.stock[k].item||state.stock[k].color)===Core.normSearch(n);})&&
+    !Core.COLORS.some(function(c){return Core.normSearch(c[0])===Core.normSearch(n)&&!Core.isDeletedStock(state,{item:c[0],density:c[1],preset:true});});
+   if(n&&!seen[n]&&!deletedOnly){seen[n]=1;out+='<option value="'+esc(n)+'"></option>';}});});});
  var dl=document.getElementById("item-options");if(dl)dl.innerHTML=out;
 }
 function pureColorOptions(sel,selDensity){
@@ -961,6 +997,7 @@ function renderNav(){
  var t=Core.totals(state);
  var navTotals={sale:"إجمالي المبيعات: "+fmt(t.sales)+" جنيه",
   purchase:"إجمالي الشراء: "+fmt(t.purchases)+" جنيه",
+  stock:"إجمالي قيمة المخزون: "+fmt(t.stock)+" جنيه",
   debts:"إجمالي المديونيات: "+fmt(t.debts)+" جنيه"};
  document.getElementById("nav").innerHTML=PAGES.map(function(p){
   return'<button data-page="'+p[0]+'" class="'+(page===p[0]?"active":"")+'">'+p[1]+
@@ -1307,6 +1344,7 @@ function renderStock(m){
   .sort(function(a,b){var x=state.stock[a],y=state.stock[b];
    return (y.qty!==0)-(x.qty!==0)||String(x.item||x.color).localeCompare(String(y.item||y.color),"ar")||x.density-y.density;});
  var presetRows=Core.COLORS.filter(function(c){
+  if(Core.isDeletedStock(state,{item:c[0],density:c[1],preset:true}))return false;
   return !keys.some(function(k){var it=state.stock[k];
    return (it.item||it.color)===c[0]&&String(it.density)===String(c[1]);});});
  var zeroRows=keys.filter(function(k){var s=state.stock[k];
@@ -1321,7 +1359,7 @@ function renderStock(m){
  var shownKeys=stockZeroOnly?zeroRows:keys;
  var shownPresets=stockZeroOnly?[]:presetRows;
  m.innerHTML="<h1>المخزون</h1>"+
- '<p class="sub">اضغط «تعديل» جنب أي صنف عشان تعدّل اسمه وعدده وسعريه وكثافته وكميته. كل صنف له سعر أول وسعر تاني يظهران عند اختياره في البيع والشراء. الإجمالي = العدد × السعر الأول. الأصناف الجاهزة ('+Core.COLORS.length+' صنف) موجودة تحت وقابلة للاختيار في البيع والشراء واليومية</p>'+
+ '<p class="sub">اضغط «تعديل» جنب أي صنف عشان تعدّل اسمه وعدده وسعريه وكثافته وكميته، أو «حذف» جنبه عشان تمسحه خالص بالرقم السري. كل صنف له سعر أول وسعر تاني يظهران عند اختياره في البيع والشراء. الإجمالي = العدد × السعر الأول. الأصناف الجاهزة ('+Core.COLORS.length+' صنف) موجودة تحت وقابلة للاختيار في البيع والشراء واليومية</p>'+
  '<div class="totalbar sectiontotal"><span>إجمالي قيمة المخزون</span><span class="amt">'+fmt(Core.stockValue(state))+' جنيه</span></div>'+
  '<div class="savebar" style="position:static;background:transparent;padding:0 0 12px">'+
  '<button class="btn '+(stockZeroOnly?"":"yellow")+'" id="st-review">'+
@@ -1335,20 +1373,20 @@ function renderStock(m){
  '<div class="field"><label>الكثافة</label><select id="st-density">'+densityOptions("")+"</select></div>"+
  '<div class="field"><label>الكمية (مفتوحة)</label><input id="st-unit" list="unit-options" placeholder="بالكيلو / 3 كيلو / 14 كيلو / متر / عدد / اسم بس"></div></div>'+
  '<div class="savebar"><button class="btn yellow" id="st-add">إضافة للمخزون</button></div></div>'+
- "<table class=\"stock-table\"><colgroup><col style='width:10%'><col style='width:13%'><col style='width:16%'><col style='width:13%'><col style='width:11%'><col style='width:13%'><col style='width:14%'><col style='width:10%'></colgroup>"+
- "<thead><tr><th>العدد</th><th>اللون</th><th>الصنف</th><th>السعر</th><th>الكثافة</th><th>الكمية</th><th>الإجمالي</th><th>تعديل</th></tr></thead><tbody>"+
+ "<table class=\"stock-table\"><colgroup><col style='width:9%'><col style='width:12%'><col style='width:15%'><col style='width:13%'><col style='width:10%'><col style='width:12%'><col style='width:14%'><col style='width:15%'></colgroup>"+
+ "<thead><tr><th>العدد</th><th>اللون</th><th>الصنف</th><th>السعر</th><th>الكثافة</th><th>الكمية</th><th>الإجمالي</th><th>تعديل / حذف</th></tr></thead><tbody>"+
  (shownKeys.map(function(k){var s=state.stock[k];
    var cost=Core.avgCost(state,s.color,s.density,s.thickness,s.unit,s.item);
    var pr=Core.itemPrices(state,s.color,s.density,"",s.unit,s.item);
    var idx=keys.indexOf(k);
    return"<tr"+(s.qty>0&&cost===0?' class="zeroprice"':"")+"><td class=\"numcell\">"+fmt(s.qty)+"</td><td>"+esc(s.color||"—")+"</td><td>"+esc(s.item||s.color||"—")+"</td><td class=\"numcell pricecell\"><small>أول: "+fmt(pr.price1)+"</small><small>تاني: "+(pr.price2?fmt(pr.price2):"—")+"</small></td><td class=\"numcell\">"+(s.density||"—")+
    "</td><td>"+esc(s.unit||"—")+"</td><td class=\"numcell\">"+fmt(s.value)+"</td>"+
-   '<td><button class="editbtn" data-edit-stock="'+idx+'">تعديل</button></td></tr>';}).join("")+
+   '<td><div class="stockactions"><button class="editbtn" data-edit-stock="'+idx+'">تعديل</button><button class="delstockbtn" data-del-stock="'+idx+'">حذف</button></div></td></tr>';}).join("")+
   shownPresets.map(function(c){
    var idx=keys.length+presetRows.indexOf(c);
    return"<tr><td class=\"numcell\">0</td><td>—</td><td>"+esc(c[0])+"</td><td class=\"numcell\">—</td><td class=\"numcell\">"+(c[1]||"—")+
    "</td><td>—</td><td class=\"numcell\">0</td>"+
-   '<td><button class="editbtn" data-edit-stock="'+idx+'">تعديل</button></td></tr>';}).join(""))+
+   '<td><div class="stockactions"><button class="editbtn" data-edit-stock="'+idx+'">تعديل</button><button class="delstockbtn" data-del-stock="'+idx+'">حذف</button></div></td></tr>';}).join(""))+
  "</tbody></table>";
  bindColorSelect(document.getElementById("st-color"),document.getElementById("st-density"));
  bindItemInput(document.getElementById("st-item"),document.getElementById("st-density"));
@@ -1371,6 +1409,8 @@ function renderStock(m){
  document.getElementById("st-review").onclick=function(){stockZeroOnly=!stockZeroOnly;render();};
  Array.prototype.forEach.call(m.querySelectorAll("[data-edit-stock]"),function(b){
   b.onclick=function(){openStockEdit(stockEditRows[+b.getAttribute("data-edit-stock")]);};});
+ Array.prototype.forEach.call(m.querySelectorAll("[data-del-stock]"),function(b){
+  b.onclick=function(){confirmDelete("stock",b.getAttribute("data-del-stock"));};});
  document.getElementById("st-add").onclick=function(){
   var itemName=document.getElementById("st-item").value.trim().replace(/\s+/g," ");
   if(!itemName&&!document.getElementById("st-color").value){toast("اختر اللون أو اكتب الصنف",true);return;}
@@ -1827,21 +1867,25 @@ function confirmDelete(type,id){
 }
 function askPinDelete(type,id){
  var customerBalance=(type==="customer"||type==="debtCustomer")?Core.debtBalance(state,id):0;
- showModal("<h3>"+((type==="customer"||type==="debtCustomer")?"تأكيد حذف العميل":"تأكيد الحذف")+"</h3><p>"+((type==="customer"||type==="debtCustomer")
+ var stockRow=type==="stock"?stockEditRows[+id]:null;
+ showModal("<h3>"+((type==="customer"||type==="debtCustomer")?"تأكيد حذف العميل":(type==="stock"?"تأكيد حذف الصنف":"تأكيد الحذف"))+"</h3><p>"+(type==="stock"
+  ?("هيتمسح «"+esc(stockRow?(stockRow.item||stockRow.color):"الصنف")+"» خالص من المخزون"+(stockRow&&stockRow.qty?("، وعدده <b>"+fmt(stockRow.qty)+"</b> وقيمته <b>"+fmt(Core.round2(stockRow.qty*stockRow.price))+" جنيه</b> هتتشال من إجمالي قيمة المخزون"):"")+". فواتيره القديمة هتفضل موجودة، ومش هيرجع يظهر لوحده. ادخل الرقم السري لتأكيد الحذف:")
+  :((type==="customer"||type==="debtCustomer")
   ?"هيتحذف «"+esc(id)+"» خالص من العملاء والمديونيات. الباقي عليه دلوقتي <b>"+fmt(customerBalance)+" جنيه</b>، وهيتشال من إجمالي المديونيات. فواتيره القديمة هتفضل موجودة. ادخل الرقم السري لتأكيد الحذف:"
   :(type==="supplier"
    ?"هيتحذف «"+esc(id)+"» من قائمة الموردين بس، وفواتير الشراء القديمة هتفضل زي ما هي. ادخل الرقم السري للحذف:"
-   :"الحذف هيرجع أثر السجل على المخزون والفلوس والمديونيات. ادخل الرقم السري للحذف:"))+"</p>"+
+   :"الحذف هيرجع أثر السجل على المخزون والفلوس والمديونيات. ادخل الرقم السري للحذف:")))+"</p>"+
  '<input id="pin-in" inputmode="numeric" type="password" placeholder="الرقم السري">'+
  '<div class="row"><button class="btn danger" id="pin-del">حذف</button>'+
  '<button class="btn ghost" onclick="closeModal()">إلغاء</button></div>');
  var go=function(){
   if(Core.hash(document.getElementById("pin-in").value)!==state.settings.deletePin){toast("الرقم السري غلط",true);return;}
-  var res=Core.deleteRecord(state,type,id);
+  var res=type==="stock"?Core.deleteStockItem(state,stockRow):Core.deleteRecord(state,type,id);
   if(!res.ok){toast(res.error,true);return;}
   save();closeModal();render();
-  toast((type==="customer"||type==="debtCustomer")?"اتحذف العميل خالص من العملاء والمديونيات وفواتيره القديمة موجودة":
-   (type==="supplier"?"اتحذف المورد من القائمة وفواتيره القديمة موجودة":"اتحذف ورجع أثره على المخزون والفلوس"));};
+  toast(type==="stock"?("اتمسح «"+res.item+"» خالص من المخزون، وإجمالي قيمة المخزون بقى "+fmt(res.stockAfter)+" جنيه"):
+   ((type==="customer"||type==="debtCustomer")?"اتحذف العميل خالص من العملاء والمديونيات وفواتيره القديمة موجودة":
+   (type==="supplier"?"اتحذف المورد من القائمة وفواتيره القديمة موجودة":"اتحذف ورجع أثره على المخزون والفلوس")));};
  document.getElementById("pin-del").onclick=go;
  document.getElementById("pin-in").addEventListener("keydown",function(e){if(e.key==="Enter")go();});
 }
