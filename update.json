@@ -1,6 +1,6 @@
 {
   "app": "daftr-ziyarat+abu-doma-distributor+abu-doma-pharmacy-clone",
-  "generatedAt": "2026-12-23T12:17:55.000Z",
+  "generatedAt": "2026-12-23T13:37:00.000Z",
   "channels": {
     "customers": {
       "versionName": "2.6",
@@ -294,12 +294,12 @@
       "date": "2026-12-23"
     },
     "kyan-foam": {
-      "versionName": "1.19",
-      "versionCode": 20,
-      "fileUrl": "https://raw.githubusercontent.com/abodoma4070-dev/daftr-ziyarat-updates/main/kyan-foam-1.19.apk.b64",
-      "sha256": "2d4aa903b946f0649f2c69637558798ae77dea7a2d021a926f9b122bb6017f1d",
+      "versionName": "1.22",
+      "versionCode": 23,
+      "fileUrl": "https://raw.githubusercontent.com/abodoma4070-dev/daftr-ziyarat-updates/main/kyan-foam-1.22.apk.b64",
+      "sha256": "3b58c381562a456855893078d2404c627bcb88ba1cc86a26dd9cf0b327c7d2a8",
       "encrypted": false,
-      "notes": "كيان فوم 1.19: قائمة المصروفات مقفولة بالباسورد زي هامش الربح بالضبط ومفيش أي رقم ظاهر قبل إدخاله، واليومية العامة بدل الملاحظات فيها المدفوع والباقي والتراكمي وعلامة × صغيرة لحذف الصف أو الفاتورة بالرقم السري.",
+      "notes": "كيان فوم 1.22: كل صنف له سعر أول وسعر تاني، يظهران عند اختيار الصنف في فاتورة البيع وفاتورة الشراء واليومية ويختار منهما أو يكتب سعرًا يدويًا، والسعران ظاهران في جدول المخزون وقابلان للتعديل من تعديل الصنف، مع حذف العميل الظاهر دائمًا وتعديل الأصناف ومراجعة الأسعار.",
       "date": "2026-12-23"
     }
   }
