@@ -1,6 +1,6 @@
 {
   "app": "daftr-ziyarat+abu-doma-distributor+abu-doma-pharmacy-clone",
-  "generatedAt": "2026-12-23T13:37:00.000Z",
+  "generatedAt": "2026-12-23T14:29:46.000Z",
   "channels": {
     "customers": {
       "versionName": "2.6",
@@ -294,12 +294,12 @@
       "date": "2026-12-23"
     },
     "kyan-foam": {
-      "versionName": "1.22",
-      "versionCode": 23,
-      "fileUrl": "https://raw.githubusercontent.com/abodoma4070-dev/daftr-ziyarat-updates/main/kyan-foam-1.22.apk.b64",
-      "sha256": "3b58c381562a456855893078d2404c627bcb88ba1cc86a26dd9cf0b327c7d2a8",
+      "versionName": "1.24",
+      "versionCode": 25,
+      "fileUrl": "https://raw.githubusercontent.com/abodoma4070-dev/daftr-ziyarat-updates/main/kyan-foam-1.24.apk.b64",
+      "sha256": "a90e13357f554aed6e6894341895bec7e73755d3af7dff3ad62cf543a23c327f",
       "encrypted": false,
-      "notes": "كيان فوم 1.22: كل صنف له سعر أول وسعر تاني، يظهران عند اختيار الصنف في فاتورة البيع وفاتورة الشراء واليومية ويختار منهما أو يكتب سعرًا يدويًا، والسعران ظاهران في جدول المخزون وقابلان للتعديل من تعديل الصنف، مع حذف العميل الظاهر دائمًا وتعديل الأصناف ومراجعة الأسعار.",
+      "notes": "كيان فوم 1.24: زرار حذف جنب تعديل كل صنف في المخزون لمسح الصنف خالص بالرقم السري، وقيمة المخزون كلها محسوبة فوق على رأس المخزون وفي القائمة زي المديونيات، مع السعرين لكل صنف وحذف العميل الظاهر دائمًا.",
       "date": "2026-12-23"
     }
   }
