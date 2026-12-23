@@ -1,6 +1,6 @@
 {
   "app": "daftr-ziyarat+abu-doma-distributor+abu-doma-pharmacy-clone",
-  "generatedAt": "2026-12-23T07:15:54.297Z",
+  "generatedAt": "2026-12-23T11:07:05.000Z",
   "channels": {
     "customers": {
       "versionName": "2.6",
@@ -291,6 +291,15 @@
       "sha256": "6b118e3b5f44f3e276884bce6dfa96bef1aae62c0c4516c99bf4f99724722509",
       "encrypted": false,
       "notes": "أولاد عبدالعال 1.9: ترويسة الفاتورة (رقم الفاتورة واسم المكتب والتاريخ والعميل فوق الجدول)، جدول متناسق شبه اليومية العامة من غير بطاقات متفرقة، ومرجع فواتير متناسق على عرض الموبايل.",
+      "date": "2026-12-23"
+    },
+    "kyan-foam": {
+      "versionName": "1.11",
+      "versionCode": 12,
+      "fileUrl": "https://raw.githubusercontent.com/abodoma4070-dev/daftr-ziyarat-updates/main/kyan-foam-1.11.apk.b64",
+      "sha256": "43732d6414e649c161ecd0cf38f267280af4d164ce6eec3b9949fcea63fc9510",
+      "encrypted": false,
+      "notes": "كيان فوم 1.11: كل ألوان وكثافات الصور وعبك بوليستر ومخلوط في المخزون وقابلة للاختيار في فاتورة البيع واليومية، وإصلاح فحص التحديثات.",
       "date": "2026-12-23"
     }
   }
