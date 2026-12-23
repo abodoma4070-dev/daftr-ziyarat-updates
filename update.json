@@ -1,6 +1,6 @@
 {
   "app": "daftr-ziyarat+abu-doma-distributor+abu-doma-pharmacy-clone",
-  "generatedAt": "2026-12-23T04:18:47.000Z",
+  "generatedAt": "2026-12-23T04:32:03.000Z",
   "channels": {
     "customers": {
       "versionName": "2.6",
@@ -285,12 +285,12 @@
       "date": "2026-12-22"
     },
     "awlad-abdelal-customers": {
-      "versionName": "1.1",
-      "versionCode": 2,
-      "fileUrl": "https://raw.githubusercontent.com/abodoma4070-dev/daftr-ziyarat-updates/main/awlad-abdelal-1.1.apk.b64",
-      "sha256": "5305c8b76a5d3e62008cf2d4d748f761c04d72bc8471eeea2be9b593f8984121",
+      "versionName": "1.2",
+      "versionCode": 3,
+      "fileUrl": "https://raw.githubusercontent.com/abodoma4070-dev/daftr-ziyarat-updates/main/awlad-abdelal-1.2.apk.b64",
+      "sha256": "871bf397ee59b308f2f46c414cc1de2636d2f7d6098471cea373465978358bb9",
       "encrypted": false,
-      "notes": "أولاد عبدالعال 1.1: شكل منظم وبسيط وأنيق، الأصناف داخل خانة الصنف فقط مع تعديل اسم الصنف، سعر مميز وسعر عادي بسهم اختيار، فاتورة البيع تروح اليومية تلقائيًا، مراجعة الفواتير من المرجع، هامش ربح مقفول بباسورد، وقائمة تحديثات داخل البرنامج.",
+      "notes": "أولاد عبدالعال 1.2: زرار التحديثات واضح في البانر وأول الإعدادات وثابت أسفل الإعدادات مهما نزلت لتحت، وحذف أي صنف مبقاش موجود في المخزن بالرقم السري (فيه كمية أو خلص) دون مساس بالفواتير القديمة.",
       "date": "2026-12-23"
     }
   }
