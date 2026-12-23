@@ -1,6 +1,6 @@
 {
   "app": "daftr-ziyarat+abu-doma-distributor+abu-doma-pharmacy-clone",
-  "generatedAt": "2026-12-23T05:11:11.355160Z",
+  "generatedAt": "2026-12-23T05:26:44.371405Z",
   "channels": {
     "customers": {
       "versionName": "2.6",
@@ -285,12 +285,12 @@
       "date": "2026-12-22"
     },
     "awlad-abdelal-customers": {
-      "versionName": "1.5",
-      "versionCode": 6,
-      "fileUrl": "https://raw.githubusercontent.com/abodoma4070-dev/daftr-ziyarat-updates/main/awlad-abdelal-1.5.apk.b64",
-      "sha256": "93314b560c763c114ca8a85604019f60b9a0f5e821c5949674986c462fc2a93c",
+      "versionName": "1.6",
+      "versionCode": 7,
+      "fileUrl": "https://raw.githubusercontent.com/abodoma4070-dev/daftr-ziyarat-updates/main/awlad-abdelal-1.6.apk.b64",
+      "sha256": "b85ef963e1ec7b83582ceadc629934654bc9fd9e41535cf17b483b0f26836dc8",
       "encrypted": false,
-      "notes": "أولاد عبدالعال 1.5: فحص التحديثات مباشرة دون تأخير الكاش، ورسالة جاري الفحص والتنزيل تظهر فورًا عند الضغط.",
+      "notes": "أولاد عبدالعال 1.6: وحدة العدد في الفاتورة (كرتونة وعلبة ولفة وكتابة يدوية)، البانر الحقيقي في طباعة الفاتورة ومشاركتها، أيقونات رئيسية أوضح، والتحديثات من الإعدادات.",
       "date": "2026-12-23"
     }
   }
