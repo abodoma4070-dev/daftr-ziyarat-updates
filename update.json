@@ -1,6 +1,6 @@
 {
   "app": "daftr-ziyarat+abu-doma-distributor+abu-doma-pharmacy-clone",
-  "generatedAt": "2026-12-23T04:32:03.000Z",
+  "generatedAt": "2026-12-23T04:59:38.179145Z",
   "channels": {
     "customers": {
       "versionName": "2.6",
@@ -285,12 +285,12 @@
       "date": "2026-12-22"
     },
     "awlad-abdelal-customers": {
-      "versionName": "1.2",
-      "versionCode": 3,
-      "fileUrl": "https://raw.githubusercontent.com/abodoma4070-dev/daftr-ziyarat-updates/main/awlad-abdelal-1.2.apk.b64",
-      "sha256": "871bf397ee59b308f2f46c414cc1de2636d2f7d6098471cea373465978358bb9",
+      "versionName": "1.4",
+      "versionCode": 5,
+      "fileUrl": "https://raw.githubusercontent.com/abodoma4070-dev/daftr-ziyarat-updates/main/awlad-abdelal-1.4.apk.b64",
+      "sha256": "f0df8dcba176c714b57116337ec9a11dc19fb6f658b255c52db20a524a4e5ff1",
       "encrypted": false,
-      "notes": "أولاد عبدالعال 1.2: زرار التحديثات واضح في البانر وأول الإعدادات وثابت أسفل الإعدادات مهما نزلت لتحت، وحذف أي صنف مبقاش موجود في المخزن بالرقم السري (فيه كمية أو خلص) دون مساس بالفواتير القديمة.",
+      "notes": "أولاد عبدالعال 1.4: البانر الحقيقي الأحمر بمنتجات البقالة، حذف العميل خالص بالرقم السري، فاتورة بسعرين بسهم اختيار والأصناف من أول حرف والإجمالي والسابق والمدفوع والمتبقي داخل الجدول واسم المكتب تحتها، وزرار التحديثات واضح وثابت في الإعدادات.",
       "date": "2026-12-23"
     }
   }
