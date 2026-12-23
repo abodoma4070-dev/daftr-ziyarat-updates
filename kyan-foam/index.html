@@ -624,7 +624,7 @@ return{COLORS:COLORS,DENSITIES:DENSITIES,normalizeDigits:normalizeDigits,num:num
 
 /* ===== الواجهة ===== */
 var LS_KEY="kyanfoam-v1";
-var APP_VERSION="1.11";
+var APP_VERSION="1.12";
 var state=loadState();save();
 var page="diary", diaryDate=todayStr(), profitUnlocked=false, profitPeriod="day", profitRef=todayStr(), personDetail=null, debtInvoiceFor=null, editInv=null;
 var PAGES=[["diary","اليومية"],["sale","فاتورة بيع"],["purchase","فاتورة شراء"],["stock","المخزون"],["customers","العملاء"],["suppliers","الموردين"],["debts","المديونيات"],["expenses","المصروفات"],["profit","هامش الربح"],["updates","التحديثات"]];
@@ -1297,6 +1297,18 @@ function renderProfit(m){
 }
 
 
+/* Android updater callbacks (UpdateManager calls these) */
+window.__updateStatus=function(o){
+ if(o&&o.updateAvailable){
+  toast("في تحديث جديد "+(o.latestVersion||"")+" — بينزل دلوقتي وبياناتك محفوظة");
+  if(window.AndroidBridge&&AndroidBridge.downloadUpdate)AndroidBridge.downloadUpdate("kyan-foam","");
+ }else{
+  toast("أنت على آخر إصدار ("+APP_VERSION+")");
+ }};
+window.__updateProgress=function(pct,msg){toast(msg||("جاري تنزيل التحديث… "+pct+"%"));};
+window.__updateError=function(msg){toast(msg||"تعذّر فحص التحديثات. تأكد من الإنترنت وحاول تاني.",true);};
+window.__updateReady=function(v){toast("التحديث "+(v||"")+" نزل — دوس تثبيت وبياناتك محفوظة");};
+window.__updatePassSaved=function(){};
 function versionNewer(a,b){var x=String(a).split("."),y=String(b).split(".");
  for(var i=0;i<Math.max(x.length,y.length);i++){var d=(+x[i]||0)-(+y[i]||0);if(d)return d>0;}return false;}
 function checkWebUpdate(){
@@ -1346,6 +1358,7 @@ function renderUpdates(m){
  '<input id="bk-email" type="email" inputmode="email" placeholder="name@gmail.com" value="'+esc(state.settings.backupEmail||"")+'"></div></div>'+
  '<div class="savebar"><button class="btn yellow" id="bk-gmail">إرسال نسخة اليوم إلى Gmail</button></div></div>';
  document.getElementById("chk-update").onclick=function(){
+  toast("بنفحص التحديثات…");
   if(window.AndroidBridge&&AndroidBridge.checkUpdate){AndroidBridge.checkUpdate("kyan-foam");return;}
   checkWebUpdate();};
  document.getElementById("bk-export").onclick=function(){
