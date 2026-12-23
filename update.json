@@ -1,6 +1,6 @@
 {
  "app": "daftr-ziyarat+abu-doma-distributor+abu-doma-pharmacy-clone",
- "generatedAt": "2026-12-23T11:31:36.000Z",
+ "generatedAt": "2026-12-23T11:57:58.000Z",
  "channels": {
   "customers": {
    "versionName": "2.6",
@@ -294,12 +294,12 @@
    "date": "2026-12-23"
   },
   "kyan-foam": {
-   "versionName": "1.13",
-   "versionCode": 14,
-   "fileUrl": "https://raw.githubusercontent.com/abodoma4070-dev/daftr-ziyarat-updates/main/kyan-foam-1.13.apk.b64",
-   "sha256": "810bf1f12519a5036c73d1d4087a73334d5d931fc38b78f153f679548c7270db",
+   "versionName": "1.17",
+   "versionCode": 18,
+   "fileUrl": "https://raw.githubusercontent.com/abodoma4070-dev/daftr-ziyarat-updates/main/kyan-foam-1.17.apk.b64",
+   "sha256": "bca18c0be6fde7f2ae5970e7ae2fe306b654f1c6235ffcd3f18ee17c66f2c74e",
    "encrypted": false,
-   "notes": "كيان فوم 1.13: خانة اسم صنف جديد لوحدها في إضافة المخزون غير عدد اللوح، وخانة وزن/وحدة يدوية حرة جنب اللون (بالكيلو / 3 كيلو / 14 كيلو) في المخزون والمبيعات واليومية وكل وزن مخزونه لوحده، وزر الإضافة والحفظ يفضل ظاهر فوق الكيبورد على الآيفون.",
+   "notes": "كيان فوم 1.17: فاتورة البيع والشراء نفس الشكل والأعمدة (عدد، لون، صنف، سعر، كثافة، كمية، إجمالي) والكمية مفتوحة بالكيلو والمتر والعدد والصنف الجديد باسمه ووزنه بس من غير خطأ، ورصيد افتتاحي لكل عميل يدخل المديونيات ويتجمع مع الجديد والدفعات، وإصلاح الصافي الباقي، وزرار حذف العميل والمورد اللي خلّصوا حسابهم بالرقم السري مع بقاء فواتيرهم القديمة.",
    "date": "2026-12-23"
   }
  }
