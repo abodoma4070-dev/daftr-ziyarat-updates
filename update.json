@@ -1,6 +1,6 @@
 {
   "app": "daftr-ziyarat+abu-doma-distributor+abu-doma-pharmacy-clone",
-  "generatedAt": "2026-12-23T05:26:44.371405Z",
+  "generatedAt": "2026-12-23T07:15:54.297Z",
   "channels": {
     "customers": {
       "versionName": "2.6",
@@ -285,12 +285,12 @@
       "date": "2026-12-22"
     },
     "awlad-abdelal-customers": {
-      "versionName": "1.6",
-      "versionCode": 7,
-      "fileUrl": "https://raw.githubusercontent.com/abodoma4070-dev/daftr-ziyarat-updates/main/awlad-abdelal-1.6.apk.b64",
-      "sha256": "b85ef963e1ec7b83582ceadc629934654bc9fd9e41535cf17b483b0f26836dc8",
+      "versionName": "1.9",
+      "versionCode": 10,
+      "fileUrl": "https://raw.githubusercontent.com/abodoma4070-dev/daftr-ziyarat-updates/main/awlad-abdelal-1.9.apk.b64",
+      "sha256": "6b118e3b5f44f3e276884bce6dfa96bef1aae62c0c4516c99bf4f99724722509",
       "encrypted": false,
-      "notes": "أولاد عبدالعال 1.6: وحدة العدد في الفاتورة (كرتونة وعلبة ولفة وكتابة يدوية)، البانر الحقيقي في طباعة الفاتورة ومشاركتها، أيقونات رئيسية أوضح، والتحديثات من الإعدادات.",
+      "notes": "أولاد عبدالعال 1.9: ترويسة الفاتورة (رقم الفاتورة واسم المكتب والتاريخ والعميل فوق الجدول)، جدول متناسق شبه اليومية العامة من غير بطاقات متفرقة، ومرجع فواتير متناسق على عرض الموبايل.",
       "date": "2026-12-23"
     }
   }
