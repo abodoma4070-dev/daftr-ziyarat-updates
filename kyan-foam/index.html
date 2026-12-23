@@ -135,8 +135,8 @@ select{appearance:none;-webkit-appearance:none;background-image:url("data:image/
 "use strict";
 /*CORE_START*/
 var Core=(function(){
-var COLORS=[["اسود",45],["فيروزي",40],["كموني",35],["بني",33],["كحلي",30],["بني",28],["لبني",26],["ليموني",22],["ابيض سوفت",25],["اصفر سوفت",30],["ابيض سوبر سوفت",30],["سماوي سوفت",36],["ريبوند",70]];
-var DENSITIES=[];COLORS.forEach(function(c){if(DENSITIES.indexOf(c[1])<0)DENSITIES.push(c[1]);});
+var COLORS=[["اسود",45],["فيروزي",40],["كموني",35],["بني",33],["كحلي",30],["بني",28],["لبني",26],["ليموني",22],["ابيض سوفت",25],["اصفر سوفت",30],["ابيض سوبر سوفت",30],["سماوي سوفت",36],["ريبوند",70],["اصفر فاتح",22],["روز بدر",26],["اصفر بدر",30],["اخضر بدر",33],["احمر بدر",35],["اسود بدر",40],["اصفر-روز-ابيض",""],["ذهبي",""],["برج-وردي",""],["كافيه",""],["ابيض قديم",""],["زيتوني ماكس",""],["احمر سوفت",""],["زيتي",""],["عبك بوليستر عرض 160 سم (بالكيلو)",""],["عبك بوليستر عرض 90 سم (اتواب وزن 1ك / وزن 1800 جرام / وزن 1.600) (بالكيلو)",""],["عبك مخلوط (اتواب وزن 2.6 كيلو) (بالكيلو)",""],["عبك مخلوط (عرض 160 سم) (بالكيلو)",""],["عبك مخلوط (وزن 3.5 كيلو) (بالكيلو)",""],["عبك مخلوط فاخر (بالكيلو)",""],["برتقالي",14],["موف",16],["اسود / رخامي",18],["اصفر / رخامي",20],["اخضر / رخامي",22],["بني / رخامي",24],["برتقالي / ابيض",26],["احمر",28],["رخامي",30],["سماوي / رخامي",33],["رخامي",35],["نبيتي",40],["اصفر",26],["بصلي",28],["ازرق",30],["ابيض",20],["اصفر",22],["كحلي",24],["كموني",26],["سماوي",28],["كحلي / ابيض",30],["اخضر",33],["برتقالي",35],["موف",37],["احمر / اسود",40],["اصفر",28],["روز",30],["سماوي",35],["ابيض",30],["روز",33]];
+var DENSITIES=[];COLORS.forEach(function(c){if(c[1]&&DENSITIES.indexOf(c[1])<0)DENSITIES.push(c[1]);});
 DENSITIES.sort(function(a,b){return a-b;});
 function normalizeDigits(s){return String(s==null?"":s).replace(/[٠-٩]/g,function(d){return "٠١٢٣٤٥٦٧٨٩".indexOf(d);}).replace(/[۰-۹]/g,function(d){return "۰۱۲۳۴۵۶۷۸۹".indexOf(d);});}
 function num(v){if(typeof v==="number")return isFinite(v)?v:0;var s=normalizeDigits(v).replace(/,/g,"").trim();var n=parseFloat(s);return isFinite(n)?n:0;}
@@ -624,6 +624,7 @@ return{COLORS:COLORS,DENSITIES:DENSITIES,normalizeDigits:normalizeDigits,num:num
 
 /* ===== الواجهة ===== */
 var LS_KEY="kyanfoam-v1";
+var APP_VERSION="1.11";
 var state=loadState();save();
 var page="diary", diaryDate=todayStr(), profitUnlocked=false, profitPeriod="day", profitRef=todayStr(), personDetail=null, debtInvoiceFor=null, editInv=null;
 var PAGES=[["diary","اليومية"],["sale","فاتورة بيع"],["purchase","فاتورة شراء"],["stock","المخزون"],["customers","العملاء"],["suppliers","الموردين"],["debts","المديونيات"],["expenses","المصروفات"],["profit","هامش الربح"],["updates","التحديثات"]];
@@ -671,7 +672,7 @@ document.getElementById("modalwrap").addEventListener("click",function(e){if(e.t
 function colorOptions(sel,selDensity){var out='<option value="">اللون ▾</option>',seen={};
  Core.COLORS.forEach(function(c){seen[c[0]+"|"+c[1]]=1;
   out+='<option value="'+esc(c[0])+'" data-density="'+c[1]+'"'+
-   (c[0]===sel&&String(c[1])===String(selDensity)?" selected":"")+">"+esc(c[0])+" "+c[1]+"</option>";});
+   (c[0]===sel&&String(c[1])===String(selDensity)?" selected":"")+">"+esc(c[0])+(c[1]?" "+c[1]:"")+"</option>";});
  Object.keys(state.stock||{}).forEach(function(k){var it=state.stock[k];
   if(!it||seen[it.color+"|"+it.density])return;seen[it.color+"|"+it.density]=1;
   out+='<option value="'+esc(it.color)+'" data-density="'+esc(it.density)+'"'+
@@ -1040,8 +1041,11 @@ function renderInvoice(kind){
 function renderStock(m){
  var keys=Object.keys(state.stock).filter(function(k){return state.stock[k].qty!==0;})
   .sort(function(a,b){return a<b?-1:1;});
+ var presetRows=Core.COLORS.filter(function(c){
+  return !keys.some(function(k){var it=state.stock[k];
+   return it.color===c[0]&&String(it.density)===String(c[1]);});});
  m.innerHTML="<h1>المخزون</h1>"+
- '<p class="sub">المخزون بمفتاح اللون + الكثافة + السمك، وتكلفة الشراء متوسط مرجح</p>'+
+ '<p class="sub">المخزون بمفتاح اللون + الكثافة + السمك، وتكلفة الشراء متوسط مرجح. الأصناف الجاهزة ('+Core.COLORS.length+' صنف: ألوان وكثافات وعبك بوليستر ومخلوط) موجودة في المخزون تحت، وقابلة للاختيار في فاتورة البيع واليومية</p>'+
  '<div class="card"><h2>إضافة مخزون موجود (افتتاحي)</h2><div class="frow">'+
  '<div class="field"><label>عدد اللوح</label><input id="st-count" inputmode="decimal"></div>'+
  '<div class="field"><label>اللون</label><select id="st-color">'+colorOptions("")+"</select></div>"+
@@ -1051,11 +1055,13 @@ function renderStock(m){
  '<div class="savebar"><button class="btn yellow" id="st-add">إضافة للمخزون</button></div></div>'+
  "<table><colgroup><col style='width:16%'><col style='width:20%'><col style='width:18%'><col style='width:14%'><col style='width:16%'><col style='width:16%'></colgroup>"+
  "<thead><tr><th>عدد اللوح</th><th>اللون</th><th>السعر</th><th>الكثافة</th><th>الحجم بالسمك</th><th>الإجمالي</th></tr></thead><tbody>"+
- (keys.length?keys.map(function(k){var s=state.stock[k];
+ (keys.map(function(k){var s=state.stock[k];
    var cost=Core.avgCost(state,s.color,s.density,s.thickness);
    return"<tr><td>"+fmt(s.qty)+"</td><td>"+esc(s.color)+"</td><td>"+fmt(cost)+"</td><td>"+s.density+
-   "</td><td>"+esc(s.thickness)+"</td><td>"+fmt(s.qty*cost)+"</td></tr>";}).join("")
-  :'<tr><td colspan="6" class="empty">المخزون فاضي — ضيف مخزون افتتاحي أو اعمل فاتورة شراء</td></tr>')+
+   "</td><td>"+esc(s.thickness)+"</td><td>"+fmt(s.qty*cost)+"</td></tr>";}).join("")+
+  presetRows.map(function(c){
+   return"<tr><td>0</td><td>"+esc(c[0])+"</td><td>—</td><td>"+(c[1]||"—")+
+   "</td><td>—</td><td>0</td></tr>";}).join(""))+
  "</tbody></table>";
  bindColorSelect(document.getElementById("st-color"),document.getElementById("st-density"));
  var stDraft=getDraft("stock");
@@ -1290,6 +1296,34 @@ function renderProfit(m){
  document.getElementById("profit-lock").onclick=function(){profitUnlocked=false;render();};
 }
 
+
+function versionNewer(a,b){var x=String(a).split("."),y=String(b).split(".");
+ for(var i=0;i<Math.max(x.length,y.length);i++){var d=(+x[i]||0)-(+y[i]||0);if(d)return d>0;}return false;}
+function checkWebUpdate(){
+ toast("بنفحص التحديثات…");
+ var url=location.pathname.replace(/[^/]*$/,"")+"index.html?t="+Date.now();
+ fetch(url,{cache:"no-store"}).then(function(r){
+  if(!r.ok)throw new Error("http "+r.status);return r.text();}).then(function(txt){
+  var m=txt.match(/APP_VERSION="([^"]+)"/);
+  var latest=m?m[1]:"";
+  if(latest&&versionNewer(latest,APP_VERSION)){
+   toast("في تحديث جديد "+latest+" — بينزل دلوقتي وبياناتك محفوظة");
+   var done=function(){setTimeout(function(){location.reload();},700);};
+   var jobs=[];
+   if("serviceWorker" in navigator)jobs.push(navigator.serviceWorker.getRegistration()
+    .then(function(reg){return reg?reg.update():null;}).catch(function(){}));
+   if(window.caches&&caches.keys)jobs.push(caches.keys().then(function(keys){
+    return Promise.all(keys.map(function(k){return caches.delete(k);}));}).catch(function(){}));
+   Promise.all(jobs).then(done,done);
+  }else if(latest){
+   toast("أنت على آخر إصدار ("+APP_VERSION+")");
+  }else{
+   toast("بنحدّث البرنامج دلوقتي…");setTimeout(function(){location.reload();},700);
+  }
+ }).catch(function(){
+  toast("مش قادر أوصل للنت دلوقتي — وصّل النت واضغط فحص التحديثات تاني",true);});
+}
+
 /* ===== التحديثات والنسخة الاحتياطية ===== */
 function renderUpdates(m){
  m.innerHTML="<h1>التحديثات</h1>"+
@@ -1298,7 +1332,7 @@ function renderUpdates(m){
  '<div class="savebar"><button class="btn yellow" onclick="renewForm()">إدخال كود تفعيل / تجديد</button>'+
  '<button class="btn ghost" onclick="copyDeviceCode()">نسخ كود الجهاز</button></div></div>'+
  '<div class="card"><h2>تحديث البرنامج</h2>'+
- '<p class="sub">التحديث بيتم من داخل التطبيق نفسه</p>'+
+ '<p class="sub">إصدار البرنامج الحالي: <b>'+APP_VERSION+'</b><br>اضغط «فحص التحديثات» ولو في إصدار جديد هينزل ويتثبت لوحده وبياناتك محفوظة</p>'+
  '<div class="savebar"><button class="btn yellow" id="chk-update">فحص التحديثات</button></div></div>'+
  '<div class="card"><h2>النسخة الاحتياطية</h2>'+
  '<p class="sub">نسخة يومية تلقائية على الجهاز (آخر 7 أيام). آخر نسخة: '+(state.settings.lastBackup?esc(state.settings.lastBackup):"لسه مفيش")+"</p>"+
@@ -1312,8 +1346,8 @@ function renderUpdates(m){
  '<input id="bk-email" type="email" inputmode="email" placeholder="name@gmail.com" value="'+esc(state.settings.backupEmail||"")+'"></div></div>'+
  '<div class="savebar"><button class="btn yellow" id="bk-gmail">إرسال نسخة اليوم إلى Gmail</button></div></div>';
  document.getElementById("chk-update").onclick=function(){
-  if(window.AndroidBridge&&AndroidBridge.checkUpdate)AndroidBridge.checkUpdate("kyan-foam");
-  else toast("التحديث من داخل التطبيق — افتح البرنامج من الموبايل وافحص من هنا");};
+  if(window.AndroidBridge&&AndroidBridge.checkUpdate){AndroidBridge.checkUpdate("kyan-foam");return;}
+  checkWebUpdate();};
  document.getElementById("bk-export").onclick=function(){
   var json=Core.backupJson(state,todayStr(),nowTime());
   var name="كيان فوم - نسخة احتياطية "+todayStr()+".json";
@@ -1660,8 +1694,23 @@ gmailBackupReminder();
     };
   }
   if ("serviceWorker" in navigator) {
+    var hadController = !!navigator.serviceWorker.controller;
+    var reloading = false;
+    navigator.serviceWorker.addEventListener("controllerchange", function(){
+      if (!hadController || reloading) return;
+      reloading = true;
+      window.location.reload();
+    });
     window.addEventListener("load", function(){
-      navigator.serviceWorker.register("sw.js").catch(function(){});
+      navigator.serviceWorker.register("sw.js").then(function(reg){
+        if (reg) reg.update().catch(function(){});
+      }).catch(function(){});
+    });
+    document.addEventListener("visibilitychange", function(){
+      if (document.visibilityState !== "visible") return;
+      navigator.serviceWorker.getRegistration().then(function(reg){
+        if (reg) reg.update().catch(function(){});
+      }).catch(function(){});
     });
   }
 })();
