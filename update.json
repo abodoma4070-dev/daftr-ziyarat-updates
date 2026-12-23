@@ -1,6 +1,6 @@
 {
   "app": "daftr-ziyarat+abu-doma-distributor+abu-doma-pharmacy-clone",
-  "generatedAt": "2026-12-23T04:59:38.179145Z",
+  "generatedAt": "2026-12-23T05:11:11.355160Z",
   "channels": {
     "customers": {
       "versionName": "2.6",
@@ -285,12 +285,12 @@
       "date": "2026-12-22"
     },
     "awlad-abdelal-customers": {
-      "versionName": "1.4",
-      "versionCode": 5,
-      "fileUrl": "https://raw.githubusercontent.com/abodoma4070-dev/daftr-ziyarat-updates/main/awlad-abdelal-1.4.apk.b64",
-      "sha256": "f0df8dcba176c714b57116337ec9a11dc19fb6f658b255c52db20a524a4e5ff1",
+      "versionName": "1.5",
+      "versionCode": 6,
+      "fileUrl": "https://raw.githubusercontent.com/abodoma4070-dev/daftr-ziyarat-updates/main/awlad-abdelal-1.5.apk.b64",
+      "sha256": "93314b560c763c114ca8a85604019f60b9a0f5e821c5949674986c462fc2a93c",
       "encrypted": false,
-      "notes": "أولاد عبدالعال 1.4: البانر الحقيقي الأحمر بمنتجات البقالة، حذف العميل خالص بالرقم السري، فاتورة بسعرين بسهم اختيار والأصناف من أول حرف والإجمالي والسابق والمدفوع والمتبقي داخل الجدول واسم المكتب تحتها، وزرار التحديثات واضح وثابت في الإعدادات.",
+      "notes": "أولاد عبدالعال 1.5: فحص التحديثات مباشرة دون تأخير الكاش، ورسالة جاري الفحص والتنزيل تظهر فورًا عند الضغط.",
       "date": "2026-12-23"
     }
   }
