@@ -62,7 +62,7 @@ td input,td select{width:100%;min-width:0;font:inherit;font-size:16px;font-weigh
 .sumline{font-size:19px;font-weight:900;display:flex;gap:22px;flex-wrap:wrap;margin:10px 0}
 .del{background:none;border:0;color:#b3261e;font-size:16px;cursor:pointer;padding:2px 6px;font-weight:900}
 .stockalertbar{width:100%;margin:0 0 12px;background:#b3261e;color:#fff;border:2px solid #7f1d1d;border-radius:14px;font:inherit;font-size:19px;font-weight:900;padding:15px 12px;cursor:pointer}.stockalertbar.none{background:#e8f5e9;color:#1b5e20;border-color:#81c784}.stockfilterbar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}.stockfilterbar .btn{flex:1;min-width:150px}.lowbadge{display:block;margin-top:4px;background:#b3261e;color:#fff;border-radius:8px;padding:4px 2px;font-size:9.5px;font-weight:900;line-height:1.25}.stock-table tr.lowstock td{background:#fff1f0!important}.stock-table tr.lowstock td:first-child{color:#b3261e;font-size:15px}nav button .navalert{display:block;font-size:12px;font-weight:900;color:#ffb4ab;margin-top:2px}nav button.active .navalert{color:#b3261e}
-.stockactions{display:flex;flex-direction:column;gap:5px}.stock-table .editbtn{background:var(--yellow);color:var(--navy2);border:0;border-radius:8px;font:inherit;font-size:14px;font-weight:900;padding:7px 4px;width:100%;cursor:pointer;white-space:nowrap}.stock-table .delstockbtn{background:#fdecea;color:#b3261e;border:1.5px solid #b3261e;border-radius:8px;font:inherit;font-size:14px;font-weight:900;padding:6px 4px;width:100%;cursor:pointer;white-space:nowrap}
+.stockactions,.diaryactions{display:flex;flex-direction:column;gap:5px}.stock-table .editbtn,.diary-table .editbtn{background:var(--yellow);color:var(--navy2);border:0;border-radius:8px;font:inherit;font-size:14px;font-weight:900;padding:7px 4px;width:100%;cursor:pointer;white-space:nowrap}.stock-table .delstockbtn,.diary-table .delstockbtn{background:#fdecea;color:#b3261e;border:1.5px solid #b3261e;border-radius:8px;font:inherit;font-size:14px;font-weight:900;padding:6px 4px;width:100%;cursor:pointer;white-space:nowrap}
 #lockScreen{display:none;position:fixed;inset:0;background:linear-gradient(180deg,var(--navy),var(--navy2));z-index:80;align-items:center;justify-content:center;padding:18px}
 #lockScreen .lockcard{background:#fff;border-radius:18px;padding:26px;width:100%;max-width:480px;text-align:center}
 .modalwrap{display:none;position:fixed;inset:0;background:rgba(8,25,40,.55);z-index:50;align-items:flex-start;justify-content:center;padding:8vh 14px 14px}
@@ -106,9 +106,9 @@ select{appearance:none;-webkit-appearance:none;background-image:url("data:image/
  .stock-table th{font-size:10px;padding:7px 0;line-height:1.3}
  .stock-table td{font-size:11px;padding:7px 0;line-height:1.35}
  .stock-table .numcell{white-space:nowrap;font-size:10.5px}
- .stock-table .editbtn{font-size:9.5px;padding:6px 0}
- .stock-table .delstockbtn{font-size:9.5px;padding:5px 0}
- .stockactions{gap:4px}
+ .stock-table .editbtn,.diary-table .editbtn{font-size:9.5px;padding:6px 0}
+ .stock-table .delstockbtn,.diary-table .delstockbtn{font-size:9.5px;padding:5px 0}
+ .stockactions,.diaryactions{gap:4px}
  .stock-table tr.zeroprice td{background:#fdecea!important}
  .pricepair{display:flex;flex-direction:column;gap:3px;margin-top:4px}
  .pricepair button{background:#fff7df;border:1.5px solid #c9a13b;color:var(--navy2);border-radius:7px;font:inherit;font-size:9.5px;font-weight:900;padding:4px 0;cursor:pointer;white-space:normal;line-height:1.25;width:100%}
@@ -321,6 +321,54 @@ function addDiary(state,e){
   state.debts.push({id:uid(),customer:debt.name,amount:debt.amount,type:"add",date:entry.date,time:entry.time,source:"يومية",refId:entry.id,
    notes:entry.invoiceText?("الفاتورة: "+entry.invoiceText):entry.notes});}
  return{ok:true,entry:entry,debt:debt};
+}
+
+function updateDiary(state,id,e){
+ var entry=null;state.diary.forEach(function(d){if(d.id===id)entry=d;});
+ if(!entry)return{ok:false,error:"صف اليومية غير موجود"};
+ if(entry.source==="sale")return{ok:false,error:"ده بند فاتورة بيع — عدّل الفاتورة نفسها من قسم فاتورة بيع"};
+ var err=validateItems(state,[{color:e.color,item:e.item,density:e.density,thickness:e.thickness,unit:e.unit,count:e.count,price:e.price}],false);
+ if(err)return{ok:false,error:err};
+ var n=normItem(e),count=num(e.count),price=num(e.price),total=round2(count*price);
+ var paid=(e.paid!=null&&String(e.paid)!=="")?num(e.paid):total;
+ if(paid<0)return{ok:false,error:"المدفوع لا يكون بالسالب"};
+ if(paid>total)return{ok:false,error:"المدفوع أكبر من إجمالي الصف"};
+ var remaining=round2(total-paid);
+ var debtName=remaining>0?canonicalName(state,"customers",e.debtName):"";
+ if(remaining>0&&!debtName)return{ok:false,error:"في باقي على العميل — اكتب اسم العميل"};
+ var oldDebt=(entry.debtName&&entry.debtAmount)?{name:canonicalName(state,"customers",entry.debtName),amount:num(entry.debtAmount)}:parseDebtNote(entry.notes);
+ if(oldDebt)oldDebt.name=canonicalName(state,"customers",oldDebt.name);
+ if(oldDebt){
+  var oldAfter=round2(debtBalance(state,oldDebt.name)-oldDebt.amount+
+   (debtName&&sameName(debtName,oldDebt.name)?remaining:0));
+  if(oldAfter<-0.001)return{ok:false,error:"في دفعات مسجلة على مديونية "+oldDebt.name+" أكبر من الباقي بعد التعديل"};
+ }
+ if(debtName&&!(oldDebt&&sameName(debtName,oldDebt.name))&&debtBalance(state,debtName)+remaining<-0.001)
+  return{ok:false,error:"الدفعات المسجلة على "+debtName+" أكبر من الباقي بعد التعديل"};
+ var oldKey=stockKey(entry.color,entry.density,entry.thickness,entry.unit,entry.item);
+ var newKey=stockKey(n.color,n.density,"",n.unit,n.item);
+ var av=available(state,n.color,n.density,"",n.unit,n.item)+(oldKey===newKey?num(entry.count):0);
+ if(count>av)return{ok:false,error:"المتاح من "+(n.item||n.color)+(n.color?" "+n.color:"")+(n.unit?" كمية "+n.unit:"")+(n.density?" كثافة "+n.density:"")+" هو "+av+" بس، وانت طالب "+count};
+ var oldCost=num(entry.cost);
+ addStock(state,entry.color,entry.density,entry.thickness,num(entry.count),oldCost,entry.unit,entry.item);
+ var cost=oldKey===newKey?oldCost:avgCost(state,n.color,n.density,"",n.unit,n.item);
+ addStock(state,n.color,n.density,"",-count,cost,n.unit,n.item);
+ entry.count=count;entry.color=n.color;entry.item=n.item;entry.density=n.density;
+ entry.thickness="";entry.unit=n.unit;entry.price=price;entry.total=total;
+ entry.paid=round2(paid);entry.cost=cost;entry.profit=round2((price-cost)*count);
+ state.debts=state.debts.filter(function(d){return !(d.refId===entry.id&&d.type==="add");});
+ if(remaining>0){
+  entry.debtName=debtName;entry.debtAmount=remaining;
+  entry.invoiceText=String(e.invoiceText||"").trim()||((count||"")+" "+(n.color||"")+" "+(n.item||n.color||"")+(n.unit?" كمية "+n.unit:"")+(n.density?" كثافة "+n.density:"")+" بسعر "+price+" = "+total+" جنيه");
+  entry.notes="باقي على العميل "+debtName+" "+remaining;
+  unclearDebtor(state,debtName);ensurePerson(state,"customers",debtName,e.phone);
+  state.debts.push({id:uid(),customer:debtName,amount:remaining,type:"add",date:entry.date,time:entry.time,
+   source:"يومية",refId:entry.id,notes:"الفاتورة: "+entry.invoiceText});
+ }else{
+  delete entry.debtName;delete entry.debtAmount;delete entry.invoiceText;entry.notes="";
+ }
+ return{ok:true,entry:entry,debt:remaining>0?{name:debtName,amount:remaining}:null,
+  balance:debtName?debtBalance(state,debtName):0};
 }
 function diaryDay(state,date){
  var cum=0;
@@ -850,13 +898,13 @@ function parseBackup(text){
     typeof s.stock!=="object"||typeof s.settings!=="object")throw new Error("bad-backup");
  normalizeStock(s);reconcileSaleDiary(s);reconcileDebts(s);return s;}
 function validPin(pin){return/^\d{4,8}$/.test(normalizeDigits(pin).trim());}
-return{COLORS:COLORS,DENSITIES:DENSITIES,normItem:normItem,normalizeDigits:normalizeDigits,num:num,round2:round2,hash:hash,emptyState:emptyState,stockKey:stockKey,normalizeStock:normalizeStock,available:available,avgCost:avgCost,itemPrices:itemPrices,setItemPrices:setItemPrices,parseDebtNote:parseDebtNote,searchSuggestions:searchSuggestions,normSearch:normSearch,ensurePerson:ensurePerson,addDiary:addDiary,diaryDay:diaryDay,addSale:addSale,addPurchase:addPurchase,updateSale:updateSale,updatePurchase:updatePurchase,addOpeningStock:addOpeningStock,updateStockItem:updateStockItem,deleteStockItem:deleteStockItem,isDeletedStock:isDeletedStock,stockValue:stockValue,lowStockItems:lowStockItems,stockAlertQty:stockAlertQty,DEFAULT_LOW_STOCK_ALERT:DEFAULT_LOW_STOCK_ALERT,reconcileDebts:reconcileDebts,reconcileSaleDiary:reconcileSaleDiary,upsertDiaryDebt:upsertDiaryDebt,totals:totals,addExpense:addExpense,syncSaleDiary:syncSaleDiary,debtBalance:debtBalance,debtSummary:debtSummary,openingBalance:openingBalance,setOpeningBalance:setOpeningBalance,addDebtPayment:addDebtPayment,statement:statement,deleteRecord:deleteRecord,profitReport:profitReport,expenseReport:expenseReport,validPin:validPin,shareSaleText:shareSaleText,sharePurchaseText:sharePurchaseText,shareStatementText:shareStatementText,shareDebtText:shareDebtText,backupJson:backupJson,parseBackup:parseBackup};
+return{COLORS:COLORS,DENSITIES:DENSITIES,normItem:normItem,normalizeDigits:normalizeDigits,num:num,round2:round2,hash:hash,emptyState:emptyState,stockKey:stockKey,normalizeStock:normalizeStock,available:available,avgCost:avgCost,itemPrices:itemPrices,setItemPrices:setItemPrices,parseDebtNote:parseDebtNote,searchSuggestions:searchSuggestions,normSearch:normSearch,ensurePerson:ensurePerson,addDiary:addDiary,updateDiary:updateDiary,diaryDay:diaryDay,addSale:addSale,addPurchase:addPurchase,updateSale:updateSale,updatePurchase:updatePurchase,addOpeningStock:addOpeningStock,updateStockItem:updateStockItem,deleteStockItem:deleteStockItem,isDeletedStock:isDeletedStock,stockValue:stockValue,lowStockItems:lowStockItems,stockAlertQty:stockAlertQty,DEFAULT_LOW_STOCK_ALERT:DEFAULT_LOW_STOCK_ALERT,reconcileDebts:reconcileDebts,reconcileSaleDiary:reconcileSaleDiary,upsertDiaryDebt:upsertDiaryDebt,totals:totals,addExpense:addExpense,syncSaleDiary:syncSaleDiary,debtBalance:debtBalance,debtSummary:debtSummary,openingBalance:openingBalance,setOpeningBalance:setOpeningBalance,addDebtPayment:addDebtPayment,statement:statement,deleteRecord:deleteRecord,profitReport:profitReport,expenseReport:expenseReport,validPin:validPin,shareSaleText:shareSaleText,sharePurchaseText:sharePurchaseText,shareStatementText:shareStatementText,shareDebtText:shareDebtText,backupJson:backupJson,parseBackup:parseBackup};
 })();
 /*CORE_END*/
 
 /* ===== الواجهة ===== */
 var LS_KEY="kyanfoam-v1";
-var APP_VERSION="1.26";
+var APP_VERSION="1.27";
 var state=loadState();save();
 var page="diary", diaryDate=todayStr(), profitUnlocked=false, profitPeriod="day", profitRef=todayStr(), expensePeriod="day", expenseRef=todayStr(), personDetail=null, debtInvoiceFor=null, editInv=null, stockZeroOnly=false, stockLowOnly=false, stockEditRows=[];
 var PAGES=[["diary","اليومية"],["sale","فاتورة بيع"],["purchase","فاتورة شراء"],["stock","المخزون"],["customers","العملاء"],["suppliers","الموردين"],["debts","المديونيات"],["expenses","المصروفات"],["profit","هامش الربح"],["updates","التحديثات"]];
@@ -1090,16 +1138,16 @@ function renderDiary(m){
   "</td><td>"+esc(d.unit||"—")+"</td><td class=\"numcell\">"+fmt(d.total)+
   '</td><td class="datetime">'+fmtDateShort(d.date)+"<small>"+fmtTime(d.time)+"</small></td>"+
   '<td class="numcell">'+fmt(d.paidAmount)+"</td><td>"+remainCell+'</td><td class="numcell">'+fmt(d.cumulative)+"</td>"+
-  '<td><button class="del" '+(d.source==="sale"?'data-del-sale-inv="'+d.refId+'" title="حذف الفاتورة"':'data-del-diary="'+d.id+'" title="حذف الصف"')+">×</button></td></tr>";}).join("");
+  '<td><div class="diaryactions"><button class="editbtn" '+(d.source==="sale"?'data-edit-diary-sale="'+d.refId+'" title="تعديل الفاتورة"':'data-edit-diary="'+d.id+'" title="تعديل الصف"')+'>تعديل</button><button class="delstockbtn" '+(d.source==="sale"?'data-del-sale-inv="'+d.refId+'" title="حذف الفاتورة"':'data-del-diary="'+d.id+'" title="حذف الصف"')+'>حذف</button></div></td></tr>';}).join("");
  m.innerHTML="<h1>اليومية العامة</h1>"+
- '<p class="sub">الأعمدة: العدد، اللون، الصنف، السعر، الكثافة، الكمية، الإجمالي • الصنف من القائمة أو يدوي • الكمية مفتوحة: بالكيلو / 3 كيلو / 14 كيلو / متر / عدد / اسم بس</p>'+
+ '<p class="sub">الأعمدة: العدد، اللون، الصنف، السعر، الكثافة، الكمية، الإجمالي • تعديل وحذف جنب كل صف زي المخزون، والحذف بالرقم السري • الصنف من القائمة أو يدوي • الكمية مفتوحة: بالكيلو / 3 كيلو / 14 كيلو / متر / عدد / اسم بس</p>'+
  '<div class="daybar"><button class="btn ghost small" id="prevDay">اليوم السابق</button>'+
  '<span class="date">'+fmtDate(diaryDate)+(isToday?" (النهاردة)":"")+"</span>"+
  '<button class="btn ghost small" id="nextDay">اليوم التالي</button>'+
  '<button class="btn small" id="goToday">اليوم</button>'+
  '<input type="date" id="pickDay" value="'+diaryDate+'" style="font:inherit;font-weight:800;border:2px solid var(--line);border-radius:10px;padding:8px"></div>'+
- "<table class=\"diary-table\"><colgroup>"+[6,10,9,8,7,7,9,10,9,13,9,3].map(function(w){return'<col style="width:'+w+'%">';}).join("")+"</colgroup>"+
- "<thead><tr><th>العدد</th><th>اللون</th><th>الصنف</th><th>السعر</th><th>الكثافة</th><th>الكمية</th><th>الإجمالي</th><th title=\"التاريخ والساعة\">التاريخ</th><th>المدفوع</th><th>الباقي</th><th title=\"الإجمالي التراكمي\">تراكمي</th><th>×</th></tr></thead><tbody>"+
+ "<table class=\"diary-table\"><colgroup>"+[6,9,8,8,7,7,8,8,9,10,8,12].map(function(w){return'<col style="width:'+w+'%">';}).join("")+"</colgroup>"+
+ "<thead><tr><th>العدد</th><th>اللون</th><th>الصنف</th><th>السعر</th><th>الكثافة</th><th>الكمية</th><th>الإجمالي</th><th title=\"التاريخ والساعة\">التاريخ</th><th>المدفوع</th><th>الباقي</th><th title=\"الإجمالي التراكمي\">تراكمي</th><th>تعديل / حذف</th></tr></thead><tbody>"+
  (rows||'<tr><td colspan="12" class="empty">لا توجد حركات في اليوم ده</td></tr>')+
  '<tr class="newrow">'+
  '<td><input id="d-count" inputmode="decimal" placeholder="عدد"></td>'+
@@ -1142,6 +1190,11 @@ function renderDiary(m){
   b.onclick=function(){confirmDelete("diary",b.getAttribute("data-del-diary"));};});
  Array.prototype.forEach.call(m.querySelectorAll("[data-del-sale-inv]"),function(b){
   b.onclick=function(){confirmDelete("sale",b.getAttribute("data-del-sale-inv"));};});
+ Array.prototype.forEach.call(m.querySelectorAll("[data-edit-diary]"),function(b){
+  b.onclick=function(){openDiaryEdit(b.getAttribute("data-edit-diary"));};});
+ Array.prototype.forEach.call(m.querySelectorAll("[data-edit-diary-sale]"),function(b){
+  b.onclick=function(){if(!profitUnlocked){unlockValues();return;}
+   editInv={kind:"sale",id:b.getAttribute("data-edit-diary-sale")};page="sale";render();window.scrollTo(0,0);};});
  var draft=getDraft("diary");
  if(draft&&draft.date===diaryDate){order.forEach(function(id){
    if(id!=="d-color"&&draft[id]!=null)document.getElementById(id).value=draft[id];});
@@ -1153,6 +1206,59 @@ function renderDiary(m){
   document.getElementById(id).addEventListener("change",function(){
    var d={date:diaryDate};order.forEach(function(x){d[x]=document.getElementById(x).value;});
    saveDraft("diary",d);});});
+}
+
+function openDiaryEdit(entryId){
+ var entry=null;state.diary.forEach(function(d){if(d.id===entryId)entry=d;});
+ if(!entry)return;
+ if(entry.source==="sale"){if(!profitUnlocked){unlockValues();return;}
+  editInv={kind:"sale",id:entry.refId};page="sale";render();window.scrollTo(0,0);return;}
+ var dayRow=Core.diaryDay(state,entry.date).rows.filter(function(d){return d.id===entry.id;})[0]||entry;
+ var db=(entry.debtName&&entry.debtAmount)?{name:entry.debtName,amount:entry.debtAmount}:Core.parseDebtNote(entry.notes);
+ var person=db?state.customers.filter(function(c){return Core.normSearch(c.name)===Core.normSearch(db.name);})[0]:null;
+ showModal("<h3>تعديل صف اليومية</h3>"+
+ '<p class="sub">عدّل العدد واللون والصنف والسعر والكثافة والكمية والمدفوع، والإجمالي والباقي يتحسبوا لوحدهم. الحفظ يظبط المخزون والمديونية والتراكمي، ولو الباقي بقى صفر يتشال من المديونيات</p>'+
+ '<div class="frow"><div class="field"><label>العدد</label><input id="de-count" inputmode="decimal" value="'+esc(entry.count)+'"></div>'+
+ '<div class="field"><label>اللون</label><select id="de-color">'+pureColorOptions(entry.color,entry.density)+"</select></div>"+
+ '<div class="field full"><label>الصنف</label><input id="de-item" list="item-options" value="'+esc(entry.item||entry.color||"")+'"></div>'+
+ '<div class="field"><label>السعر</label><input id="de-price" inputmode="decimal" value="'+esc(entry.price)+'"><div class="pricepair" id="de-pricepair"></div></div>'+
+ '<div class="field"><label>الكثافة</label><select id="de-density">'+densityOptions(entry.density)+"</select></div>"+
+ '<div class="field"><label>الكمية (مفتوحة)</label><input id="de-unit" list="unit-options" value="'+esc(entry.unit||"")+'" placeholder="بالكيلو / 3 كيلو / 14 كيلو / متر / عدد"></div>'+
+ '<div class="field"><label>المدفوع</label><input id="de-paid" inputmode="decimal" value="'+esc(dayRow.paidAmount==null?entry.total:dayRow.paidAmount)+'"></div>'+
+ '<div class="field"><label>اسم العميل (لو في باقي)</label><input id="de-debt-name" value="'+esc(db?db.name:"")+'" placeholder="اسم العميل"></div>'+
+ '<div class="field"><label>رقم تليفونه</label><input id="de-phone" inputmode="tel" value="'+esc(person?person.phone||"":"")+'" placeholder="01xxxxxxxxx"></div></div>'+
+ '<div class="bigbalance" id="de-total"></div>'+
+ '<div class="row"><button class="btn yellow" id="de-save">حفظ التعديل</button>'+
+ '<button class="btn ghost" onclick="closeModal()">إلغاء</button></div>');
+ setColorValue(document.getElementById("de-color"),entry.color,entry.density);
+ setDensityValue(document.getElementById("de-density"),entry.density);
+ bindColorSelect(document.getElementById("de-color"),document.getElementById("de-density"));
+ bindItemInput(document.getElementById("de-item"),document.getElementById("de-density"));
+ bindPricePair(document.getElementById("de-item"),document.getElementById("de-color"),
+  document.getElementById("de-density"),document.getElementById("de-unit"),
+  document.getElementById("de-price"),document.getElementById("de-pricepair"));
+ function upd(){var total=Core.round2(Core.num(document.getElementById("de-count").value)*
+   Core.num(document.getElementById("de-price").value));
+  var paid=document.getElementById("de-paid").value===""?total:Core.num(document.getElementById("de-paid").value);
+  var rem=Core.round2(total-paid);
+  document.getElementById("de-total").textContent="الإجمالي: "+fmt(total)+" جنيه • المدفوع: "+fmt(paid)+
+   " جنيه • الباقي: "+fmt(Math.max(0,rem))+" جنيه";}
+ ["de-count","de-price","de-paid"].forEach(function(id){
+  document.getElementById(id).addEventListener("input",upd);});upd();
+ document.getElementById("de-save").onclick=function(){
+  var v=function(id){return document.getElementById(id).value;};
+  var total=Core.round2(Core.num(v("de-count"))*Core.num(v("de-price")));
+  var paid=v("de-paid")===""?total:Core.num(v("de-paid"));
+  if(paid<total&&!v("de-debt-name").trim()){toast("في باقي على العميل — اكتب اسم العميل",true);return;}
+  var res=Core.updateDiary(state,entry.id,{count:v("de-count"),color:v("de-color"),item:v("de-item"),
+   price:v("de-price"),density:v("de-density"),unit:v("de-unit"),paid:v("de-paid"),
+   debtName:v("de-debt-name"),phone:v("de-phone"),
+   invoiceText:diaryInvoiceText({count:v("de-count"),color:v("de-color"),item:v("de-item"),
+    unit:v("de-unit"),density:v("de-density"),price:v("de-price")})});
+  if(!res.ok){toast(res.error,true);return;}
+  closeModal();save();render();
+  toast(res.debt?("اتعدل الصف، وباقي على "+res.debt.name+" "+fmt(res.debt.amount)+" في المديونيات")
+   :"اتعدل صف اليومية واتظبط المخزون");};
 }
 function diaryInvoiceText(v){
  var total=Core.num(v.count)*Core.num(v.price);
