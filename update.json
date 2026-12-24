@@ -1,6 +1,6 @@
 {
   "app": "daftr-ziyarat+abu-doma-distributor+abu-doma-pharmacy-clone",
-  "generatedAt": "2026-12-24T10:38:43.207542+00:00",
+  "generatedAt": "2026-12-24T11:53:22.442773+00:00",
   "channels": {
     "customers": {
       "versionName": "2.6",
@@ -294,12 +294,12 @@
       "date": "2026-12-23"
     },
     "kyan-foam": {
-      "versionName": "1.38",
-      "versionCode": 39,
-      "fileUrl": "https://raw.githubusercontent.com/abodoma4070-dev/daftr-ziyarat-updates/main/kyan-foam-1.38.apk.b64",
-      "sha256": "34c02dba1dc75dc7637a511b57556eb90c9ed7e158f36f17891807fa9b958b67",
+      "versionName": "1.39",
+      "versionCode": 40,
+      "fileUrl": "https://raw.githubusercontent.com/abodoma4070-dev/daftr-ziyarat-updates/main/kyan-foam-1.39.apk.b64",
+      "sha256": "10231fa9479d75b4c1edb4aa976ccd4d289d31bf0a2b98e50c9ebf72b5c6daaf",
       "encrypted": false,
-      "notes": "كيان فوم 1.38: إصلاح الشاشة الفاضية واختفاء البيانات الظاهري، واسترجاع تلقائي من النسخة الاحتياطية اليومية دون مسح أي بيانات.",
+      "notes": "كيان فوم 1.39: زرار حذف المورد ظاهر دائمًا جنب اسم كل مورد سواء خلّص حسابه أو لسه له باقي، بالرقم السري، وفواتير الشراء القديمة تفضل موجودة.",
       "date": "2026-12-24"
     }
   }
