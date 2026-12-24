@@ -1,6 +1,6 @@
 {
  "app": "daftr-ziyarat+abu-doma-distributor+abu-doma-pharmacy-clone",
- "generatedAt": "2026-12-24T10:21:25.766382+00:00",
+ "generatedAt": "2026-12-24T10:28:46.360875+00:00",
  "channels": {
   "customers": {
    "versionName": "2.6",
@@ -294,12 +294,12 @@
    "date": "2026-12-23"
   },
   "kyan-foam": {
-   "versionName": "1.36",
-   "versionCode": 37,
-   "fileUrl": "https://raw.githubusercontent.com/abodoma4070-dev/daftr-ziyarat-updates/main/kyan-foam-1.36.apk.b64",
-   "sha256": "0e0d15df9fa9de6ba6b13b1aaa1b28547d5c89d22e97c919f03aed1c7994eee4",
+   "versionName": "1.37",
+   "versionCode": 38,
+   "fileUrl": "https://raw.githubusercontent.com/abodoma4070-dev/daftr-ziyarat-updates/main/kyan-foam-1.37.apk.b64",
+   "sha256": "97f8e064205e34197b078448253d299b3b77058b2c5f54b2d9b253f2e1c6fe79",
    "encrypted": false,
-   "notes": "كيان فوم 1.36: طباعة ومشاركة فاتورة البيع والشراء، والمشاركة تبعت الفاتورة نفسها صورة بنفس شكلها، وإعلان كيان فوم بالعرض فوق الفاتورة واخد عرضها كامل من غير صورة الشخص، لجميع أنواع الإسفنج وإكسسوارات التنجيد.",
+   "notes": "كيان فوم 1.37: إصلاح زر الطباعة على الآيفون والأندرويد، وكل الفواتير والكشوف بيع وشراء وموردين ومبيعات ومديونيات تتشارك صورة بشكل الفاتورة كاملة مش كتابة، وشيل الصورة الشخصية من البانر الرئيسي وحط الإسفنج وحاجات التنجيد مكانها.",
    "date": "2026-12-24"
   }
  }
