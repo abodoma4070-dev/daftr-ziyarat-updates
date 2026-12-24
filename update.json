@@ -1,6 +1,6 @@
 {
   "app": "daftr-ziyarat+abu-doma-distributor+abu-doma-pharmacy-clone",
-  "generatedAt": "2026-12-24T09:49:12.868Z",
+  "generatedAt": "2026-12-24T09:55:50.099578+00:00",
   "channels": {
     "customers": {
       "versionName": "2.6",
@@ -294,12 +294,12 @@
       "date": "2026-12-23"
     },
     "kyan-foam": {
-      "versionName": "1.31",
-      "versionCode": 32,
-      "fileUrl": "https://raw.githubusercontent.com/abodoma4070-dev/daftr-ziyarat-updates/main/kyan-foam-1.31.apk.b64",
-      "sha256": "b4daf457ac8a967f5867756b77abd69df59cf8f77b5f71f74bc757b17e688554",
+      "versionName": "1.32",
+      "versionCode": 33,
+      "fileUrl": "https://raw.githubusercontent.com/abodoma4070-dev/daftr-ziyarat-updates/main/kyan-foam-1.32.apk.b64",
+      "sha256": "7ae5f4328c72bfc8bcdf2a7789d8def284435cd7a13926b8c78ff1079399aeb8",
       "encrypted": false,
-      "notes": "كيان فوم 1.31: تعديل وحذف فاتورة البيع وفاتورة الشراء والمصروفات داخل الجدول نفسه، والحذف بالرقم السري ويرجع أثره على المخزون واليومية والمديونيات.",
+      "notes": "كيان فوم 1.32: الصورة النصفية بالبدلة في أعلى البرنامج بعيد عن الكلام، و«إدارة أ/كريم» بخط واضح في كل مكان.",
       "date": "2026-12-24"
     }
   }
