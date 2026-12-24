@@ -1,6 +1,6 @@
 {
   "app": "daftr-ziyarat+abu-doma-distributor+abu-doma-pharmacy-clone",
-  "generatedAt": "2026-12-24T20:44:57.502Z",
+  "generatedAt": "2026-12-24T22:12:52.924294Z",
   "channels": {
     "customers": {
       "versionName": "2.6",
@@ -294,13 +294,13 @@
       "date": "2026-12-24"
     },
     "kyan-foam": {
-      "versionName": "1.39",
-      "versionCode": 40,
-      "fileUrl": "https://raw.githubusercontent.com/abodoma4070-dev/daftr-ziyarat-updates/main/kyan-foam-1.39.apk.b64",
-      "sha256": "10231fa9479d75b4c1edb4aa976ccd4d289d31bf0a2b98e50c9ebf72b5c6daaf",
+      "versionName": "1.40",
+      "versionCode": 41,
+      "fileUrl": "https://raw.githubusercontent.com/abodoma4070-dev/daftr-ziyarat-updates/main/kyan-foam-1.40.apk.b64",
+      "sha256": "736555339613c1903da82911c934752a0c4b21e2d4d53c6bca26834a0541ab20",
       "encrypted": false,
-      "notes": "كيان فوم 1.39: زرار حذف المورد ظاهر دائمًا جنب اسم كل مورد سواء خلّص حسابه أو لسه له باقي، بالرقم السري، وفواتير الشراء القديمة تفضل موجودة.",
-      "date": "2026-12-24"
+      "notes": "كيان فوم 1.40: حذف فاتورة الشراء بالرقم السري بقى يشتغل دايمًا حتى لو جزء من بضاعتها اتباع أو اتباعت كلها، واللي باقي منها في المخزون بس هو اللي يتشال والمخزون ما ينزلش تحت الصفر.",
+      "date": "2026-12-25"
     },
     "awlad-abdelal-windows": {
       "versionName": "1.17",
