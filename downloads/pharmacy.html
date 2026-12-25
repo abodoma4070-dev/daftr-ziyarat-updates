@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>تحميل صيدلية أبو دومة</title>
+<title>تحميل صيدلية ابودومة</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:#f3f7f4;color:#12352a}
 main{max-width:560px;margin:0 auto;padding:28px 18px} .card{background:#fff;border:1px solid #d9e7de;border-radius:24px;padding:28px 22px;box-shadow:0 12px 35px rgba(18,53,42,.10);text-align:center}
@@ -14,7 +14,7 @@ button{width:100%;border:0;border-radius:16px;padding:18px;font-size:21px;font-w
 </head>
 <body><main><section class="card">
 <div class="badge">نسخة العملاء · تجربة مجانية 48 ساعة</div>
-<h1>صيدلية أبو دومة</h1><p>بيع بالتجزئة والعبوة الكاملة، ويومية بسيطة ومخزون وصلاحيات وتحصيل.</p>
+<h1>صيدلية ابودومة</h1><p>بيع بالتجزئة والعبوة الكاملة، ويومية بسيطة ومخزون وصلاحيات وتحصيل.</p>
 <p id="version">جارٍ تجهيز آخر إصدار…</p>
 <button id="download" type="button">تنزيل البرنامج</button>
 <p id="status" role="status"></p>
@@ -22,34 +22,70 @@ button{width:100%;border:0;border-radius:16px;padding:18px;font-size:21px;font-w
 </section></main>
 <script>
 "use strict";
-const CONFIG={"channel": "pharmacy-clone-customers", "appName": "صيدلية أبو دومة", "fileName": "abu-doma-pharmacy-customers.apk"};
+const CONFIG={"channel": "pharmacy-clone-customers", "appName": "صيدلية ابودومة", "fileName": "abu-doma-pharmacy-customers.apk"};
 const UPDATE_URL="https://raw.githubusercontent.com/abodoma4070-dev/daftr-ziyarat-updates/main/update.json";
 const button=document.getElementById("download");
 const statusEl=document.getElementById("status");
 const versionEl=document.getElementById("version");
-let prepared=null;
+let prepared=null,preparing=false;
 function setStatus(text){statusEl.textContent=text;}
 function hex(buffer){return Array.from(new Uint8Array(buffer),b=>b.toString(16).padStart(2,"0")).join("");}
-async function prepare(){
-  const manifestResponse=await fetch(UPDATE_URL,{cache:"no-store"});
-  if(!manifestResponse.ok)throw new Error("manifest");
-  const manifest=await manifestResponse.json();
-  const info=manifest.channels[CONFIG.channel];
-  if(!info||info.encrypted)throw new Error("channel");
-  versionEl.textContent="آخر إصدار: "+info.versionName;
-  const fileResponse=await fetch(info.fileUrl,{cache:"no-store"});
-  if(!fileResponse.ok)throw new Error("file");
-  const encoded=(await fileResponse.text()).replace(/\s/g,"");
-  const binary=atob(encoded);
-  const bytes=new Uint8Array(binary.length);
-  for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
-  const digest=hex(await crypto.subtle.digest("SHA-256",bytes));
-  if(digest!==info.sha256)throw new Error("checksum");
-  prepared={bytes,version:info.versionName};
-  setStatus("الملف جاهز ومتحقق منه. اضغط تنزيل البرنامج.");
+function mirrors(url){
+  const list=[url];
+  const m=url.match(/^https:\/\/raw\.githubusercontent\.com\/([^/]+)\/([^/]+)\/main\/(.+)$/);
+  if(m)list.push("https://cdn.jsdelivr.net/gh/"+m[1]+"/"+m[2]+"@main/"+m[3]);
+  return list;
 }
-function download(){
-  if(!prepared){setStatus("لسه بنجهز الملف، استنى ثواني واضغط تاني.");return;}
+async function fetchAny(url){
+  let lastError=null;
+  for(const candidate of mirrors(url)){
+    for(let attempt=0;attempt<2;attempt++){
+      try{
+        const response=await fetch(candidate,{cache:"no-store"});
+        if(response.ok)return response;
+        lastError=new Error("http "+response.status);
+      }catch(error){lastError=error;}
+    }
+  }
+  throw lastError||new Error("fetch");
+}
+async function prepare(){
+  if(preparing)return;
+  preparing=true;prepared=null;
+  versionEl.textContent="جارٍ تجهيز آخر إصدار…";
+  setStatus("بنجهز الملف من أكثر من مصدر، استنى ثواني…");
+  try{
+    const manifest=await (await fetchAny(UPDATE_URL)).json();
+    const info=manifest.channels[CONFIG.channel];
+    if(!info||info.encrypted)throw new Error("channel");
+    versionEl.textContent="آخر إصدار: "+info.versionName;
+    const encoded=(await (await fetchAny(info.fileUrl)).text()).replace(/\s/g,"");
+    const bytes=new Uint8Array(Math.floor(encoded.length*3/4));
+    let offset=0;
+    for(let i=0;i<encoded.length;i+=32768){
+      const binary=atob(encoded.slice(i,i+32768));
+      for(let j=0;j<binary.length;j++)bytes[offset++]=binary.charCodeAt(j);
+    }
+    const exact=bytes.slice(0,offset);
+    if(window.crypto&&crypto.subtle){
+      const digest=hex(await crypto.subtle.digest("SHA-256",exact));
+      if(digest!==info.sha256)throw new Error("checksum");
+    }
+    prepared={bytes:exact,version:info.versionName};
+    setStatus("الملف جاهز ومتحقق منه. اضغط تنزيل البرنامج.");
+  }finally{preparing=false;}
+}
+async function download(){
+  if(!prepared){
+    if(!preparing){
+      try{await prepare();}
+      catch(error){
+        versionEl.textContent="تعذر تجهيز التنزيل الآن";
+        setStatus("اضغط تنزيل البرنامج للمحاولة من جديد، أو كلمنا على 01001094961.");
+        return;
+      }
+    }else{setStatus("لسه بنجهز الملف، استنى ثواني واضغط تاني.");return;}
+  }
   const blob=new Blob([prepared.bytes],{type:"application/vnd.android.package-archive"});
   const url=URL.createObjectURL(blob);
   const a=document.createElement("a");
@@ -58,7 +94,7 @@ function download(){
   setStatus("بدأ التنزيل. افتح الملف بعد اكتماله لتثبيت البرنامج.");
 }
 button.addEventListener("click",download);
-prepare().then(download).catch(()=>{
+prepare().catch(()=>{
   versionEl.textContent="تعذر تجهيز التنزيل الآن";
   setStatus("اتأكد من الإنترنت وحدّث الصفحة، أو كلمنا على 01001094961.");
 });
