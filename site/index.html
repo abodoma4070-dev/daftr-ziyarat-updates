@@ -301,30 +301,52 @@ html,body{overflow-x:clip;max-width:100%}
 @media(max-width:520px){.appfeats{grid-template-columns:1fr}.appbtns .btn{width:100%;text-align:center}}
 </style>
 
-<style id="pc-large-preview">
-@media(min-width:1100px){
- body{font-size:18.5px}
- .wrap{max-width:min(1720px,94vw);padding-inline:28px}
- .topbar{font-size:16px}.topbar .wrap{padding-block:10px}
- .logo{flex:none}.nav{gap:18px;padding-block:14px;flex-wrap:nowrap}
- nav{flex-wrap:nowrap;gap:2px} nav a{font-size:17.5px;padding:11px 10px;white-space:nowrap}
- .shield{width:72px;height:72px}.logo h1{font-size:28px;white-space:nowrap}.logo small{font-size:13px}.logo em{font-size:15px}
- .btn{font-size:18px;padding:13px 28px;white-space:nowrap}
- .dr-banner{min-height:470px;border-radius:38px;margin-top:34px}
- .dr-banner-txt{padding:48px 58px;gap:12px}
- .dr-banner-brand img{width:88px;height:88px}.dr-banner-brand b{font-size:36px}.dr-banner-brand small{font-size:14px}
- .dr-banner h2{font-size:clamp(44px,3.7vw,64px)}
- .dr-banner-name{font-size:35px}.dr-banner-title{font-size:22px}
- .dr-banner-img{min-height:470px}
- .hero{padding-top:36px}.hero-box{min-height:650px;border-radius:44px}
- .hero-txt{padding:64px 68px 48px}.hero-txt h2{font-size:clamp(56px,4.6vw,84px)}.hero-txt p{font-size:22px;max-width:650px}
- .hero-img{min-height:540px}
- section{padding:68px 0 14px}
- .sec-head h2,.about h2{font-size:clamp(40px,3.2vw,56px)}
- .sec-head p{font-size:19px}
- .chicks h2,.appbox h2{font-size:clamp(42px,3.4vw,58px)}
+<style id="pc-fullwidth-big">
+/* كمبيوتر: الموقع بعرض الشاشة كاملة من غير جناب فاضية، وكل الكلام كبير وواضح */
+@media(min-width:981px){
+ html,body{width:100%;max-width:100%}
+ body{font-size:20px}
+ .wrap{width:100%;max-width:none;margin:0;padding-inline:26px}
+ .topbar{font-size:17px}.topbar .wrap{padding-block:11px}
+ header .nav{gap:16px;padding-block:14px;flex-wrap:nowrap}
+ .logo{flex:none}.shield{width:76px;height:76px}
+ .logo h1{font-size:30px;white-space:nowrap}.logo small{font-size:13.5px}.logo em{font-size:16px}
+ nav{flex-wrap:nowrap;gap:2px;margin-inline-start:auto}
+ nav a{font-size:clamp(17px,1.3vw,21px);font-weight:900;padding:12px clamp(7px,.7vw,13px);white-space:nowrap}
+ .btn{font-size:20px;padding:14px 30px;white-space:nowrap}
+ .dr-banner{min-height:480px;border-radius:34px;margin-top:30px}
+ .dr-banner-txt{padding:50px 60px;gap:12px}
+ .dr-banner-brand img{width:92px;height:92px}.dr-banner-brand b{font-size:38px}.dr-banner-brand small{font-size:15px}
+ .dr-banner h2{font-size:clamp(46px,3.8vw,68px)}
+ .dr-banner-name{font-size:37px}.dr-banner-title{font-size:23px}
+ .dr-banner-img{min-height:480px}
+ .hero{padding-top:34px}.hero-box{min-height:660px;border-radius:40px}
+ .hero-txt{padding:66px 70px 50px}.hero-txt h2{font-size:clamp(58px,4.7vw,88px)}.hero-txt p{font-size:24px;max-width:700px}
+ .hero-img{min-height:550px}
+ section{padding:70px 0 16px}
+ .sec-head h2,.about h2{font-size:clamp(44px,3.4vw,60px)}
+ .sec-head p,.about p{font-size:21px}
+ .kicker{font-size:19px}
+ .cat h3{font-size:24px}.cat p{font-size:17px}
+ .prod h3{font-size:23px}.prod .ds{font-size:17px}.price{font-size:28px}
+ .feat{font-size:19px}.feat small{font-size:15px}
+ .stat b{font-size:27px}.stat small{font-size:15px}
+ .chicks h2,.appbox h2{font-size:clamp(46px,3.6vw,62px)}
+ .chicks p,.appbox>p{font-size:21px}
+ .chicks input,.chicks select{font-size:18px;padding:14px 16px}
+ .post-card h3{font-size:27px}.post-card p{font-size:20px;line-height:1.9}
+ .post-date{font-size:16px}.post-actions a,.post-actions button{font-size:18px;padding:12px 22px}
+ .branch h3{font-size:27px}.branch .mgr{font-size:22px}.branch .num{font-size:22px}
+ .person b{font-size:21px}
+ footer h4{font-size:23px}footer a,footer p{font-size:18px}
+ .wa{font-size:20px;padding:16px 30px}
 }
-@media(min-width:1100px) and (max-width:1450px){.shield{width:60px;height:60px}.logo h1{font-size:24px}.logo small{font-size:11px}.logo em{font-size:13px}nav a{font-size:15.5px;padding:10px 8px}.btn{font-size:16px;padding:11px 22px}.dr-banner h2{font-size:48px}}
+@media(min-width:981px) and (max-width:1400px){
+ .shield{width:54px;height:54px}.logo h1{font-size:22px}.logo small{font-size:10.5px}.logo em{font-size:13px}
+ nav a{font-size:16.5px;padding:11px 7px}
+ .btn{font-size:15.5px;padding:11px 17px}
+ .dr-banner h2{font-size:50px}
+}
 </style>
 </head>
 <body>
@@ -551,6 +573,8 @@ document.getElementById("productGrid").innerHTML = ALL_PRODUCTS.map(p =>
    <a class="add" href="https://wa.me/201001094961?text=${encodeURIComponent("عايز أطلب: "+p.name)}" target="_blank" rel="noopener">🛒 أضف للسلة</a></div></div></div>`
 ).join("");
 
+</script>
+<script>
 /* ===== منشوراتنا =====
    المنشورات العامة المنشورة هنا، ومنشورات الإدارة على جهاز محمود تُدمج من localStorage. */
 const POSTS=[
@@ -575,8 +599,8 @@ const POSTS=[
   text:"افتتحنا موقع صيدليات AboDoma عشان توصلوا لمنتجاتنا البيطرية ومستلزمات المزرعة وحجز الكتاكيت وخدمات الكشف بالأشعة التلفزيونية والتلقيح الصناعي وزيارات المزارع بسهولة. خبرة 20 سنة في خدمة صحة حيوانك.. لصحة حيوانك ثقة تدوم."}
 ];
 let LOCAL_POSTS=[];try{LOCAL_POSTS=JSON.parse(localStorage.getItem("abodoma_posts_v1")||"[]")}catch(e){}
-const escHtml=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const fallbackPostImg=document.querySelector(".hero-img img")?.src||"";
+const escHtml=v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fallbackPostImg=(document.querySelector(".hero-img img")||{}).src||"";
 const fmtPostDate=d=>{const x=new Date(d+"T12:00:00");return isNaN(x)?escHtml(d):x.toLocaleDateString("ar-EG",{day:"numeric",month:"long",year:"numeric"})};
 const ALL_POSTS=POSTS.concat(Array.isArray(LOCAL_POSTS)?LOCAL_POSTS:[])
  .filter(p=>p&&p.title&&p.text)
