@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AboDoma | إدارة المنتجات والمنشورات</title>
+<title>ابودومة | إدارة المنتجات والمنشورات</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@500;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{--green:#063d2c;--green2:#0a5a3e;--gold:#c9962e;--gold2:#e9c46a;--cream:#fbf6ea;--paper:#fffdf7;--ink:#17352a;--muted:#6b7a6e;--red:#b3261e}
@@ -26,8 +26,8 @@ input:focus,select:focus,textarea:focus{outline:3px solid rgba(201,150,46,.35);b
 .hidden{display:none!important}.msg{font-weight:900;margin-top:12px;color:var(--green2)}.err{color:var(--red)}
 a.back{color:var(--gold2);font-weight:900}
 </style></head><body><div class="wrap">
-<header><h1>🔐 إدارة منتجات ومنشورات <span>AboDoma</span></h1>
-<p>مجموعة صيدليات دكتور ناصر ابودومة — مدير الصيدلية: محمود ابودومة</p>
+<header><h1>🔐 إدارة منتجات ومنشورات <span>ابودومة</span></h1>
+<p>ابودومة — مدير الصيدلية: محمود ابودومة</p>
 <p><a class="back" href="abodoma.html">← رجوع للموقع</a></p></header>
 
 <div class="notice">⚠️ مهم: المنتجات والمنشورات اللي تضيفها من الصفحة دي تظهر في الموقع <b>على جهازك أنت</b> فورًا. عشان تظهر لكل الزوار، صدّر القائمة المطلوبة وابعت الملف لأمل تنشره للكل، لحد ما نربط قاعدة سحابية تخلي النشر تلقائي.</div>
@@ -143,7 +143,7 @@ $("formMsg").textContent="اتحفظ «"+name+"» وظهر في الموقع ع�
 $("formMsg").className="msg";editIdx=-1;$("formTitle").textContent="➕ إضافة منتج جديد";
 ["fName","fPrice","fUnit","fDesc","fImg"].forEach(id=>$(id).value="");imgData="";
 $("preview").classList.add("hidden");$("cancelBtn").classList.add("hidden");};
-$("exportBtn").onclick=()=>{const blob=new Blob([JSON.stringify({site:"AboDoma",exported:new Date().toISOString(),products},null,2)],{type:"application/json"});
+$("exportBtn").onclick=()=>{const blob=new Blob([JSON.stringify({site:"ابودومة",exported:new Date().toISOString(),products},null,2)],{type:"application/json"});
 const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="abodoma-products.json";a.click();};
 $("importFile").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
 r.onload=()=>{try{const d=JSON.parse(r.result);const arr=Array.isArray(d)?d:d.products;
@@ -188,7 +188,7 @@ $("postFormMsg").className="msg";postEditIdx=-1;$("postFormTitle").textContent="
 $("postTitle").value="";$("postText").value="";$("postImg").value="";postImgData="";
 $("postDate").value=new Date().toISOString().slice(0,10);
 $("postPreview").classList.add("hidden");$("cancelPostBtn").classList.add("hidden");};
-$("exportPostsBtn").onclick=()=>{const blob=new Blob([JSON.stringify({site:"AboDoma",exported:new Date().toISOString(),posts},null,2)],{type:"application/json"});
+$("exportPostsBtn").onclick=()=>{const blob=new Blob([JSON.stringify({site:"ابودومة",exported:new Date().toISOString(),posts},null,2)],{type:"application/json"});
 const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="abodoma-posts.json";a.click();};
 $("importPostsFile").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
 r.onload=()=>{try{const d=JSON.parse(r.result);const arr=Array.isArray(d)?d:d.posts;
