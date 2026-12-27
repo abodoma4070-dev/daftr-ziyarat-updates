@@ -274,16 +274,16 @@
         "https://raw.githubusercontent.com/abodoma4070-dev/daftr-ziyarat-updates/main/pharmacy-clone-windows-owner-3.15.part190.b64",
         "https://raw.githubusercontent.com/abodoma4070-dev/daftr-ziyarat-updates/main/pharmacy-clone-windows-owner-3.15.part191.b64"
       ],
-      "sha256": "691bfb28996b9e7c402d1a624cfff60579d2ed18eab4720cedb002917151b98c",
+      "sha256": "7c71b8814acd2c466405a616ffd2e4689f8d5e8e0dce3a8637bd8d1f03144930",
       "encrypted": true,
-      "salt": "wSiD8WCQhLKnXH5UBZGNTg==",
-      "iv": "j5Nmns1482X8yZdc",
+      "salt": "D6LAMSByJ6dzvpFa5ttsYw==",
+      "iv": "Ju9rBhQENy8iaROQ",
       "iter": 200000,
       "verify": {
         "iter": 200000,
-        "salt": "LGLzj4xzRwoIxTH5Xbvygw==",
-        "iv": "20tE4UhJA8uK1nz1",
-        "data": "FvKwJDDAwWgBSIz3Qeo6IeN0x1vfCyzWoiB+0Gctdriw"
+        "salt": "0pouyqys4RrkoyU/wQpebA==",
+        "iv": "fGS8Eo1eklixlRtq",
+        "data": "E4Leu6qHQ1kzzIa+bpUl/sf0jsHS57zBSe9X8DVGzUvg"
       },
       "notes": "صيدلية ابودومة للكمبيوتر 3.15: أزرار «اليوم السابق» و«اليوم اللي بعده» في اليومية العامة للتنقل بين دفاتر الأيام بتاريخها، والإضافة أو التعديل في يوم سابق يتسجلان بتاريخه فيظبطان حسابات ذلك اليوم والشهر والسنة دون تغيير أي حسابات تانية.",
       "date": "2026-12-27"
